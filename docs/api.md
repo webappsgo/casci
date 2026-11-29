@@ -126,7 +126,7 @@ workflow linked from the public security policy.
 | POST | `https://casci.casapps.us/api/v1/server/auth/external/username` | One-time pending identity | Confirm the local username for an external account link |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/user/{token}` | One-time invite code | Validate or accept a regular-user invitation when user accounts are enabled |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/server/{token}` | One-time invite code | Validate or accept a server-administrator invitation |
-| POST | `https://casci.casapps.us/api/v1/server/reports/{type}` | Public, anonymous, rate-limited | Accept allow-listed browser telemetry, sanitize it, and write only to operational logs; success returns 204 |
+| POST | `https://casci.casapps.us/api/v1/server/reports/{name}` | Public, anonymous, rate-limited | Accept allow-listed browser telemetry, sanitize it, and write only to operational logs; success returns 204 |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/setup` | Public | Report setup requirement and primary-account recovery status |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/verify` | Setup token | Verify the one-time first-run setup token |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/account` | Setup token | Create the primary administrator and return the one-time `adm_` API token |
@@ -377,7 +377,7 @@ for the current tool list and request format.
 | GET | `https://casci.casapps.us/api/v1/server/swagger` | Generated OpenAPI JSON |
 | GET | `https://casci.casapps.us/api/swagger` | Unversioned OpenAPI JSON alias |
 | GET | `https://casci.casapps.us/server/docs/swagger` | Swagger UI |
-| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | GraphQL handler; resolver coverage is incomplete |
+| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API; the schema exposes the health query only. Writes and non-public reads use REST |
 | GET, POST | `https://casci.casapps.us/api/graphql` | Unversioned GraphQL alias |
 | GET | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
 | GET | `https://casci.casapps.us/api/json` | Jenkins-shaped server response |

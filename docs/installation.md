@@ -26,7 +26,9 @@ SQLite is the current default.
 ### All-in-One image
 
 `docker/Dockerfile.aio` packages CASCI with PostgreSQL, Valkey, Tor, and i2pd
-in a Debian-based image. The server does not yet manage Tor or I2P processes.
+in a Debian-based image. When the Tor binary is available, the server manages
+its v3 hidden service. I2P can use the packaged i2pd process or an external SAM
+bridge when enabled in the server configuration.
 The `docker/all-in-one.yml` Compose file
 publishes the application at `172.17.0.1:64580` and stores configuration and
 data under `./volumes/` relative to the Compose file's working directory.

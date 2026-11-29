@@ -136,6 +136,21 @@ it does not use the server's own Host or perform reverse DNS. The administrator
 page and API manage sources, update feeds, and check IPs. The global request
 rate-limit and automatic-IP-blocking requirements remain incomplete.
 
+## Overlay network requests
+
+When a Tor binary is available, the server can start its own Tor process and
+serve the configured hidden service through a dedicated loopback backend. Tor
+requests arrive with PROXY protocol metadata; the server uses the circuit
+identity and does not trust client-supplied forwarding headers for those
+requests. I2P support is built in and opt-in outside application containers.
+It uses a managed `i2pd` process when available, or an existing SAM bridge as a
+fallback, and serves the eepsite through a separate loopback backend.
+
+Overlay addresses use HTTP (`.onion` or `.b32.i2p`), so HTTPS upgrades and HSTS
+are not applied to overlay requests. Cookies are marked Secure on Tor requests
+and left usable over HTTP on I2P. Use the overlay address when following links
+from an overlay session; public clearnet URLs can leave that network.
+
 ## Encryption and secrets
 
 Credential values use AES-256-GCM with a PBKDF2-HMAC-SHA256 derived key. The
@@ -200,7 +215,7 @@ The current public machine-readable endpoints include:
 - `GET https://casci.casapps.us/api/v1/server/security`, `https://casci.casapps.us/api/v1/server/security/policy`, and `https://casci.casapps.us/api/v1/server/security/thanks`
 - `GET https://casci.casapps.us/.well-known/llms.txt` and `GET https://casci.casapps.us/llms.txt`
 - `GET https://casci.casapps.us/api/autodiscover` (filters non-public hosts and publishes only binaries with matching checksums)
-- `POST https://casci.casapps.us/api/{version}/server/reports/{type}` (anonymous browser telemetry, bounded, sanitized, and rate-limited)
+- `POST https://casci.casapps.us/api/{version}/server/reports/{name}` (anonymous browser telemetry, bounded, sanitized, and rate-limited)
 - `GET https://casci.casapps.us/server/healthz`, `GET https://casci.casapps.us/readyz`, and `GET https://casci.casapps.us/livez`
 - Public sign-in and registration routes under `https://casci.casapps.us/api/{version}/server/auth/`
 - `POST https://casci.casapps.us/api/{version}/server/mcp`, which still requires bearer auth

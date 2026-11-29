@@ -30,8 +30,8 @@ before relying on them.
 
 - The project is not yet a production-complete replacement for Jenkins or the
   other CI systems whose formats it parses.
-- The OpenAPI document is currently empty/incomplete, and GraphQL resolver
-  coverage is incomplete.
+- OpenAPI is generated from the route contract. GraphQL is a public, read-only
+  schema for the health query; writes and non-public reads use REST.
 - Public abuse, DMCA, and privacy submissions use CAPTCHA, one-time form and
   review tokens, layered rate/content checks, and two-step confirmation. Delivery
   requires configured SMTP and sends one message to the selected contact role.

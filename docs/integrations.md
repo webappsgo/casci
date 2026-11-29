@@ -94,9 +94,9 @@ secrets only in the instance, not in a repository. The API's test route is
 
 | Route | Status |
 |-------|--------|
-| `https://casci.casapps.us/api/v1/server/swagger` | OpenAPI JSON route; generated document is incomplete |
+| `https://casci.casapps.us/api/v1/server/swagger` | Generated OpenAPI JSON route |
 | `https://casci.casapps.us/server/docs/swagger` | Swagger UI |
-| `https://casci.casapps.us/api/v1/server/graphql` | GraphQL endpoint; resolver coverage is incomplete |
+| `https://casci.casapps.us/api/v1/server/graphql` | Public, read-only GraphQL endpoint with the health query |
 | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
 | `https://casci.casapps.us/api/v1/server/mcp` | Authenticated MCP Streamable HTTP endpoint; tool coverage is partial |
 | `https://casci.casapps.us/api/json` | Small Jenkins-shaped response; not the Jenkins REST API |
@@ -120,4 +120,4 @@ versioned service worker. The worker caches same-origin static assets and
 successful public pages explicitly marked eligible for offline use; it does
 not cache API responses.
 
-Unimplemented paths under `/.well-known/` return `404`. WebFinger, mobile app associations, and Tor/I2P discovery are not enabled. OIDC provider discovery is fetched from the configured identity provider and is not published by this server.
+Tor and I2P addresses are included in autodiscovery only when the corresponding `server.tor.expose` or `server.i2p.expose` setting is enabled and that provider is running. Tor hosting is available when the Tor binary is found; I2P requires the feature to be enabled and a usable managed i2pd binary or external SAM bridge. Overlay requests use the overlay hostname and HTTP semantics. Unimplemented paths under `/.well-known/` return `404`. WebFinger and mobile app associations are not enabled. OIDC provider discovery is fetched from the configured identity provider and is not published by this server.

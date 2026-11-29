@@ -28,6 +28,8 @@ CASCI aims to support.
   display and scoped revocation, project CRUD, and build lifecycle API handlers
 - First-run server administrator setup, separate administrator sessions and
   `adm_` tokens, administrator token management, TOTP, and WebAuthn passkeys
+- Server-managed Tor v3 hidden services when Tor is available, and optional
+  I2P eepsites through either a managed `i2pd` process or an external SAM bridge
 - Configurable OIDC, LDAP, and SAML sign-in, with provider account linking and
   explicit account-onboarding and role-mapping flows
 - Encrypted security-report intake and review, scheduled and manual backups,
@@ -106,9 +108,9 @@ The default API prefix is `https://casci.casapps.us/api/v1`. The version segment
 is configurable. Current route groups include authentication and external
 identity, users, projects, builds, nodes, credentials, notifications,
 infrastructure connections and budgets, security reports, audit, compliance,
-metrics, server health/help/preferences, and MCP. The OpenAPI
-document is currently incomplete; use the route list in the
-[API Reference](docs/api.md) as the current implemented surface.
+metrics, server health/help/preferences, browser reports, and MCP. The
+machine-readable OpenAPI document is generated from the route contract; see
+the [API Reference](docs/api.md) for authentication and behavior details.
 
 - Health: `GET https://casci.casapps.us/api/v1/server/healthz`
 - Help: `GET https://casci.casapps.us/api/v1/server/help`
