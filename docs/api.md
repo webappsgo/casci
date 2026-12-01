@@ -197,8 +197,12 @@ rotation:
 | GET, POST | `https://casci.casapps.us/users/consents` | User session; POST requires CSRF and supports a standard HTML form |
 | GET, PATCH | `https://casci.casapps.us/api/v1/users/consents` | User bearer token; read or update consent settings |
 | POST | `https://casci.casapps.us/api/v1/users/data/export` | Authenticated user; request an export after identity verification; returns 202 with a request ID |
+| GET, POST | `https://casci.casapps.us/users/data/export` | User session; request an encrypted export through a CSRF-protected form after current-password and second-factor verification |
+| GET | `https://casci.casapps.us/users/data/export/{request_id}` | Authenticated owner; download a ready export before its seven-day expiry |
 | GET | `https://casci.casapps.us/api/v1/users/data/requests/{request_id}` | Authenticated owner; read export or deletion request state |
+| GET | `https://casci.casapps.us/users/data/requests/{request_id}` | User session; view request status and cancel a queued deletion during its cooling-off period |
 | POST | `https://casci.casapps.us/api/v1/users/data/delete` | Authenticated user; request deletion after identity verification and explicit confirmation; returns 202 |
+| GET, POST | `https://casci.casapps.us/users/data/delete` | User session; review deletion effects and submit an explicit, CSRF-protected confirmation |
 | POST | `https://casci.casapps.us/api/v1/users/data/delete/{request_id}/cancel` | Authenticated owner; cancel a queued deletion during its cooling-off period |
 | GET, POST | `https://casci.casapps.us/users/avatar` | User session; manage an avatar with server-rendered multipart upload, HTTPS URL, and Gravatar reset forms |
 | GET, POST, PATCH, DELETE | `https://casci.casapps.us/api/v1/users/avatar` | Authenticated user; read or update avatar settings, upload an image, or reset to Gravatar |
@@ -260,7 +264,7 @@ actions use CSRF-protected no-JavaScript forms. Event-level preferences are mana
 |--------|------|--------|------------------|
 | GET | `https://casci.casapps.us/api/v1/projects` | Authenticated | List projects |
 | POST | `https://casci.casapps.us/api/v1/projects` | Authenticated | Create project |
-| GET, PATCH, DELETE | `https://casci.casapps.us/api/v1/projects/{id}` | Authenticated owner | Read, update, or delete one owned project |
+| GET, PATCH, DELETE | `https://casci.casapps.us/api/v1/projects/{id}` | Authenticated owner | Read or update one owned project; deletion cancels active builds and removes build history and stored artifacts |
 | GET | `https://casci.casapps.us/api/v1/projects/{id}/pipelines` | Authenticated owner | List configured pipelines or detect workflows from an HTTPS repository |
 | GET | `https://casci.casapps.us/api/v1/projects/{id}/pipelines/{pipeline_id}` | Authenticated owner | Read one configured pipeline or detected workflow definition |
 | GET, POST | `https://casci.casapps.us/api/v1/projects/{id}/builds` | Authenticated | List or trigger builds |
@@ -275,6 +279,13 @@ actions use CSRF-protected no-JavaScript forms. Event-level preferences are mana
 | GET | `https://casci.casapps.us/api/v1/builds/{id}/security` | Authenticated | Read build security reports |
 | POST | `https://casci.casapps.us/api/v1/builds/{id}/security/scan` | Owning user | Queue a scan for an existing workspace; request overrides are rejected |
 | GET | `https://casci.casapps.us/api/v1/builds/{id}/notifications` | Authenticated | Read build notification data |
+
+Signed-in users can also manage these resources through the server-rendered browser pages:
+`/projects` lists and creates owned projects; `/projects/{project_id}` displays and updates a
+project, accepts an explicit project deletion confirmation, and queues builds; and
+`/builds/{build_id}` displays build status, recent logs, and artifacts and provides a cancel form
+while the build is active. State-changing forms use CSRF tokens, and project/build pages return
+`404` when the resource is missing or belongs to another user.
 
 Authorization and ownership checks are in the handlers/services and are not
 fully represented by the routing table. Review the current source before
