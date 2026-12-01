@@ -89,12 +89,17 @@ Administrator and user session cookies are `HttpOnly`, `Secure`, and
 cookie and cannot be reused between user and administrator sessions.
 
 CORS is configured with `web.cors`, which accepts a single origin, a
-comma-separated list, `*`, or an empty value to disable CORS headers. With the
-default `*`, configured `DOMAIN` entries and the current host observed through
-a trusted proxy narrow the allowed origins; when neither exists, the server
-allows any origin without credentials. Explicit or narrowed origins can use
-credentials. Preflight responses allow `GET`, `HEAD`, `POST`, `PUT`, `PATCH`,
-`DELETE`, and `OPTIONS`, and list the API and MCP request headers by name.
+comma-separated list, `*`, or an empty value to disable CORS headers. An
+explicit origin list is combined with HTTPS origins derived from `DOMAIN` and
+hosts learned from `X-Forwarded-Host` only when the immediate peer is trusted.
+Learned hosts are lowercased, validated DNS names (IP literals are rejected),
+stored for at most 30 days, updated no more than once per minute per host, and
+capped at 1,000 entries. With the default `*`, an empty resolved list allows
+any origin without credentials. A narrowed list can use credentials. The same
+resolved origins are added to CSP `connect-src`. An empty `web.cors` value
+emits no CORS headers. Preflight responses allow `GET`, `HEAD`, `POST`, `PUT`,
+`PATCH`, `DELETE`, and `OPTIONS`, and list the API and MCP request headers by
+name.
 
 The server includes request security headers and a Content Security Policy.
 Review the live middleware before relying on a policy value as a deployment
