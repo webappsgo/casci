@@ -184,14 +184,31 @@ rotation:
 | GET | `https://casci.casapps.us/api/v1/users/security/sessions` | Authenticated user; list the caller's API-token sessions |
 | DELETE | `https://casci.casapps.us/api/v1/users/security/sessions/{session_id}` | Authenticated owner; revoke one API-token session |
 | GET | `https://casci.casapps.us/api/v1/users/security/2fa` | Authenticated user; read TOTP, passkey, and recovery-code status |
-| POST | `https://casci.casapps.us/api/v1/users/security/2fa/enable` | Authenticated user; begin or confirm TOTP enrollment and return one-time recovery codes |
+| POST | `https://casci.casapps.us/api/v1/users/security/2fa/start` | Authenticated user; begin TOTP enrollment |
+| POST | `https://casci.casapps.us/api/v1/users/security/2fa/verify` | Authenticated user; confirm TOTP enrollment |
 | POST | `https://casci.casapps.us/api/v1/users/security/2fa/disable` | Authenticated user; disable TOTP after verifying a current TOTP or recovery code |
+| POST | `https://casci.casapps.us/api/v1/users/security/recovery-keys/ack` | Authenticated user; acknowledge that recovery codes were saved |
 | GET | `https://casci.casapps.us/api/v1/users/security/recovery` | Authenticated user; read remaining recovery-code status |
 | POST | `https://casci.casapps.us/api/v1/users/security/recovery/regenerate` | Authenticated user; replace recovery codes and return them once |
-| GET, POST | `https://casci.casapps.us/api/v1/users/security/passkeys` | Authenticated user; list passkeys or begin registration |
+| GET | `https://casci.casapps.us/api/v1/users/security/passkeys` | Authenticated user; list passkeys |
+| POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/start` | Authenticated user; begin passkey registration |
+| POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/complete` | Authenticated user; complete passkey registration |
 | DELETE | `https://casci.casapps.us/api/v1/users/security/passkeys/{passkey_id}` | Authenticated owner; revoke one passkey |
 | GET, POST | `https://casci.casapps.us/users/consents` | User session; POST requires CSRF and supports a standard HTML form |
 | GET, PATCH | `https://casci.casapps.us/api/v1/users/consents` | User bearer token; read or update consent settings |
+| POST | `https://casci.casapps.us/api/v1/users/data/export` | Authenticated user; request an export after identity verification; returns 202 with a request ID |
+| GET | `https://casci.casapps.us/api/v1/users/data/requests/{request_id}` | Authenticated owner; read export or deletion request state |
+| POST | `https://casci.casapps.us/api/v1/users/data/delete` | Authenticated user; request deletion after identity verification and explicit confirmation; returns 202 |
+| POST | `https://casci.casapps.us/api/v1/users/data/delete/{request_id}/cancel` | Authenticated owner; cancel a queued deletion during its cooling-off period |
+| GET, POST | `https://casci.casapps.us/users/avatar` | User session; manage an avatar with server-rendered multipart upload, HTTPS URL, and Gravatar reset forms |
+| GET, POST, PATCH, DELETE | `https://casci.casapps.us/api/v1/users/avatar` | Authenticated user; read or update avatar settings, upload an image, or reset to Gravatar |
+| GET | `https://casci.casapps.us/users/{username}` | Public profile page; private profiles return 404 unless viewed by their owner |
+| GET | `https://casci.casapps.us/api/v1/users/{username}` | Public; return only fields allowed by profile visibility and preferences |
+| GET | `https://casci.casapps.us/api/v1/users/notifications` | Authenticated user; list the caller's notification-center entries |
+| DELETE | `https://casci.casapps.us/api/v1/users/notifications` | Authenticated user; clear the caller's notification center |
+| POST | `https://casci.casapps.us/api/v1/users/notifications/read-all` | Authenticated user; mark all of the caller's notifications read |
+| POST | `https://casci.casapps.us/api/v1/users/notifications/{notification_id}/read` | Authenticated owner; mark one notification read |
+| GET, PATCH | `https://casci.casapps.us/api/v1/users/notifications/preferences` | Authenticated user; read or update event-level delivery preferences |
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; lists accounts |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; creates a pending user record, emails or returns its single-use activation URL, and lets the user set their password (multi-user mode) |
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
@@ -232,6 +249,10 @@ action. The administrator invitation page is
 `https://casci.casapps.us/server/{admin_path}/users/invites`; SMTP settings and template editing are
 available at `https://casci.casapps.us/server/{admin_path}/email` and
 `https://casci.casapps.us/server/{admin_path}/email/templates` with CSRF-protected forms.
+The user notification center is `https://casci.casapps.us/users/notifications`; its read and clear
+actions use CSRF-protected no-JavaScript forms. Event-level preferences are managed at
+`https://casci.casapps.us/users/settings/notifications`. A deletion request remains queued for
+24 hours and can be cancelled from its request-status URL during that period.
 
 ## Projects and builds
 
@@ -252,7 +273,7 @@ available at `https://casci.casapps.us/server/{admin_path}/email` and
 | GET | `https://casci.casapps.us/api/v1/builds/{id}/artifacts` | Authenticated owner | List safe metadata for the build's artifacts |
 | GET | `https://casci.casapps.us/api/v1/builds/{id}/artifacts/{artifact_id}` | Authenticated owner | Download an owned artifact with attachment and `nosniff` headers |
 | GET | `https://casci.casapps.us/api/v1/builds/{id}/security` | Authenticated | Read build security reports |
-| POST | `https://casci.casapps.us/api/v1/builds/{id}/security/scan` | Authenticated | Trigger a scan |
+| POST | `https://casci.casapps.us/api/v1/builds/{id}/security/scan` | Owning user | Queue a scan for an existing workspace; request overrides are rejected |
 | GET | `https://casci.casapps.us/api/v1/builds/{id}/notifications` | Authenticated | Read build notification data |
 
 Authorization and ownership checks are in the handlers/services and are not
@@ -336,9 +357,9 @@ untrusted clients or model contexts.
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET | `https://casci.casapps.us/api/v1/security/reports` | Authenticated |
-| GET | `https://casci.casapps.us/api/v1/security/reports/{id}` | Authenticated |
-| GET | `https://casci.casapps.us/api/v1/security/statistics` | Authenticated |
+| GET | `https://casci.casapps.us/api/v1/security/reports` | Owning user; administrators see all reports |
+| GET | `https://casci.casapps.us/api/v1/security/reports/{id}` | Owning user; administrators may read all reports |
+| GET | `https://casci.casapps.us/api/v1/security/statistics` | Server administrator |
 | GET, PUT | `https://casci.casapps.us/api/v1/security/config` | Administrator |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/locked-accounts` | Administrator Bearer token; list locked user and administrator accounts with `kind`, `id`, and `locked_until` |
 | DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/security/locked-accounts/{kind}/{id}` | Administrator Bearer token; unlock a `user` or `admin` account |
