@@ -129,6 +129,9 @@ web:
     reports_sample_rate: 1.0
 privacy:
   hash_report_ips: true
+  consent:
+    policy:
+      version: "v1"
 ```
 
 `server.security.allowlist` accepts IP addresses and CIDR ranges. Entries with
@@ -312,6 +315,9 @@ documented relaxed certificate policy. `web.reports.rate_limit_per_minute`
 defaults to 60 per client IP, `web.reports.rate_limit_per_ip_burst` defaults to
 10, and `web.csp.reports_sample_rate` defaults to 1.0. Report IP hashing is
 enabled by default and can be changed with `privacy.hash_report_ips`.
+
+`privacy.consent.policy.version` identifies the policy version stamped onto
+authenticated consent history entries. It defaults to `v1` when omitted.
 
 The example omits generated key material. Protect `server.yml` because it can
 contain the encryption and webhook secrets. Do not commit real configuration

@@ -110,6 +110,8 @@ workflow linked from the public security policy.
 | POST | `https://casci.casapps.us/api/v1/server/auth/refresh` | Authenticated | Refresh a supported signed session token |
 | POST | `https://casci.casapps.us/api/v1/server/auth/password/forgot` | Public, rate-limited | Request password reset instructions without revealing whether the email exists |
 | POST | `https://casci.casapps.us/api/v1/server/auth/password/reset` | One-time reset token | Set a new password and consume the reset token |
+| GET, POST | `https://casci.casapps.us/api/v1/server/auth/activate/{token}` | Public one-time activation token | Validate without consuming, then set the password and consume the token; invalid tokens return the generic `404 INVALID_ACTIVATION` |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Server Admin bearer token | Create a `pending_activation` user with role `user` or `moderator`; response includes a masked email and the activation URL only when email delivery is unavailable |
 | POST | `https://casci.casapps.us/api/v1/server/auth/username/forgot` | Public, rate-limited | Request a username reminder without revealing whether the email exists |
 | POST | `https://casci.casapps.us/api/v1/server/auth/verify` | One-time verification token | Verify the account email address |
 | GET | `https://casci.casapps.us/api/v1/server/auth/oidc/{provider}` | Public | Begin browser OIDC authorization with state, nonce, and PKCE |
@@ -145,7 +147,7 @@ workflow linked from the public security policy.
 | POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
 | POST | `https://casci.casapps.us/api/v1/server/auth/recovery/use` | Partial administrator session | Complete login with a one-time recovery code |
 
-The HTML login page is `https://casci.casapps.us/server/auth/login`; the registration page is
+The HTML login page is `https://casci.casapps.us/server/auth/login`; password-reset and direct-account-activation forms are served at `/server/auth/password/reset/{token}` and `/server/auth/activate/{token}`. Their GET requests validate tokens without consuming them; CSRF-protected POST requests consume each token atomically with the password update. The registration page is
 `https://casci.casapps.us/server/auth/register` when regular-user accounts are enabled and public
 registration is open. Administrator accounts can use a passkey as a primary
 credential. Accounts requiring a second factor continue
@@ -154,9 +156,9 @@ code. Passkey ceremonies use short-lived, one-use server-side challenges. The
 `https://casci.casapps.us/healthz` root alias is
 disabled unless `server.healthz.root.enabled` is true.
 Password recovery and invitation acceptance also have no-JavaScript browser
-pages at `https://casci.casapps.us/server/auth/password/forgot`, `https://casci.casapps.us/server/auth/password/reset`,
-`https://casci.casapps.us/server/auth/invite/user/{code}`, and `https://casci.casapps.us/server/auth/invite/server/{code}`.
-Recovery and invite codes are stored as hashes, expire, and are redacted from
+pages at `https://casci.casapps.us/server/auth/password/forgot`, `https://casci.casapps.us/server/auth/password/reset/{token}`,
+`https://casci.casapps.us/server/auth/activate/{token}`, `https://casci.casapps.us/server/auth/invite/user/{code}`, and `https://casci.casapps.us/server/auth/invite/server/{code}`.
+Recovery, activation, and invite codes are stored as hashes, expire, and are redacted from
 request logs. Email-dependent actions require a working SMTP configuration.
 
 Administrator API credentials can be managed from
@@ -195,13 +197,16 @@ rotation:
 | POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/complete` | Authenticated user; complete passkey registration |
 | DELETE | `https://casci.casapps.us/api/v1/users/security/passkeys/{passkey_id}` | Authenticated owner; revoke one passkey |
 | GET, POST | `https://casci.casapps.us/users/consents` | User session; POST requires CSRF and supports a standard HTML form |
-| GET, PATCH | `https://casci.casapps.us/api/v1/users/consents` | User bearer token; read or update consent settings |
-| POST | `https://casci.casapps.us/api/v1/users/data/export` | Authenticated user; request an export after identity verification; returns 202 with a request ID |
+| GET, PATCH | `https://casci.casapps.us/api/v1/users/consents` | User bearer token; read append-only consent history or append consent updates |
+| POST | `https://casci.casapps.us/api/v1/users/consents/import` | User bearer token; import the caller's percent-encoded cookie consent snapshot |
+| POST | `https://casci.casapps.us/api/v1/users/reauthenticate` | Verify password and enrolled second factor; records a session-bound, 15-minute proof |
+| POST | `https://casci.casapps.us/api/v1/users/reauthenticate/passkey/challenge` | Issue a five-minute, session-bound WebAuthn challenge |
+| POST | `https://casci.casapps.us/api/v1/users/data/export` | Authenticated user; consume fresh identity proof and request an export; returns 202 with a request ID |
 | GET, POST | `https://casci.casapps.us/users/data/export` | User session; request an encrypted export through a CSRF-protected form after current-password and second-factor verification |
 | GET | `https://casci.casapps.us/users/data/export/{request_id}` | Authenticated owner; download a ready export before its seven-day expiry |
 | GET | `https://casci.casapps.us/api/v1/users/data/requests/{request_id}` | Authenticated owner; read export or deletion request state |
 | GET | `https://casci.casapps.us/users/data/requests/{request_id}` | User session; view request status and cancel a queued deletion during its cooling-off period |
-| POST | `https://casci.casapps.us/api/v1/users/data/delete` | Authenticated user; request deletion after identity verification and explicit confirmation; returns 202 |
+| POST | `https://casci.casapps.us/api/v1/users/data/delete` | Authenticated user; consume fresh identity proof and explicitly confirm deletion; returns 202 |
 | GET, POST | `https://casci.casapps.us/users/data/delete` | User session; review deletion effects and submit an explicit, CSRF-protected confirmation |
 | POST | `https://casci.casapps.us/api/v1/users/data/delete/{request_id}/cancel` | Authenticated owner; cancel a queued deletion during its cooling-off period |
 | GET, POST | `https://casci.casapps.us/users/avatar` | User session; manage an avatar with server-rendered multipart upload, HTTPS URL, and Gravatar reset forms |
@@ -248,8 +253,7 @@ The `https://casci.casapps.us/users/security` page supports password changes, TO
 passkey management, and recovery-code acknowledgment. `https://casci.casapps.us/users/security/sessions`
 lists API-token sessions and provides CSRF-protected revoke forms. Both pages
 use no-store/noindex headers.
-`https://casci.casapps.us/users/consents` accepts both a CSRF-protected POST form and the PATCH JSON
-action. The administrator invitation page is
+`https://casci.casapps.us/users/consents` accepts a CSRF-protected POST form and shows account consent history. The PATCH JSON action appends account updates; the import endpoint records an explicitly imported browser snapshot without treating it as proof of when the choice was made. Data export, deletion, and cancellation APIs require a fresh session-bound reauthentication proof, consumed by one action. The administrator invitation page is
 `https://casci.casapps.us/server/{admin_path}/users/invites`; SMTP settings and template editing are
 available at `https://casci.casapps.us/server/{admin_path}/email` and
 `https://casci.casapps.us/server/{admin_path}/email/templates` with CSRF-protected forms.
@@ -409,13 +413,12 @@ for the current tool list and request format.
 | GET | `https://casci.casapps.us/api/v1/server/swagger` | Generated OpenAPI JSON |
 | GET | `https://casci.casapps.us/api/swagger` | Unversioned OpenAPI JSON alias |
 | GET | `https://casci.casapps.us/server/docs/swagger` | Swagger UI |
-| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API; the schema exposes the health query only. Writes and non-public reads use REST |
+| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API for health metadata and visibility-filtered user profiles. Writes and non-public reads use REST |
 | GET, POST | `https://casci.casapps.us/api/graphql` | Unversioned GraphQL alias |
 | GET | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
 | GET | `https://casci.casapps.us/api/json` | Jenkins-shaped server response |
 | GET | `https://casci.casapps.us/crumbIssuer/api/json` | Jenkins-shaped crumb response |
 | POST | `https://casci.casapps.us/api/v1/webhooks/{provider}` | Provider-signature verified webhook; path provider must match provider headers |
-| POST | `https://casci.casapps.us/webhook` | Legacy provider webhook handler |
 | GET | `https://casci.casapps.us/ws` | WebSocket endpoint |
 
 OpenAPI uses JSON only. There is no YAML endpoint.

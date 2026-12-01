@@ -28,7 +28,7 @@ that segment. Registered admin routes include:
 | Server info | `https://casci.casapps.us/server/administration/info` | Runtime, version, process, and database driver details |
 | Pages | `https://casci.casapps.us/server/administration/pages` | Edit the About, Privacy, Terms, Footer, Contact, and Help page settings |
 | Page editor | `https://casci.casapps.us/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; Footer uses the server-rendered form only; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
-| Users | `https://casci.casapps.us/server/administration/users` | View accounts and update an account's email or password |
+| Users | `https://casci.casapps.us/server/administration/users` | View accounts, update email or password, and create pending accounts with one-time activation links |
 | Agents | `https://casci.casapps.us/server/administration/agents`, `https://casci.casapps.us/server/administration/agents/add`, `https://casci.casapps.us/server/administration/agents/remove` | Create scoped agent credentials, review reports, rotate credentials, and confirm removals |
 
 The admin path segment is configurable with `server.admin_path`. Guests are
@@ -125,13 +125,13 @@ in `secrets.yml` and never returned. Invitation management is available at
 shown only at creation.
 
 With multi-user mode enabled, `POST https://casci.casapps.us/api/{api_version}/server/{admin_path}/users`
-creates a pending user record from the username and optional email, then returns
-a single-use activation URL. The Users page provides the same flow with a
-CSRF-protected form; when SMTP is configured, the activation link is emailed
-automatically if an email address was supplied, and otherwise the page shows a
-link for manual delivery. The
-record cannot be accessed with a password until the new user chooses one by
-redeeming the link. The link expires after seven days.
+creates a pending user record from a username, required email, and optional
+`user` or `moderator` role. The response contains a masked email and status;
+the single-use activation URL is returned only when SMTP delivery is
+unavailable or fails. The Users page provides the same flow with a
+CSRF-protected form and shows the link only when it was not emailed. The
+pending account has no password hash until its owner redeems the link, which
+expires after seven days.
 
 The API user-management routes are also scoped below the configured admin path.
 The public `https://casci.casapps.us/api/{api_version}/users` endpoint addresses only the authenticated

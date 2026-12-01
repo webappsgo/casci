@@ -47,7 +47,7 @@ issuing the session token. `https://casci.casapps.us/users/security/sessions` li
 caller's API-token sessions. Native API tokens are not JWTs.
 
 Password recovery is available through `https://casci.casapps.us/server/auth/password/forgot` and
-`https://casci.casapps.us/server/auth/password/reset`, with matching API endpoints. Recovery tokens
+the token-scoped page `https://casci.casapps.us/server/auth/password/reset/{token}`, with matching API endpoints. Direct-user activation uses `https://casci.casapps.us/server/auth/activate/{token}` and the public API mirror. GET validates either token without consuming it; POST consumes the token atomically with the password update. Recovery tokens
 are one-time, time-limited, and stored only as SHA-256 digests. The flow
 supports administrators and regular users. When SMTP works and email
 verification is required, new regular users must verify the current account
@@ -197,7 +197,7 @@ and named token scopes are not implemented. See
 
 ## Webhooks
 
-The webhook route is `POST https://casci.casapps.us/webhook`; it caps request bodies at 1 MiB. GitHub
+The webhook route is `POST https://casci.casapps.us/api/v1/webhooks/{provider}`; it caps request bodies at 1 MiB. GitHub
 uses `X-Hub-Signature-256`, GitLab uses `X-GitLab-Token`, Bitbucket uses
 `X-Hub-Signature` with a SHA-256 HMAC, and Gitea uses `X-Gitea-Signature` with
 a raw SHA-256 HMAC digest. Every provider fails closed if the shared
