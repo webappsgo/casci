@@ -183,8 +183,8 @@ rotation:
 | GET, POST | `https://casci.casapps.us/api/v1/users/tokens` | Authenticated user; list token metadata or create a named `usr_` token (the value is returned once) |
 | GET, DELETE | `https://casci.casapps.us/api/v1/users/tokens/{token_id}` | Authenticated owner; inspect metadata or immediately revoke a token |
 | POST | `https://casci.casapps.us/api/v1/users/security/password` | Authenticated user; verify the current password and change the caller's password |
-| GET | `https://casci.casapps.us/api/v1/users/security/sessions` | Authenticated user; list the caller's API-token sessions |
-| DELETE | `https://casci.casapps.us/api/v1/users/security/sessions/{session_id}` | Authenticated owner; revoke one API-token session |
+| GET | `https://casci.casapps.us/api/v1/users/security/sessions` | Authenticated user; list the caller's active browser/API login sessions with IP, user agent, creation, activity, and expiry metadata |
+| DELETE | `https://casci.casapps.us/api/v1/users/security/sessions/{session_id}` | Authenticated owner; revoke one login session |
 | GET | `https://casci.casapps.us/api/v1/users/security/2fa` | Authenticated user; read TOTP, passkey, and recovery-code status |
 | POST | `https://casci.casapps.us/api/v1/users/security/2fa/start` | Authenticated user; begin TOTP enrollment |
 | POST | `https://casci.casapps.us/api/v1/users/security/2fa/verify` | Authenticated user; confirm TOTP enrollment |
@@ -223,6 +223,9 @@ rotation:
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list or create user/admin invitations (the raw code is returned once) |
 | GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe metadata or revoke an invitation |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view limited, email-masked moderation details |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/sessions/revoke` | Administrator; revoke all active login sessions and return the number revoked |
+| PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/role` | Administrator; assign an existing `user` or `moderator` role |
 | GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email` | Administrator; read safe SMTP settings or save settings (password is write-only) |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/test` | Administrator; send a `[TEST]` message using a selected template and recipient (defaults to the administrator email and `test` template) |
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates` | Administrator; list template names, subjects, account classification, and default/custom status |
