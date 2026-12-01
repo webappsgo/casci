@@ -29,7 +29,7 @@ Implementation order follows the dependencies in AI.md: foundation and configura
 - [ ] Implement Let's Encrypt and local TLS certificate lifecycle, renewal, deployment, and UI/API management from PART 15.
 - [ ] Implement Tor auto mode and opt-in I2P overlay behavior with graceful degradation from PART 32.
 - [ ] Implement the required CLI client and the CASCI build-node agent, including shared API models, auth, translations, output modes, and cross-platform binaries from PART 33.
-- [ ] Implement i18n, locale integrity checks, translated server/client strings, language preferences, and WCAG 2.1 AA accessibility from PART 31.
+- [ ] Complete i18n and locale integrity for every user-facing string, language preferences, and WCAG 2.1 AA accessibility from PART 31; Tor/I2P admin pages and plural locale parity are implemented.
 - [ ] Complete multi-user PART 34 because IDEA.md requires regular users, user-owned projects, scoped credentials, and per-user isolation; record the activation in SPEC.md.
 
 ## Medium (P2)
