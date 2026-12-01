@@ -42,7 +42,7 @@ curl -q -LSsf https://casci.casapps.us/api/v1/users \
 | Projects | `https://casci.casapps.us/api/v1/projects`, `https://casci.casapps.us/api/v1/projects/{id}`, `https://casci.casapps.us/api/v1/projects/{id}/pipelines[/{pipeline_id}]` |
 | Builds | `https://casci.casapps.us/api/v1/projects/{id}/builds`, `https://casci.casapps.us/api/v1/builds/{id}` and subroutes, including `/artifacts` |
 | Webhooks | `https://casci.casapps.us/api/v1/webhooks/{provider}` |
-| Nodes | `https://casci.casapps.us/api/v1/nodes`, `https://casci.casapps.us/api/v1/nodes/{id}` and subroutes |
+| Worker nodes | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` and subroutes; worker registration and heartbeat use `https://casci.casapps.us/api/v1/nodes/{node_id}` |
 | Credentials | `https://casci.casapps.us/api/v1/credentials/user/**`, `https://casci.casapps.us/api/v1/credentials/project/**` |
 | Notifications | `https://casci.casapps.us/api/v1/notifications` and subroutes |
 | Security | `https://casci.casapps.us/api/v1/security/**`, `https://casci.casapps.us/api/v1/builds/{id}/security/**` |

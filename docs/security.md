@@ -89,11 +89,12 @@ Administrator and user session cookies are `HttpOnly`, `Secure`, and
 cookie and cannot be reused between user and administrator sessions.
 
 CORS is configured with `web.cors`, which accepts a single origin, a
-comma-separated list, or `*`. The generated first-run default is `*`; change
-it to trusted origins before exposing the service. Credentialed CORS is only
-returned for an explicit matching origin. The current CORS allowed-header list
-does not include all MCP protocol headers, so browser-based MCP clients may
-fail preflight even when their origin is otherwise accepted.
+comma-separated list, `*`, or an empty value to disable CORS headers. With the
+default `*`, configured `DOMAIN` entries and the current host observed through
+a trusted proxy narrow the allowed origins; when neither exists, the server
+allows any origin without credentials. Explicit or narrowed origins can use
+credentials. Preflight responses allow `GET`, `HEAD`, `POST`, `PUT`, `PATCH`,
+`DELETE`, and `OPTIONS`, and list the API and MCP request headers by name.
 
 The server includes request security headers and a Content Security Policy.
 Review the live middleware before relying on a policy value as a deployment

@@ -66,11 +66,12 @@ selecting an external database.
 
 ### Binary
 
-Build the current-platform server and client with `make dev` or the release
-platform set with `make build`. Builds run in Docker using
-`casjaysdev/go:latest`. The platform targets are Linux, macOS, Windows, and
-FreeBSD on amd64 and arm64. Build output from `make build` is written to the
-ignored `binaries/` directory.
+Build debug binaries for the current platform and all eight release targets
+with `make build`, or production binaries and checksums with `make release`.
+Builds run in Docker using `casjaysdev/go:latest`. The platform targets are
+Linux, macOS, Windows, and FreeBSD on amd64 and arm64. Build output stays
+outside the checkout under `$PROJECT_TMP_DIR/go/bin/` or
+`$PROJECT_TMP_DIR/go/release/`.
 
 ### Service installers
 
@@ -83,7 +84,7 @@ system-level actions; uninstall removes application data after confirmation.
 
 The companion `casci-cli` supports health checks, owner-scoped project listing
 and creation, user login, and authenticated versioned API requests. Build it
-with `make dev` for the current platform or `make build` for release targets.
+with `make build` for debug binaries or `make release` for production targets.
 For example, `casci-cli --server https://casci.casapps.us status` checks the
 official server. See the [CLI reference](docs/cli.md) for authentication,
 configuration, and command details.
@@ -92,7 +93,8 @@ configuration, and command details.
 
 CASCI loads `server.yml` and `yaml.d/` overrides from its resolved
 configuration directory. Current configuration covers server address and
-port, mode, API and admin path segments, branding and page content, TLS,
+port, mode, API and admin path segments, branding, theme and accent, page
+content, TLS,
 database connections, CORS, security contacts and policies, user registration,
 identity providers, SMTP, scheduler tasks, backups, updates, and per-kind log
 formats and rotation. Some server settings remain read-only in the admin UI;
@@ -141,6 +143,9 @@ make dev
 make build
 make test
 ```
+
+`make dev` creates a quick server binary under
+`$PROJECT_TMP_DIR/go/dev/` for local testing.
 
 `make test` runs `go test ./...` with coverage enforcement and currently
 requires at least 60% total statement coverage. See

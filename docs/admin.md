@@ -9,32 +9,36 @@ that segment. Registered admin routes include:
 | Profile | `https://casci.casapps.us/server/administration/{admin_username}/profile` | Change the signed-in administrator's email or password |
 | Account security | `https://casci.casapps.us/server/administration/{admin_username}/profile/security` | Enroll and manage TOTP, passkeys, and recovery codes |
 | Settings | `https://casci.casapps.us/server/administration/settings` | Read the settings currently exposed by the server configuration model |
-| Branding | `https://casci.casapps.us/server/administration/branding` | Edit the application name and tagline |
+| Branding | `https://casci.casapps.us/server/administration/branding` | Edit the application name, tagline, default theme, and accent color |
+| Site verification | `https://casci.casapps.us/server/administration/seo` | Set validated search engine, service, and custom verification meta tags |
 | SSL/TLS | `https://casci.casapps.us/server/administration/ssl` | Review the active TLS configuration |
 | Email | `https://casci.casapps.us/server/administration/email` | Configure SMTP sender/connection details, send a test message, and save credentials to encrypted secrets storage |
 | Email templates | `https://casci.casapps.us/server/administration/email/templates` | Edit, preview, send a sample message, or reset embedded email templates |
 | Logs | `https://casci.casapps.us/server/administration/logs` | Filter recent access, error, security, or audit logs; download or clear non-audit logs |
 | Audit log | `https://casci.casapps.us/server/administration/logs/audit` | Review, filter, paginate, and export retained audit events as JSON or CSV |
-| Security | `https://casci.casapps.us/server/administration/security/{auth,tokens,ratelimit,firewall,allowlist}` | Security and access-control section pages |
+| Security overview | `https://casci.casapps.us/server/administration/security` | Show the masked operator token and its audited regeneration form; link to authentication, API tokens, rate limits, firewall, allowlist, and the public disclosure policy |
+| Security controls | `https://casci.casapps.us/server/administration/security/{auth,tokens,ratelimit,firewall,blocked-ips,allowlist}` | Authentication and account protection, administrator API tokens, request rate limits, active and historical IP blocks, firewall controls, and trusted IP access |
 | Disclosure reports | `https://casci.casapps.us/server/administration/security/reports` and `https://casci.casapps.us/server/administration/security/reports/{tracking_id}` | Filter and sort encrypted researcher reports; view decrypted details in an authenticated, audited session; update status, severity, researcher comment, and expected disclosure date |
-| Network | `https://casci.casapps.us/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
+| Network overview | `https://casci.casapps.us/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |
+| Network features | `https://casci.casapps.us/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
+| Privacy overview | `https://casci.casapps.us/server/administration/privacy` | Review report IP hashing, consent policy version, cookie banner state, and user data export/deletion availability |
 | User operations | `https://casci.casapps.us/server/administration/moderation/users`, `https://casci.casapps.us/server/administration/users/invites` | Review moderation status and create/revoke expiring user or server-admin invitations |
 | Scheduler | `https://casci.casapps.us/server/administration/scheduler` | View, edit, and trigger scheduled tasks |
-| Backup | `https://casci.casapps.us/server/administration/backup` | Configure schedule and retention, create, list, download, and verify archives; restore an archive after entering its password (when encrypted) and typing its exact filename to confirm; the server restarts through its supervisor |
+| Backup | `https://casci.casapps.us/server/administration/backup` | Configure schedule and retention, create, list, download, and verify archives; restore after entering `RESTORE`, with the archive password and a separate new scheduled-backup password for encrypted archives; the server restarts through its supervisor |
 | Maintenance | `https://casci.casapps.us/server/administration/maintenance` | Current status and guidance for critical errors; startup database failures keep health and maintenance guidance available while configured retries run; manual mode controls remain incomplete |
 | Updates | `https://casci.casapps.us/server/administration/updates` | Review status and change the persisted release channel |
-| Cluster | `https://casci.casapps.us/server/administration/nodes`, `https://casci.casapps.us/server/administration/nodes/add` | Node and enrollment section pages |
+| Cluster | `https://casci.casapps.us/server/administration/nodes`, `https://casci.casapps.us/server/administration/nodes/add`, `https://casci.casapps.us/server/administration/nodes/settings`, `https://casci.casapps.us/server/administration/nodes/remove`, `https://casci.casapps.us/server/administration/nodes/{node}` | View the legacy node registry, review local cluster status and identity, edit persisted local node identity, and open node details. Generate Token and Join Cluster browser actions, cluster bootstrap, heartbeat telemetry, and self-removal are not available. |
 | Metrics | `https://casci.casapps.us/server/administration/metrics` | System, build, node, security, and API measurements |
 | Server info | `https://casci.casapps.us/server/administration/info` | Runtime, version, process, and database driver details |
 | Pages | `https://casci.casapps.us/server/administration/pages` | Edit the About, Privacy, Terms, Footer, Contact, and Help page settings |
 | Page editor | `https://casci.casapps.us/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; Footer uses the server-rendered form only; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
 | Users | `https://casci.casapps.us/server/administration/users` | View accounts, update email or password, and create pending accounts with one-time activation links |
-| Agents | `https://casci.casapps.us/server/administration/agents`, `https://casci.casapps.us/server/administration/agents/add`, `https://casci.casapps.us/server/administration/agents/remove` | Create scoped agent credentials, review reports, rotate credentials, and confirm removals |
+| Agents | `https://casci.casapps.us/server/administration/agents`, `https://casci.casapps.us/server/administration/agents/add`, `https://casci.casapps.us/server/administration/agents/remove`, `https://casci.casapps.us/server/administration/agents/{name}` | Create scoped agent credentials, review reports and named-agent details, rotate credentials, and confirm removals |
 
 The admin path segment is configurable with `server.admin_path`. Guests are
 redirected to `https://casci.casapps.us/server/auth/login`; authenticated regular users are redirected
 to `https://casci.casapps.us/users`. Administrators use a separate account table and session cookie.
-The Email, Email templates, and Invitations pages use server-rendered forms with CSRF protection. Email templates use embedded defaults and store administrator overrides in `{config_dir}/template/email/` with owner-only file permissions. The editor lists account and operational messages, validates template variables, previews sample data, sends test mail to the entered address (defaulting to the signed-in administrator email), and restores a default after explicit confirmation.
+The Email, Email templates, and Invitations pages use server-rendered forms with CSRF protection. Email templates use embedded defaults and store administrator overrides in `{config_dir}/template/email/` with owner-only file permissions. The editor lists account and operational messages, validates template variables, previews sample data, sends test mail to the entered address (defaulting to the signed-in administrator email), and restores a default after explicit confirmation. Node identity settings are persisted in `server.yml`; a configured public URL is accepted only after public DNS validation and a pinned HTTPS health check. The Add Node page displays local node identity and cluster status, but its Generate Token and Join Cluster browser actions are unavailable because AI.md has no corresponding HTML action rows. The current node list/detail data comes from the legacy worker-node registry and does not yet represent cluster heartbeats.
 Several section routes remain informational rather than full management interfaces. The Authentication section links to external provider configuration. The Tor page reports the managed hidden service, edits settings, imports keys, controls vanity generation, and supports restart and regeneration. Tor is managed automatically when its binary is available. The I2P page configures the eepsite, reports the selected provider, and supports restart and address regeneration. Cluster enrollment controls remain limited. The GeoIP page edits country deny/allow lists, saves and loads operator-authored presets, and displays database availability and freshness. Country filtering fails open when lookup data is unavailable. The blocklists page manages the built-in FireHOL feed and configured HTTPS IP/domain sources, toggles enforcement and scheduled updates, runs updates, and checks IP addresses. Feed status reports rule counts, last update, errors, and 72-hour freshness. The allowlist page supports adding and removing trusted IP addresses and CIDR ranges, and checking an address against current entries; changes are audited, and allowlisted addresses still require authentication.
 
 The audit log page is `https://casci.casapps.us/server/administration/logs/audit`. It supports
@@ -76,13 +80,17 @@ The browser sign-in page is `https://casci.casapps.us/server/auth/login`. It aut
 administrators first and, when regular users are enabled, regular users next.
 Administrator credentials are stored in the `admins` table; regular-user
 registration never grants server-administrator access. On first startup, the
-server prints a one-time setup token directly to the console and serves
-`https://casci.casapps.us/server/{admin_path}/setup`; it does not persist the plaintext token in a log
-file. That page creates the primary administrator with the default username
-`steward` (`administrator` is reserved), and stores only the token hash in
-`{config_dir}/setup_token.txt`. Its no-JavaScript form submits to a
-CSRF-protected server-rendered route. The current setup flow does not yet
-implement all setup wizard steps required by AI.md.
+server displays the one-time setup token only on an interactive operator TTY.
+It never writes the plaintext token to a log, file, journal, service-manager
+output, or non-interactive stdout. If no secure TTY is available, only its
+hash remains pending; root can rotate it with `casci --maintenance setup-token`
+from an interactive TTY. The setup page is
+`https://casci.casapps.us/server/{admin_path}/setup` and stores only the token
+hash in `{config_dir}/setup_token.txt`. Its no-JavaScript forms are
+CSRF-protected and complete the six wizard steps in order: administrator
+account, API-token acknowledgement, configuration, security, services, and
+completion. The default administrator username is `steward`; `administrator`
+is reserved.
 The setup response displays the initial `adm_` API token once; the database
 stores only its hash.
 
@@ -145,8 +153,9 @@ router:
 - `https://casci.casapps.us/api/v1/server/{admin_path}/users/**`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/email` and `https://casci.casapps.us/api/v1/server/{admin_path}/email/test`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/users/invites/**`
-- `GET https://casci.casapps.us/api/v1/nodes` and node CRUD/drain routes
-- `POST https://casci.casapps.us/api/v1/nodes/token`
+- `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` and node CRUD/drain routes
+- `POST https://casci.casapps.us/api/v1/server/{admin_path}/nodes/token`
+- `GET` and `PATCH https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` (persist local node identity; public URL saves verify the health endpoint)
 - `GET` and `PUT https://casci.casapps.us/api/v1/security/config`
 - `https://casci.casapps.us/api/v1/audit/status`, `https://casci.casapps.us/api/v1/audit/config`, and
   `https://casci.casapps.us/api/v1/audit/cleanup`

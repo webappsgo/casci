@@ -288,8 +288,10 @@ Signed-in users can also manage these resources through the server-rendered brow
 `/projects` lists and creates owned projects; `/projects/{project_id}` displays and updates a
 project, accepts an explicit project deletion confirmation, and queues builds; and
 `/builds/{build_id}` displays build status, recent logs, and artifacts and provides a cancel form
-while the build is active. State-changing forms use CSRF tokens, and project/build pages return
-`404` when the resource is missing or belongs to another user.
+while the build is active. The project page also lists that project's credential metadata and
+provides CSRF-protected create, replace, and delete forms. Secret values are write-only and never
+rendered in the page. State-changing forms use CSRF tokens, and project/build pages return `404`
+when the resource is missing or belongs to another user.
 
 Authorization and ownership checks are in the handlers/services and are not
 fully represented by the routing table. Review the current source before
@@ -318,12 +320,17 @@ The corresponding no-JavaScript pages are `https://casci.casapps.us/users/infras
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET | `https://casci.casapps.us/api/v1/nodes` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/nodes/token` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/nodes/register` | Registration token |
-| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/nodes/{id}` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/nodes/{id}/heartbeat` | Node handler |
-| POST | `https://casci.casapps.us/api/v1/nodes/{id}/drain` | Administrator |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` | Server administrator; lists the legacy worker-node registry |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/token` | Server administrator; returns a one-use `ci_` worker registration token |
+| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}` | Server administrator; legacy worker-node records |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}/drain` | Server administrator |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` | Server administrator; reads or updates local cluster identity settings |
+| POST | `https://casci.casapps.us/api/v1/nodes/register` | Worker registration token |
+| POST | `https://casci.casapps.us/api/v1/nodes/{node_id}/heartbeat` | Registered worker node |
+
+The cluster join and leave operations described in AI.md are not mounted yet.
+The cluster enrollment flow remains incomplete; the one-use `ci_` token above
+is for the legacy worker registration service.
 
 ## Agents
 
@@ -365,8 +372,9 @@ Organization-scoped agent routes are not currently implemented.
 | GET | `https://casci.casapps.us/api/v1/notifications/types` | Authenticated |
 | GET | `https://casci.casapps.us/api/v1/notifications/events` | Authenticated |
 
-The credential endpoints are sensitive. Do not expose their responses to
-untrusted clients or model contexts.
+The credential endpoints are sensitive. Project credential metadata is also available on the
+owning project's page; user cryptographic credential management remains API-only. Secret values
+are write-only and must never be exposed to untrusted clients or model contexts.
 
 ## Security, audit, compliance, and metrics
 
@@ -413,7 +421,7 @@ for the current tool list and request format.
 | GET | `https://casci.casapps.us/api/v1/server/swagger` | Generated OpenAPI JSON |
 | GET | `https://casci.casapps.us/api/swagger` | Unversioned OpenAPI JSON alias |
 | GET | `https://casci.casapps.us/server/docs/swagger` | Swagger UI |
-| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API for health metadata and visibility-filtered user profiles. Writes and non-public reads use REST |
+| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API for health, public security overview/policy/thanks, and visibility-filtered user profiles. Writes and non-public reads use REST |
 | GET, POST | `https://casci.casapps.us/api/graphql` | Unversioned GraphQL alias |
 | GET | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
 | GET | `https://casci.casapps.us/api/json` | Jenkins-shaped server response |

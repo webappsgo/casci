@@ -10,8 +10,9 @@ system or hot reload described in the product specification.
 
 ## Configuration file
 
-The main blocks are `server` and `web`. A first-run file has defaults filled
-in by the config loader. This is a partial example of the current schema:
+The main blocks are `server`, `cluster`, and `web`. A first-run file has
+defaults filled in by the config loader. This is a partial example of the
+current schema:
 
 ```yaml
 server:
@@ -26,12 +27,11 @@ server:
       mode: open
       require_email_verification: true
       invite_expiration: 7d
+    auth:
+      partial_session_ttl: 5m
   healthz:
     root:
       enabled: false
-  branding:
-    title: casci
-    tagline: ""
   ssl:
     enabled: false
     cert: ""
@@ -114,6 +114,12 @@ server:
       from:
         name: casci
         email: ""
+cluster:
+  enabled: false
+  node_id: node-one
+  display_name: CASCI node
+  public_url: https://node.example.com
+
 web:
   cors: "*"
   robots:
@@ -127,11 +133,11 @@ web:
     rate_limit_per_ip_burst: 10
   csp:
     reports_sample_rate: 1.0
-privacy:
-  hash_report_ips: true
-  consent:
-    policy:
-      version: "v1"
+  privacy:
+    hash_report_ips: true
+    consent:
+      policy:
+        version: "v1"
 ```
 
 `server.security.allowlist` accepts IP addresses and CIDR ranges. Entries with
@@ -198,6 +204,84 @@ when audit logging is enabled. Entry and recovery email notifications respect
 message when SMTP and an admin or general contact address are configured.
 
 ## Page content and contact CAPTCHA
+
+Application title, tagline, description, favicon, logo, and operator page
+content live under `server.branding` in `yaml.d/branding.yml`. The page shell
+uses the configured description for its SEO description metadata and falls
+back to the tagline when it is empty. Branding updates preserve existing page
+content.
+
+`server.seo` in `yaml.d/branding.yml` supports keywords, author, social image and
+creator metadata, a title separator, up to 20 custom meta tags, a canonical
+base URL, and page-wide `noindex`. The canonical base must be an absolute
+HTTPS URL; the request path is appended to it. When it is empty, links use the
+request origin resolved through the configured host and trusted-proxy rules.
+`noindex: true` emits `noindex,nofollow` on pages and sets `X-Robots-Tag` on
+every response. Otherwise, only registered public pages explicitly included in
+the sitemap and allowed by `robots.txt` receive `index,follow`; all other routes receive
+`noindex,nofollow` in page metadata and `X-Robots-Tag`. Custom meta tag names use lowercase letters, digits, `:`, `_`,
+`.` or `-`; generated names such as `description`, `keywords`, and `robots` are
+reserved. Open Graph and Twitter card groups are enabled by default and can be
+disabled independently. The `verification` group validates supported search
+engine and service codes and custom meta tags before rendering them. The page
+head includes `twitter:site` when
+`twitter_handle` is set and emits JSON-LD `WebSite` structured data using the
+validated page URL, application name, and description.
+
+The sitemap is always served. `server.seo.sitemap.max_urls` controls the URL
+count in each sitemap file (default `50000`, maximum `50000`); sites that exceed
+the configured count receive a sitemap index at `/sitemap.xml` and numbered
+`/sitemap-{n}.xml` files. `include_images` defaults to `false`.
+`server.seo.feed.max_items` defaults to `50` and accepts `1` through `200`;
+`server.seo.feed.title` defaults to the application name. CASCI currently has no
+anonymous public per-item resource, so both feeds are valid empty feeds. The
+empty Atom feed uses its generation time for `updated`; the empty RSS feed omits
+`lastBuildDate`.
+
+Verification codes are optional. Google accepts up to 43 alphanumeric,
+underscore, or hyphen characters; Bing accepts up to 32 uppercase hexadecimal
+characters; Yandex and Pinterest accept up to 32 lowercase hexadecimal
+characters; Baidu accepts up to 32 alphanumeric characters; Facebook accepts
+up to 64 lowercase alphanumeric characters. Custom verification entries need
+exactly one `name` or `property` and nonempty content up to 256 characters.
+Invalid entries are ignored. For example:
+
+```yaml
+server:
+  seo:
+    verification:
+      google: "your-search-console-code"
+      custom:
+        - name: "norton-safeweb-site-verification"
+          content: "your-verification-code"
+        - property: "fb:app_id"
+          content: "123456789"
+```
+
+The server rendered site verification editor is available at
+`/server/{admin_path}/seo`. It validates provider codes and custom tags before
+atomically writing `server.seo.verification` to `yaml.d/branding.yml`.
+
+The Branding page also saves the default visitor theme (`dark`, `light`, or
+`auto`) and an optional six-digit `web.ui.accent` color to the same file. Enable
+the custom accent checkbox to use the color picker; disabling it restores the
+built-in palette.
+Without a valid accent, the built-in palette is used. With one configured,
+`/static/css/runtime.css` derives colors that meet 4.5:1 contrast against the
+dark and light page backgrounds and is linked after the application
+stylesheet. Visitor theme preferences override the configured default only
+when the visitor has granted preferences consent.
+
+The `favicon`, `logo`, and `og_image` values accept an HTTPS URL, an image
+data URI up to 256 KiB (`image/png`, `image/jpeg`, `image/webp`,
+`image/x-icon`, or `image/svg+xml`), or an image filename in
+`{config_dir}/assets/`. Remote images are fetched with DNS/IP checks, redirect
+validation, a 30-second timeout, and a 10 MiB limit; SVG is not accepted from
+remote hosts. The fetched copy is cached privately and refreshed after 24
+hours. Supported local asset extensions are ICO, JPG, PNG, SVG, and WebP; each
+file is limited to 2 MiB. The assets directory must have mode `0700` and image
+files mode `0600`. Files are served from `/assets/{filename}` with a
+restrictive content security policy.
 
 The server rendered Pages editor stores About, Privacy, Terms, and Footer
 content under `server.branding.content` in `yaml.d/branding.yml`. Help content
@@ -314,9 +398,9 @@ for hostnames and public IPs; only configured private IP literals use the
 documented relaxed certificate policy. `web.reports.rate_limit_per_minute`
 defaults to 60 per client IP, `web.reports.rate_limit_per_ip_burst` defaults to
 10, and `web.csp.reports_sample_rate` defaults to 1.0. Report IP hashing is
-enabled by default and can be changed with `privacy.hash_report_ips`.
+enabled by default and can be changed with `server.privacy.hash_report_ips`.
 
-`privacy.consent.policy.version` identifies the policy version stamped onto
+`server.privacy.consent.policy.version` identifies the policy version stamped onto
 authenticated consent history entries. It defaults to `v1` when omitted.
 
 The example omits generated key material. Protect `server.yml` because it can
@@ -355,7 +439,9 @@ their own password from a single-use activation link. `invite_expiration`
 accepts `1h`, `6h`, `24h`, `48h`, or `7d` and defaults to `7d`.
 `require_email_verification` defaults to true; it gates
 registration only when working SMTP is enabled and sends a one-time link before
-the new account can sign in.
+the new account can sign in. `server.users.auth.partial_session_ttl` controls
+the one-time browser/API credential lifetime between password and second-factor
+verification. It defaults to `5m` and accepts values from `1m` through `15m`.
 
 ## Directories and environment
 
@@ -368,15 +454,20 @@ Current configuration-related environment variables:
 
 | Variable | Effect |
 |----------|--------|
-| `LISTEN` | Seeds `server.address` when the file has no address |
-| `PORT` | Seeds the port on first run; the generated port is persisted |
-| `APPLICATION_NAME` | Seeds `server.branding.title` |
-| `APPLICATION_TAGLINE` | Seeds `server.branding.tagline` |
+| `LISTEN` | Overrides the configured listen address at every startup, unless `--address` is set |
+| `PORT` | Overrides the configured listen port at every startup, unless `--port` is set |
+| `APPLICATION_NAME` | Seeds `server.branding.title` in `yaml.d/branding.yml` on first run |
+| `APPLICATION_TAGLINE` | Seeds `server.branding.tagline` in `yaml.d/branding.yml` on first run |
 | `MODE` | Overrides the configured mode at startup |
 | `DEBUG` | Truthy values enable debug profiling and detailed logging; `DEBUG=false` overrides the `debug` mode default |
 | `DOMAIN` | Overrides the configured public FQDN at startup |
-| `DATABASE_DRIVER` | Overrides the database driver at startup |
-| `DATABASE_URL` | Overrides the database connection string at startup |
+| `DATABASE_DRIVER` | Seeds the database driver on first run, when `DATABASE_URL` is unset; ignored after setup |
+| `DATABASE_URL` | Seeds the database connection on first run; ignored after setup |
+| `CACHE_URL` | Seeds the cache connection on first run; ignored after setup |
+| `PID_FILE` | Sets the PID file path unless `--pid` is set |
+| `I2P_ENABLED` | Sets the I2P eepsite state unless `--i2p` or the saved setting takes precedence |
+| `CASCI_BACKUP_PASSWORD` | Supplies the backup password to supported backup and restore operations; never log it |
+| `CASCI_BACKUP_PASSWORD_NEW` | Supplies the new scheduled-backup password during non-interactive encrypted restore; never log it |
 | `SMTP_HOST` | Overrides `server.notifications.email.smtp.host` |
 | `SMTP_PORT` | Overrides the SMTP port (default `587`) |
 | `SMTP_USERNAME` | Overrides the SMTP username |

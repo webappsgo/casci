@@ -13,18 +13,29 @@ casci-cli [flags] COMMAND
 
 | Flag | Description |
 |------|-------------|
-| `--server URL` | CASCI server URL; required unless an official site was embedded at build time |
+| `--server URL` | CASCI server URL; defaults to `CASCI_SERVER_PRIMARY` or `server.primary` in `cli.yml` |
 | `--api-version VERSION` | Versioned API path; defaults to `v1` |
 | `--token TOKEN` | API token (highest token-source priority) |
 | `--token-file FILE` | Read an API token from a private file |
-| `--version` | Print the invoked binary name, version, commit ID, and build timestamp |
+| `--debug` | Log request method, path, and response status to standard error |
+| `--color auto\|yes\|no` | Select color output behavior (default `auto`); JSON responses remain plain |
+| `--lang CODE` | Set the `Accept-Language` header for server responses |
+| `--shell completions\|init [SHELL]` | Print shell completion scripts or an initialization command |
+| `--version`, `-v` | Print the invoked binary name, version, commit ID, and build timestamp |
 | `--help`, `-h` | Print usage |
 
 The token source order is `--token`, `--token-file`, `CASCI_TOKEN`, the
 `auth.token` value in `cli.yml`, then the standalone `token` file. The default
 files are under the current user's configuration directory at
-`webappsgo/casci/`. Credential files with group or world permissions are
+`casapps/casci/`. Credential files with group or world permissions are
 rejected; use `chmod 0600` to secure them.
+
+The client resolves its server URL from `--server`, then
+`CASCI_SERVER_PRIMARY`, then `server.primary` in
+`cli.yml`. It never treats the public project website as a
+deployment address. The language comes from `--lang`,
+`defaults.lang` in `cli.yml`, `LC_ALL`,
+then `LANG`; unsupported language codes fall back to English.
 
 ## Commands
 
@@ -46,15 +57,18 @@ data as one JSON argument.
 ```bash
 casci-cli --server https://casci.example --version
 casci-cli --server https://casci.example status
-casci-cli --server https://casci.example --token-file "$HOME/.config/webappsgo/casci/token" projects list
+casci-cli --server https://casci.example --token-file "$HOME/.config/casapps/casci/token" projects list
 casci-cli --server https://casci.example --token "$CASCI_TOKEN" projects create demo https://git.example/team/demo.git main
 printf '%s\n' "$CASCI_PASSWORD" | casci-cli --server https://casci.example login alice
 casci-cli --server https://casci.example --token "$CASCI_TOKEN" api GET /projects
+casci-cli --lang es --server https://casci.example status
+casci-cli --shell completions bash
 ```
 
-The client requires `--server URL` unless the build embeds an official site
-from `site.txt` or `OFFICIAL_SITE`. It sends tokens only in the `Authorization: Bearer` header and uses
-the `casci-cli/{version}` User-Agent. HTTPS is required for non-local server
+The client requires a configured server URL when none of its three supported
+sources resolves. It sends tokens only in the `Authorization: Bearer` header,
+sets `Accept-Language` from the selected language, and uses the
+`casci-cli/{version}` User-Agent. HTTPS is required for non-local server
 URLs; plain HTTP is accepted only for loopback development instances. Login
 for a server administrator returns a browser session rather than a user API
 token; the CLI login flow therefore requires regular-user login to be enabled.
@@ -67,9 +81,14 @@ The `casci` binary starts the server. Its flags include `--help`, `--version`,
 `--service`, `--maintenance`, `--update`, and `--shell`. See
 [Configuration](configuration.md) for runtime paths and precedence.
 
-The client currently provides command-line API access. Its interactive
-TUI/GUI setup wizard, full command tree, localized output, and automatic
-version compatibility check are not implemented. The server binary provides
-shell completion scripts through `casci --shell completions {bash,zsh,fish}`.
+`casci --maintenance setup-token` replaces a pending first-run setup-token
+hash and prints the replacement once. It requires root or Administrator
+privileges plus an interactive stdin and stdout, and refuses after initial
+setup completes. The plaintext token is never written to logs or files.
+
+The client currently provides command-line API access and shell completions.
+Its interactive TUI/GUI setup wizard, full command tree, localized local
+messages, and automatic version compatibility check are not implemented.
+Both the server and client binaries provide shell completion scripts.
 The client and agent are documented separately in [Agent management](agents.md);
 their `--version` output also includes the commit ID and build timestamp.

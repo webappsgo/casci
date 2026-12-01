@@ -45,12 +45,14 @@ production configuration.
 All Go builds use the Docker toolchain configured in the Makefile.
 
 ```bash
-make dev
+make build
 ```
 
-`make dev` builds the current-platform binaries into an OS temporary directory
-and prints the output paths. `make build` builds the server and CLI for Linux,
-macOS, Windows, and FreeBSD on amd64 and arm64 into `binaries/`.
+`make build` builds debug binaries for the current platform and Linux, macOS,
+Windows, and FreeBSD on amd64 and arm64. Build output is stored under
+`$PROJECT_TMP_DIR/go/bin/`, outside the checkout. `make release` builds the
+production binaries, source archive, and checksums under
+`$PROJECT_TMP_DIR/go/release/`.
 
 Run the resulting binary with no arguments to start the server. On first run,
 CASCI creates its configuration and data directories and writes `server.yml`.

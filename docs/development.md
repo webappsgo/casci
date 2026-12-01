@@ -9,8 +9,9 @@ than installing a separate host Go toolchain.
 - Git
 - A working directory with enough space for the Go module and build caches
 
-The Makefile uses `casjaysdev/go:latest` and keeps build outputs in the
-project's ignored `binaries/` directory or an OS temporary directory.
+The Makefile uses `casjaysdev/go:latest` and keeps build outputs and Go caches
+under `${TMPDIR:-$HOME/.local/tmp}/webappsgo/casci/`. Override
+`PROJECT_TMP_DIR` to select another project-scoped temporary directory.
 
 ## Build and test
 
@@ -22,19 +23,30 @@ make test
 
 | Target | Behavior |
 |--------|----------|
-| `make dev` | Build for the current platform into a temporary directory |
-| `make build` | Build the configured operating-system and architecture set |
-| `make local` | Build for the current platform into `binaries/` |
-| `make docker` | Build a multi-platform container image locally |
-| `make test` | Run `go test ./...` with coverage enforcement |
-| `make clean` | Remove generated binary/release output |
+| `make dev` | Build a quick server binary for local testing under `$PROJECT_TMP_DIR/go/dev/` |
+| `make build` | Build debug binaries for the local platform and all eight configured OS/architecture targets |
+| `make test` | Run static checks, vulnerability scanning, Go tests with coverage enforcement, and the binary checks |
+| `make release` | Build production binaries, a source archive, and checksums without publishing |
+| `make docker` | Build the host-platform container image locally without pushing |
+| `make clean` | Remove only the project Go binary and release output directories |
+| `make help` | List the available targets; this is the default target |
 
-The test gate requires 60% total statement coverage. The current repository
-suite has not met that threshold yet, so `make test` can fail after individual
-packages pass. Do not lower the threshold to make the gate pass.
+The test gate requires at least 60% total statement coverage. Keep this
+threshold fixed and add coverage when the suite falls short.
 
-Build and test artifacts belong in ignored output or project-scoped OS
-temporary directories, not among tracked source files.
+Build and test artifacts belong under the project-scoped temporary root, not
+among tracked source files. Test runs create private directories below its
+`runs/` subdirectory and remove them on exit.
+
+## API snapshots
+
+Build, test, container, and CI workflows run
+`scripts/verify-generated-api.sh`. It generates OpenAPI and GraphQL candidates
+under the project temporary root and fails if they differ from the committed
+snapshots. For an intentional API change, update the code annotations and
+`IDEA.md` route inventory first, review the candidate diff, then run
+`scripts/verify-generated-api.sh --update-snapshots` in the project toolchain
+container and commit the snapshots with the implementation.
 
 ## Dependency licenses
 
@@ -72,8 +84,12 @@ server-rendered pages, a JavaScript-disabled preferences submission, and the
 administrator login, audit-page, settings, and logout flow. It requires Docker
 and OpenSSL. A temporary
 test CA enables HTTPS so the browser exercises the same `Secure` session-cookie
-rules as a deployed server; the test keys and certificates are removed when
-the runner exits.
+rules as a deployed server. The runner uses the shared project Go caches and
+stores test data below `$PROJECT_TMP_DIR/runs`. It removes temporary data after
+a passing run; on failure it retains owner-only screenshots, page HTML, and a
+redacted server log for diagnosis. The GitHub, Gitea, and Forgejo CI workflows
+can run this suite manually by setting `run_e2e` to `true`; each optional job
+uploads its failure artifacts.
 
 ## Documentation
 
@@ -84,7 +100,7 @@ new documentation page is added.
 
 ## Contribution expectations
 
-- Keep changes aligned with `AI.md`, `IDEA.md`, and `SPEC.md`.
+- Keep changes aligned with `AI.md` and `IDEA.md`.
 - Add tests for behavior changes and update affected docs in the same change.
 - Preserve existing user changes and do not add credentials or generated
   attribution to commits.

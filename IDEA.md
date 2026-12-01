@@ -94,9 +94,9 @@ CASCI must NOT:
 
 - **Administrator** — manages server configuration, nodes, and settings
   only. Cannot create builds and cannot access other users' data. Default
-  username `administrator` (changeable). The primary server administrator is
-  created through first-run setup; regular-user registration never grants
-  server-administrator access.
+  username `steward` (changeable); `administrator` is reserved. The primary
+  server administrator is created through first-run setup; regular-user
+  registration never grants server-administrator access.
 - **Regular user** — creates and manages their own projects, runs builds,
   manages their own infrastructure connections (cloud accounts, private
   servers, storage, optional databases), and can only see their own
@@ -187,12 +187,14 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | GET | `/api/{api_version}/security/reports` | Owning user | List security scan reports for the caller's builds. |
 | GET | `/api/{api_version}/security/reports/{report_id}` | Owning user | Read one scan report belonging to the caller's build. |
 | POST | `/api/{api_version}/webhooks/{provider}` | Provider signature | Accept a provider-signed event and enqueue the associated user's build without exposing credentials. |
-| GET | `/api/{api_version}/nodes` | Server administrator | List registered worker nodes and their health. |
-| GET, PUT, PATCH, DELETE | `/api/{api_version}/nodes/{node_id}` | Server administrator | Read, update, or delete a worker node. |
+| GET | `/api/{api_version}/server/{admin_path}/nodes` | Server administrator | List registered worker nodes and their health. |
+| GET, PUT, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/nodes/{node_id}` | Server administrator | Read, update, or delete a worker node. |
 | POST | `/api/{api_version}/nodes/register` | Node registration token | Register a worker node. |
-| POST | `/api/{api_version}/nodes/token` | Server administrator | Generate a node registration token. |
+| POST | `/api/{api_version}/server/{admin_path}/nodes/token` | Server administrator | Generate a node registration token. |
 | POST | `/api/{api_version}/nodes/{node_id}/heartbeat` | Node credential | Submit node health and capacity. |
-| POST | `/api/{api_version}/nodes/{node_id}/drain` | Server administrator | Drain a worker node from new work. |
+| POST | `/api/{api_version}/server/{admin_path}/nodes/{node_id}/drain` | Server administrator | Drain a worker node from new work. |
+| POST | `/api/{api_version}/server/{admin_path}/nodes/join` | Server administrator | Add a server node to the cluster using the secure join protocol. |
+| POST | `/api/{api_version}/server/{admin_path}/nodes/leave` | Server administrator | Remove this server node from the cluster. |
 | GET, POST | `/api/{api_version}/server/{admin_path}/backup` | Server administrator | List safe archive metadata or create and verify a full backup; an optional password is write-only. |
 | GET, PUT | `/api/{api_version}/server/{admin_path}/backup/settings` | Server administrator | Read or update scheduled-backup enablement, hourly incremental enablement, and validated retention policy. |
 | GET, DELETE | `/api/{api_version}/server/{admin_path}/backup/{id}` | Server administrator | Read metadata or delete an archive; deletion is refused when an incremental depends on it. |

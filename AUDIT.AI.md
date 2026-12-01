@@ -1,0 +1,86 @@
+# Project Audit
+
+Started: 2026-12-01
+Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf156f46bcf70606bc84e992723c2aa`
+
+## Issues Found
+
+- [x] OpenAPI generation derived its operations from AI.md and IDEA.md rather
+  than code annotations implementing their route contract; it now generates
+  OpenAPI from the code-owned operation catalog.
+- [x] Build, test, and CI generator commands wrote API artifacts into the
+  checkout; they now generate temporary candidates and compare snapshots.
+- [ ] MCP operations derive from OpenAPI and dispatch substitutes declared
+  path parameters, but request bodies are still generic `object` schemas from
+  the code catalog instead of the concrete request models required by PART 14.
+- [x] MCP tool dispatch now re-enters the configured in-process request stack,
+  preserving middleware before invoking the existing route handler.
+- [x] GraphQL omitted the public security overview, policy, and researcher
+  acknowledgment reads; schema, resolver, server callbacks, and snapshots now
+  expose those reads. Candidate generation passes.
+- [x] CLI, API, WebUI, and lifecycle restore flows consume the AI.md
+  project-scoped backup password variables and carry the separately supplied
+  scheduled password for encrypted restore.
+- [ ] Page conformance tests require registered pages to return HTTP 200 and
+  render the shared HTML landmarks. PageRegistry exists, but RouteRegistry
+  does not own route registration or shared discovery and text metadata; the
+  HTML action registry is also incomplete.
+- [ ] CORS now narrows wildcard policy using configured domains and the current
+  trusted-proxy host, but it does not persist and expire learned origins or
+  share the resolved origin list with CSP `connect-src`.
+- [ ] Administrator node routes now exist. Settings persist identity and the remove page reports cluster state, but node list/detail still read the legacy worker-node schema, removal is not actionable, and cluster bootstrap, heartbeat data, and the AI.md cluster-node API lifecycle are incomplete.
+- [x] The admin `/agents/{name}` route now renders an owner-scoped detail
+  page with persisted peer IP, heartbeat uptime, interval-based sample health,
+  connected duration, tag/token/removal controls, and ordered `/report`
+  sample ingestion.
+- [ ] User cryptographic credential collections still have API handlers but
+  no browser page. Project-scoped credentials now have owner-scoped,
+  no-JavaScript create, update, and delete controls on each project page; the
+  page displays metadata only and never returns secret values.
+
+## Sync Required
+
+- [x] `docs/development.md` described removed Makefile targets, stale output
+  paths, and an outdated coverage status.
+- [x] `docs/configuration.md` misstated startup override behavior and omitted
+  implemented environment variables.
+- [x] `docs/admin.md` described missing node pages after settings/detail routes
+  were added; the page and API limitations are now documented.
+
+## Completed
+
+- `Makefile`: removed the extra `dev` target and moved test temporary files to
+  the private project-scoped `runs` directory.
+- `docs/development.md`: synchronized the target list, artifact paths, and
+  fixed coverage threshold.
+- `docs/configuration.md`: synchronized environment variable descriptions
+  with AI.md and implementation behavior.
+- `src/config/config.go`: changed backup password override to the
+  project-scoped environment variable specified by AI.md.
+- `src/config/config_test.go`: added a regression test for backup password
+  override precedence.
+- `src/config/config.go`: branding updates now write to `yaml.d/branding.yml`,
+  startup detects legacy branding in `server.yml`, and server config rewrites
+  omit branding. SEO configuration now feeds shared page metadata, canonical
+  links, social tags, fail-closed per-route robots metadata, noindex headers,
+  and validated branding image assets. Legacy server SEO settings migrate to
+  `yaml.d/branding.yml`. Route directives also honor the
+  configured robots allow/deny rules, the head emits Twitter site attribution
+  and JSON-LD WebSite data, and verified search-engine/service tags are
+  validated before rendering. The verification editor, secure remote image
+  fetching and cache, local image limits, sitemap limits/splitting, and
+  contrast-adjusted theme/accent runtime CSS are now implemented. Dynamic
+  sitemap entries, sitemap image locations, public feed items, and image
+  upload/scaling remain open.
+  Regression tests cover canonical writes, legacy detection, assets, and pages.
+- `src/server/server.go` and `src/graphql/`: added the public GraphQL security
+  read callbacks and server integration; generated GraphQL snapshots pass the
+  temporary candidate comparison.
+- `src/swagger/`: made the code-owned operation catalog the OpenAPI source and
+  moved the embedded JSON snapshot to `openapi.json` as specified.
+- `Makefile`: added the required quick `dev` target and `-trimpath` to debug
+  builds while retaining debug symbols as AI.md requires.
+- Singular package directories and `src/server/metrics/` now match AI.md's
+  naming rules; import aliases preserve existing call-site identifiers.
+- `src/client/main.go`: made `--color` default to `auto` while preserving
+  environment and config fallback when the flag is not explicitly supplied.

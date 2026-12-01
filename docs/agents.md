@@ -31,13 +31,14 @@ or owner account token respectively.
 |--------|--------|---------|
 | GET | empty | List agents for the authenticated owner |
 | POST | empty | Create an agent record and scoped token |
-| GET | `/{id}` | Read one owned agent |
-| PATCH | `/{id}` | Update its name, tags, or labels |
-| DELETE | `/{id}` | Revoke its token and remove its metrics and record |
-| POST | `/{id}/token` | Rotate its token |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/agents/{id}/metrics` | Read up to 100 recent metric samples |
+| GET | `/{name}` | Read one owned agent |
+| PATCH | `/{name}` | Update its name, tags, or labels |
+| DELETE | `/{name}` | Revoke its token and remove its metrics and record |
+| POST | `/{name}/token` | Rotate its token |
+| GET | `/{name}/metrics` | Read up to 100 recent metric samples |
 | POST | `/register` | Register the machine using its agent token |
-| POST | `/heartbeat` or `/report` | Submit agent health and metrics using its token |
+| POST | `/heartbeat` | Report uptime, collection interval, version, update availability, and latest metrics |
+| POST | `/report` | Submit up to 100 ordered metric samples using the agent token |
 
 Machine requests send the credential only in the authorization header:
 
@@ -54,15 +55,21 @@ Registration payload:
   "os": "linux",
   "arch": "amd64",
   "version": "1.0.0",
+  "interval_seconds": 60,
+  "display_name": "build-01",
   "tags": ["ci"],
   "labels": {"zone": "east"}
 }
 ```
 
-The health report includes the registered `agent_id` and a JSON `metrics`
-object. The server records a metric sample and updates the last-seen time.
-Agents with no report for 90 seconds appear offline. An agent token cannot
-read metrics history, which is available only to its owner.
+Heartbeat requests include `uptime_seconds` and `interval_seconds`; they may
+also update the agent version and latest metric object. Report requests contain
+a `samples` array, ordered oldest first and limited to 100 items. Each sample
+has an RFC 3339 UTC `recorded_at`, supported metric fields, and optional JSON
+`custom_metrics`. The server stores each sample and refreshes last-seen time
+and the peer IP from the socket address. Agents with no heartbeat or report
+for 90 seconds appear offline. The owner can read metric history; an agent
+token cannot.
 
 Downloads from `https://casci.casapps.us/agent/binaries/{name}` require any valid agent-scoped bearer
 token. The server serves only published agent binaries with a matching
