@@ -110,11 +110,13 @@ database stores only its hash.
 
 For an installed server, root can run `casci --maintenance setup` to begin
 primary-administrator recovery. The command requires an interactive operator
-TTY and the exact confirmation `RECOVER PRIMARY ADMIN`; it clears the primary
-administrator password and revokes that account's API tokens without changing
-its MFA state or other accounts. The recovery token is shown once on the TTY,
-and an enabled audit log records the action without the token. Recovery does
-not reset configuration or database data.
+TTY, then requires selection of `credentials` or `mfa` and a separate exact
+confirmation for the chosen action. Credential recovery clears the primary
+administrator password, revokes that account's API tokens, and displays a
+one-time recovery token. MFA recovery removes only the primary administrator's
+TOTP, recovery codes, passkeys, and pending WebAuthn state; the existing
+password and API tokens remain valid. An enabled audit log records the selected
+scope without secrets. Neither action resets configuration or unrelated data.
 
 Native setup API calls use only `Authorization: Bearer <setup-token>`; they do
 not put the token in a request body, cookie, query string, or browser storage.

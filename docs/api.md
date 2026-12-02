@@ -353,6 +353,10 @@ provides CSRF-protected create, replace, and delete forms. Secret values are wri
 rendered in the page. State-changing forms use CSRF tokens, and project/build pages return `404`
 when the resource is missing or belongs to another user.
 
+Build API responses include `failure_reason: "disk_limit"` when the configured build workspace
+or temporary-storage limit ends execution with `ENOSPC`; other build failures leave that field
+empty.
+
 Authorization and ownership checks are in the handlers/services and are not
 fully represented by the routing table. Review the current source before
 exposing these operations to users.
@@ -546,10 +550,9 @@ for the current tool list and request format.
 | GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API for health, public security overview/policy/thanks, and visibility-filtered user profiles. Writes and non-public reads use REST |
 | GET, POST | `https://casci.casapps.us/api/graphql` | Unversioned GraphQL alias |
 | GET | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
-| GET | `https://casci.casapps.us/api/json` | Jenkins-shaped server response |
-| GET | `https://casci.casapps.us/crumbIssuer/api/json` | Jenkins-shaped crumb response |
+| GET, POST | `https://casci.casapps.us/api/json` | Authenticated Jenkins discovery response; full Jenkins REST compatibility is incomplete |
+| GET | `https://casci.casapps.us/crumbIssuer/api/json` | Authenticated Jenkins-shaped crumb response; full Jenkins CSRF compatibility is incomplete |
 | POST | `https://casci.casapps.us/api/v1/webhooks/{provider}` | Provider-signature verified webhook; path provider must match provider headers |
-| GET | `https://casci.casapps.us/ws` | WebSocket endpoint |
 
 OpenAPI uses JSON only. There is no YAML endpoint.
 

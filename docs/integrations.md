@@ -108,8 +108,8 @@ secrets only in the instance, not in a repository. The API's test route is
 | `https://casci.casapps.us/api/v1/server/graphql` | Public, read-only GraphQL endpoint with the health query |
 | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
 | `https://casci.casapps.us/api/v1/server/mcp` | Authenticated MCP Streamable HTTP endpoint; tool coverage is partial |
-| `https://casci.casapps.us/api/json` | Small Jenkins-shaped response; not the Jenkins REST API |
-| `https://casci.casapps.us/crumbIssuer/api/json` | Jenkins-shaped crumb handler; not full Jenkins CSRF compatibility |
+| `https://casci.casapps.us/api/json` | Authenticated Jenkins discovery response; not the Jenkins REST API |
+| `https://casci.casapps.us/crumbIssuer/api/json` | Authenticated Jenkins-shaped crumb handler; not full Jenkins CSRF compatibility |
 
 CASCI does not currently load Jenkins plugins or implement the full Jenkins
 REST, Blue Ocean, CLI, or plugin API. Users can manage encrypted cloud, private-server, and storage connection metadata, and set best-effort monthly budgets. CASCI does not yet synchronize provider billing data or provision cloud capacity. The hourly-instance destroy-all endpoint returns `503` until a provider cleanup backend is available. External OIDC, LDAP, and SAML identity providers are supported for browser and API sign-in; see the provider setup and limitations in [Security](security.md) and [Configuration](configuration.md). Instance federation is not provided.
