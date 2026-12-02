@@ -137,10 +137,17 @@ workflow linked from the public security policy.
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/user/{token}` | One-time invite code | Validate or accept a regular-user invitation; POST atomically creates a temporary-password account and consumes the invite |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/server/{token}` | One-time invite code | Validate or accept a server-administrator invitation; POST atomically creates a temporary-password account and consumes the invite |
 | POST | `https://casci.casapps.us/api/v1/server/reports/{name}` | Public, anonymous, rate-limited | Accept allow-listed browser telemetry, sanitize it, and write only to operational logs; success returns 204 |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/setup` | Public | Report setup requirement and primary-account recovery status |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/verify` | Setup token | Verify the one-time first-run setup token |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/account` | Setup token | Create the primary administrator and return the one-time `adm_` API token |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/complete` | Administrator session | Complete the first-run setup after the required steps are saved |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/setup` | Setup-token Bearer | Report setup requirement and primary-account recovery status |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/verify` | Setup-token Bearer | Verify the one-time first-run setup token; the token is never sent in the JSON body |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/account` | Setup-token Bearer | Create the primary administrator and return the one-time `adm_` API token |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/token` | Setup-token Bearer | Acknowledge saving the one-time administrator API token |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/config` | Setup-token Bearer | Save server configuration |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/security` | Setup-token Bearer | Save backup-encryption settings and choose optional TOTP enrollment |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/setup` | Setup-token Bearer | Begin setup-scoped TOTP enrollment without a current-password check |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/verify` | Setup-token Bearer | Verify the TOTP code and return one-time recovery keys plus an acknowledgment ID |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/recovery-keys/ack` | Setup-token Bearer | Acknowledge recovery keys with `{ "acknowledgement_id", "acknowledged": true }` and activate TOTP |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/services` | Setup-token Bearer | Configure optional services |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/complete` | Setup-token Bearer | Complete the first-run setup after the required steps are saved |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile` | Administrator bearer token | Read the authenticated administrator profile |
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile` | Administrator bearer token | Update the account email after current-password verification |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/password` | Administrator bearer token | Change the administrator password after current-password verification |
@@ -434,6 +441,30 @@ owning project's page; user cryptographic credential management remains API-only
 are write-only and must never be exposed to untrusted clients or model contexts.
 
 ## Security, audit, compliance, and metrics
+
+### Administrator update management
+
+The update endpoints require an administrator bearer token. Settings are
+partial updates; unknown keys return `400`, and invalid values return `422`.
+The accepted keys are `branch` (`stable`, `beta`, or `devel`), `auto_install`,
+`defer_days` (0–365), `cli_min_version`, and `agent_min_version`.
+
+| Method | Path | Behavior |
+|--------|------|----------|
+| GET | `/api/{api_version}/server/{admin_path}/updates` | Return the current version, channel, staged version, and pending state |
+| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Persist a partial update policy |
+| POST | `/api/{api_version}/server/{admin_path}/updates/check` | Check the configured release channel and return current/latest/channel/update_available |
+| POST | `/api/{api_version}/server/{admin_path}/updates/apply` | Requires `{"confirm":"UPDATE"}`; stages the verified release and requests a supervisor restart. Returns `409 NOT_ELEVATED` with the manual update command when the server lacks install privileges |
+| POST | `/api/{api_version}/server/{admin_path}/updates/dismiss` | Accept `{"version":"x.y.z"}` and hide that version's banner for the current administrator |
+| POST | `/api/{api_version}/server/{admin_path}/restart` | Requires `{"confirm":"RESTART"}` and asks the supervisor to restart the server |
+
+The blocked-IP API supports list, create, detail, unblock, extension or
+permanent conversion, batch unblock, export, and expired-entry purge at
+`/api/{api_version}/server/{admin_path}/security/blocked-ips`. Extension
+accepts `{"extend":"24h"}` for durations from one minute through 365 days;
+permanent conversion accepts `{"permanent":true}`. Batch unblock accepts
+1–500 addresses or CIDRs and reports unknown entries in `not_found`. The
+`/export` route downloads CSV by default or JSON with `?format=json`.
 
 The project keypair is managed through the authenticated server-rendered admin
 page at `/server/{admin_path}/security/keypair`. Its CSRF-protected Generate

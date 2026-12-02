@@ -38,7 +38,11 @@ profile security page. Passkey registration requires the current password;
 registration and login ceremonies use expiring, single-use server-side
 challenges. First-factor passkey login and passkey second-factor login both
 issue the normal administrator session. Enabling the first security factor
-requires acknowledging one-time recovery codes before it becomes active.
+requires acknowledging one-time recovery codes before it becomes active. The
+first-run setup wizard uses setup-scoped TOTP routes instead of profile routes;
+the setup token authorizes enrollment without a current-password check. The
+verification response returns an opaque acknowledgment ID that expires after
+15 minutes and can be consumed once to activate TOTP.
 Recovery codes are stored as hashes and can be consumed only once. Regular users
 can enroll TOTP and passkeys from `https://casci.casapps.us/users/security`; registration and login use
 single-use challenges, and recovery-code acknowledgment is required before a

@@ -617,6 +617,16 @@ The admin settings page is mounted at `https://casci.casapps.us/server/{admin_pa
 read-only. It displays only fields currently carried by the server config
 model; it is not a complete configuration editor.
 
+The Update page at `/server/{admin_path}/updates` manages
+`server.update.branch`, `auto_install`, `defer_days`, `cli_min_version`, and
+`agent_min_version`. The branch is `stable`, `beta`, or `devel`; the scheduled
+check defer window accepts 0–365 days. Manual checks ignore the defer window.
+The CLI minimum must match the selected channel: `X.Y.Z` for stable,
+`YYYYMMDDHHMMSS-beta` for beta, or a 7–40 character lowercase hexadecimal
+commit ID for devel. The agent minimum accepts one of those release formats.
+The authenticated API exposes the same settings through a partial `PATCH` at
+`/api/{api_version}/server/{admin_path}/updates`.
+
 The admin Pages form is mounted at `https://casci.casapps.us/server/{admin_path}/pages/help`. It edits
 `server.pages.help.mcp`, the Markdown project guidance shown on the public MCP
 help page and in its API response. The key belongs in

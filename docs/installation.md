@@ -20,8 +20,9 @@ docker compose -f docker-compose.yml up -d
 ```
 
 The container listens on port `80`. The included health check runs
-`casci --status`. The Compose file does not configure an external SQL database;
-SQLite is the current default.
+`casci --status`. Status checks read the configured listener without rewriting
+configuration files. The Compose file does not configure an external SQL
+database; SQLite is the current default.
 
 ### All-in-One image
 
@@ -69,7 +70,8 @@ curl -q -LSsf https://casci.casapps.us/server/healthz
 The JSON API health endpoint is
 `https://casci.casapps.us/api/v1/server/healthz`. `casci --status` checks the
 configured local server address and port; it exits `0` when the health check
-succeeds and non-zero when it fails.
+succeeds and non-zero when it fails. It reads configuration without applying
+startup migrations or changing file ownership and permissions.
 
 ## Linux systemd
 

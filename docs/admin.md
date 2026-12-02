@@ -37,7 +37,7 @@ that segment. Registered admin routes include:
 | Scheduler | `https://casci.casapps.us/server/administration/scheduler` | View, edit, and trigger scheduled tasks |
 | Backup | `https://casci.casapps.us/server/administration/backup` | Configure schedule and retention, create, list, download, and verify archives; restore after entering `RESTORE`, with the archive password and a separate new scheduled-backup password for encrypted archives; the server restarts through its supervisor |
 | Maintenance | `https://casci.casapps.us/server/administration/maintenance` | Current status and guidance for critical errors; startup database failures keep health and maintenance guidance available while configured retries run; manual mode controls remain incomplete |
-| Updates | `https://casci.casapps.us/server/administration/updates` | Review status and change the persisted release channel |
+| Updates | `https://casci.casapps.us/server/administration/updates` | Configure the release channel, automatic installation, defer window, and minimum CLI/agent versions; check for releases, stage an eligible update with typed confirmation, dismiss the banner for the signed-in administrator, or restart the server through its supervisor |
 | Cluster | `https://casci.casapps.us/server/administration/nodes`, `https://casci.casapps.us/server/administration/nodes/add`, `https://casci.casapps.us/server/administration/nodes/settings`, `https://casci.casapps.us/server/administration/nodes/remove`, `https://casci.casapps.us/server/administration/nodes/{node}` | View the legacy node registry, review local cluster status and identity, edit persisted local node identity, and open node details. The Add Node page can issue a one-use `node_` token with a 15-minute expiry when cluster mode is enabled. Full Join Cluster bootstrap, heartbeat telemetry, and self-removal are not available. |
 | Metrics | `https://casci.casapps.us/server/administration/metrics` | System, build, node, security, and API measurements |
 | Server info | `https://casci.casapps.us/server/administration/info` | Runtime, version, process, and database driver details |
@@ -100,12 +100,30 @@ hash remains pending; root can rotate it with `casci --maintenance setup-token`
 from an interactive TTY. The setup page is
 `https://casci.casapps.us/server/{admin_path}/setup` and stores only the token
 hash in `{config_dir}/setup_token.txt`. Its no-JavaScript forms are
-CSRF-protected and complete the six wizard steps in order: administrator
-account, API-token acknowledgement, configuration, security, services, and
-completion. The default administrator username is `steward`; `administrator`
-is reserved.
-The setup response displays the initial `adm_` API token once; the database
-stores only its hash.
+CSRF-protected and carry the setup token in a hidden field after the initial
+token-entry form. That initial form has no CSRF field because the one-time
+token is its credential. The wizard completes administrator account creation,
+API-token acknowledgment, configuration, security, optional services, and
+completion in order. The default administrator username is `steward`;
+`administrator` is reserved. The initial `adm_` API token appears once and the
+database stores only its hash.
+
+For an installed server, root can run `casci --maintenance setup` to begin
+primary-administrator recovery. The command requires an interactive operator
+TTY and the exact confirmation `RECOVER PRIMARY ADMIN`; it clears the primary
+administrator password and revokes that account's API tokens without changing
+its MFA state or other accounts. The recovery token is shown once on the TTY,
+and an enabled audit log records the action without the token. Recovery does
+not reset configuration or database data.
+
+Native setup API calls use only `Authorization: Bearer <setup-token>`; they do
+not put the token in a request body, cookie, query string, or browser storage.
+The API supports the same six wizard steps as the web forms. When TOTP is
+selected, setup-scoped enrollment, verification, and recovery-key
+acknowledgment routes use the still-valid setup token and do not require a
+current password. Verification returns the recovery keys and a short-lived,
+one-use acknowledgment ID; setup cannot continue until those keys are
+acknowledged.
 
 The Agents page is also available to signed-in users at `https://casci.casapps.us/users/agents` for
 their own agents. Admin and user agent management APIs are described in the
