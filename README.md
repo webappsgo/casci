@@ -139,13 +139,9 @@ the [API Reference](docs/api.md) for authentication and behavior details.
 Go builds and tests run in Docker. The Makefile provides these primary targets:
 
 ```bash
-make dev
 make build
 make test
 ```
-
-`make dev` creates a quick server binary under
-`$PROJECT_TMP_DIR/go/dev/` for local testing.
 
 `make test` runs `go test ./...` with coverage enforcement and currently
 requires at least 60% total statement coverage. See

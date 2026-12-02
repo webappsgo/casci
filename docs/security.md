@@ -108,6 +108,8 @@ CORS is configured with `web.cors`, which accepts a single origin, a
 comma-separated list, `*`, or an empty value to disable CORS headers. An
 explicit origin list is combined with HTTPS origins derived from `DOMAIN` and
 hosts learned from `X-Forwarded-Host` only when the immediate peer is trusted.
+Tor responses use only the active onion origin in their CORS allow-list; they
+never expose a clearnet origin in CORS headers.
 Learned hosts are lowercased, validated DNS names (IP literals are rejected),
 stored for at most 30 days, updated no more than once per minute per host, and
 capped at 1,000 entries. With the default `*`, an empty resolved list allows

@@ -18,6 +18,7 @@ current schema:
 server:
   address: "[::]"
   port: 64580
+  baseurl: /
   mode: production
   admin_path: administration
   api_version: v1
@@ -496,8 +497,10 @@ Current configuration-related environment variables:
 | `NO_COLOR` | Disables color and emoji output when non-empty |
 | `TERM` | `dumb` disables ANSI and emoji output |
 
-The CLI also accepts `--address`, `--port`, `--mode`, `--debug`, and
-`--color`. See [CLI Reference](cli.md). The explicit `--debug` flag overrides
+The CLI also accepts `--address`, `--port`, `--baseurl`, `--mode`, `--debug`,
+and `--color`. `--baseurl` overrides `server.baseurl` for that process and
+accepts `/` or lowercase path segments made from letters, digits, `_`, and
+`-`. See [CLI Reference](cli.md). The explicit `--debug` flag overrides
 `DEBUG`; a `DEBUG` value overrides the debug default selected by `MODE=debug`.
 
 ## Database drivers
@@ -532,10 +535,14 @@ scheme. If a non-empty `DOMAIN` list is configured, only listed hosts are used;
 an unlisted or invalid host falls back to the first configured domain. Forwarded
 host, scheme, and port headers are honored only when the immediate TCP peer is
 trusted by `server.trusted_proxies`. `X-Forwarded-For` resolution uses the same
-peer gate and walks the proxy chain from right to left. `server.baseurl` is
-available for path prefixes in rendered links; forwarded prefix detection and
-dynamic domain learning are not implemented. Serve the app at the root of its
-host unless a matching base path is configured.
+peer gate and walks the proxy chain from right to left. The URL path prefix is
+resolved in this order: trusted `X-Forwarded-Prefix`, `X-Forwarded-Path`,
+`X-Script-Name`, then `server.baseurl` (or `--baseurl`), then `/`. Routes,
+same-origin template links, static assets, redirects, PWA manifest URLs, and
+service-worker scope use that prefix. The app accepts a prefixed request path
+and strips the prefix before route matching; a trusted proxy may also strip the
+external prefix and forward the prefix header. Forwarded prefix headers from
+untrusted peers are ignored. Dynamic domain learning is not implemented.
 
 `https://casci.casapps.us/robots.txt`, `https://casci.casapps.us/sitemap.xml`, `https://casci.casapps.us/feed.xml`, and `https://casci.casapps.us/rss.xml` are always served; `https://casci.casapps.us/favicon.ico` serves the embedded site icon.
 Robots rules come from `web.robots.allow` and `web.robots.deny`; the defaults

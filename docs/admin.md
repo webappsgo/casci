@@ -8,6 +8,9 @@ that segment. Registered admin routes include:
 | Dashboard | `https://casci.casapps.us/server/administration` | Server overview |
 | Profile | `https://casci.casapps.us/server/administration/{admin_username}/profile` | Change the signed-in administrator's email or password |
 | Account security | `https://casci.casapps.us/server/administration/{admin_username}/profile/security` | Enroll and manage TOTP, passkeys, and recovery codes |
+| Preferences | `https://casci.casapps.us/server/administration/{admin_username}/preferences` | Save the administrator's theme, language, and timezone preferences |
+| Personal notifications | `https://casci.casapps.us/server/administration/{admin_username}/notifications` | Review, mark read, or clear the signed-in administrator's notifications |
+| Notification delivery | `https://casci.casapps.us/server/administration/{admin_username}/notifications/preferences` | Configure per-event WebUI and email delivery; required security notices stay enabled |
 | Settings | `https://casci.casapps.us/server/administration/settings` | Read the settings currently exposed by the server configuration model |
 | Branding | `https://casci.casapps.us/server/administration/branding` | Edit the application name, tagline, default theme, and accent color |
 | Site verification | `https://casci.casapps.us/server/administration/seo` | Set validated search engine, service, and custom verification meta tags |
@@ -24,7 +27,7 @@ that segment. Registered admin routes include:
 | Compliance | `https://casci.casapps.us/server/administration/compliance` | Show the current compliance mode and legacy check totals; the standards/control dashboard described in AI.md is not implemented |
 | Tracking | `https://casci.casapps.us/server/administration/tracking` | Show whether analytics tracking is configured and its identifier; settings editing is not implemented |
 | Web settings | `https://casci.casapps.us/server/administration/web` and `/web/{robots,security,well-known}` below that root | Show current public domain, CORS, robots, and security contact settings; the AI.md edit and preview flows are not implemented |
-| Notifications | `https://casci.casapps.us/server/administration/notifications` | Show email delivery status and sender; server-wide notification policy editing is not implemented |
+| Notifications | `https://casci.casapps.us/server/administration/notifications` | Configure backup, SSL, security, and update event notifications; SMTP status is available from the Email page |
 | Administrators | `https://casci.casapps.us/server/administration/admins` | Show the aggregate administrator count and link to invitations; no other-admin list or detail is exposed |
 | User moderation detail | `https://casci.casapps.us/server/administration/moderation/users/{id}` | Show masked account details and active login sessions; CSRF-protected forms change the role or revoke all sessions; login history and 30-day API usage summaries are not implemented |
 | Network overview | `https://casci.casapps.us/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |

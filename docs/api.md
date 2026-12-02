@@ -7,6 +7,10 @@ authorization and handler-specific behavior are summarized here.
 ## Base path and authentication
 
 The API version segment comes from `server.api_version` (default `v1`).
+When `server.baseurl` is configured, prepend that prefix to API routes (for
+example, `/casci/api/v1/projects`). Trusted reverse-proxy prefix headers use the
+same precedence and trust rules described in
+[Public URL resolution](configuration.md#public-url-resolution).
 `GET https://casci.casapps.us/api/{api_version}` returns the discovery envelope. The slash form
 `GET https://casci.casapps.us/api/{api_version}/` returns the API version information envelope.
 `GET https://casci.casapps.us/api/autodiscover` provides the public discovery document. Some machine
@@ -232,10 +236,20 @@ rotation:
 | GET | `https://casci.casapps.us/users/{username}` | Public profile page; private profiles return 404 unless viewed by their owner |
 | GET | `https://casci.casapps.us/api/v1/users/{username}` | Public; return only fields allowed by profile visibility and preferences |
 | GET | `https://casci.casapps.us/api/v1/users/notifications` | Authenticated user; list the caller's notification-center entries |
+| GET | `https://casci.casapps.us/api/v1/users/notifications/ws` | User bearer token; upgrade to the owner-scoped notification WebSocket |
+| GET | `https://casci.casapps.us/users/notifications/ws` | User session and same-origin `Origin`; upgrade to the owner-scoped notification WebSocket |
 | DELETE | `https://casci.casapps.us/api/v1/users/notifications` | Authenticated user; clear the caller's notification center |
 | POST | `https://casci.casapps.us/api/v1/users/notifications/read-all` | Authenticated user; mark all of the caller's notifications read |
 | POST | `https://casci.casapps.us/api/v1/users/notifications/{notification_id}/read` | Authenticated owner; mark one notification read |
 | GET, PATCH | `https://casci.casapps.us/api/v1/users/notifications/preferences` | Authenticated user; read or update event-level delivery preferences |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/notifications` | Administrator bearer token; read the server-wide notification policy |
+| PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/notifications` | Administrator bearer token; update validated server-wide notification policy fields |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Administrator bearer token; read only the caller's notification history |
+| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Administrator bearer token; clear only the caller's notification center |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/read-all` | Administrator bearer token; mark all of the caller's notifications read |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/{notification_id}/read` | Administrator bearer token; mark one of the caller's notifications read |
+| GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/preferences` | Administrator bearer token; read or update event-level delivery preferences |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/ws` | Administrator bearer token; upgrade to the owner-scoped notification WebSocket |
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; lists accounts |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; creates a pending user record, emails or returns its single-use activation URL, and lets the user set their password (multi-user mode) |
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
@@ -280,7 +294,14 @@ available at `https://casci.casapps.us/server/{admin_path}/email` and
 `https://casci.casapps.us/server/{admin_path}/email/templates` with CSRF-protected forms.
 The user notification center is `https://casci.casapps.us/users/notifications`; its read and clear
 actions use CSRF-protected no-JavaScript forms. Event-level preferences are managed at
-`https://casci.casapps.us/users/settings/notifications`. A deletion request remains queued for
+`https://casci.casapps.us/users/settings/notifications`. The user WebSocket accepts a session cookie
+with a same-origin `Origin` header on the web route, or a bearer token on the API route. Server-admin
+personal history and preference pages live under `/server/{admin_path}/{admin_username}/notifications`;
+the policy page at `/server/{admin_path}/notifications` edits server-wide event defaults. WebSocket
+text frames use `notification`, `unread_count`, and JSON `ping` server messages; clients send `read`,
+`read_all`, or JSON `pong`. The server permits five connections per owner, limits frames to 64 KiB,
+pings every 25 seconds, and closes connections without a pong after 60 seconds. The server does not
+retain a per-connection backlog; reconnecting clients should reload notification history. A deletion request remains queued for
 24 hours and can be cancelled from its authenticated request-status page during that period. The
 deletion submission displays a random status capability once; only its SHA-256 digest is stored,
 and the capability expires after 30 days and is consumed by one CSRF-protected status check. It is

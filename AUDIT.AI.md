@@ -25,9 +25,10 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
   render the shared HTML landmarks. PageRegistry exists, but RouteRegistry
   does not own route registration or shared discovery and text metadata; the
   HTML action registry is also incomplete.
-- [ ] CORS now narrows wildcard policy using configured domains and the current
-  trusted-proxy host, but it does not persist and expire learned origins or
-  share the resolved origin list with CSP `connect-src`.
+- [ ] CORS now limits Tor responses to the active onion origin and narrows
+  wildcard policy using configured domains and the current trusted-proxy host,
+  but it does not persist and expire learned origins or share the resolved
+  origin list with CSP `connect-src`.
 - [ ] Administrator node routes now exist. Settings persist identity and the remove page reports cluster state, but node list/detail still read the legacy worker-node schema, removal is not actionable, and cluster bootstrap, heartbeat data, and the AI.md cluster-node API lifecycle are incomplete.
 - [x] The admin `/agents/{name}` route now renders an owner-scoped detail
   page with persisted peer IP, heartbeat uptime, interval-based sample health,
@@ -42,6 +43,8 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
 
 - [x] `docs/development.md` described removed Makefile targets, stale output
   paths, and an outdated coverage status.
+- [x] `README.md` documented a Makefile target forbidden by PART 26; it now
+  lists only the supported build and test commands.
 - [x] `docs/configuration.md` misstated startup override behavior and omitted
   implemented environment variables.
 - [x] `docs/admin.md` described missing node pages after settings/detail routes
@@ -53,6 +56,8 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
   the private project-scoped `runs` directory.
 - `docs/development.md`: synchronized the target list, artifact paths, and
   fixed coverage threshold.
+- `README.md` and `docs/development.md`: removed the unsupported `make dev`
+  target and kept the published target lists aligned with PART 26.
 - `docs/configuration.md`: synchronized environment variable descriptions
   with AI.md and implementation behavior.
 - `src/config/config.go`: changed backup password override to the
@@ -78,8 +83,6 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
   temporary candidate comparison.
 - `src/swagger/`: made the code-owned operation catalog the OpenAPI source and
   moved the embedded JSON snapshot to `openapi.json` as specified.
-- `Makefile`: added the required quick `dev` target and `-trimpath` to debug
-  builds while retaining debug symbols as AI.md requires.
 - Singular package directories and `src/server/metrics/` now match AI.md's
   naming rules; import aliases preserve existing call-site identifiers.
 - `src/client/main.go`: made `--color` default to `auto` while preserving

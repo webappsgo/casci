@@ -16,14 +16,12 @@ under `${TMPDIR:-$HOME/.local/tmp}/webappsgo/casci/`. Override
 ## Build and test
 
 ```bash
-make dev
 make build
 make test
 ```
 
 | Target | Behavior |
 |--------|----------|
-| `make dev` | Build a quick server binary for local testing under `$PROJECT_TMP_DIR/go/dev/` |
 | `make build` | Build debug binaries for the local platform and all eight configured OS/architecture targets |
 | `make test` | Run static checks, vulnerability scanning, Go tests with coverage enforcement, and the binary checks |
 | `make release` | Build production binaries, a source archive, and checksums without publishing |
@@ -33,6 +31,11 @@ make test
 
 The test gate requires at least 60% total statement coverage. Keep this
 threshold fixed and add coverage when the suite falls short.
+
+`make docker` runs `tests/image.sh` against the image it builds. CI runs the
+same check for the standard, development, and all-in-one images. It verifies
+the required runtime commands and waits for Tor health, allowing a skip only
+when the runner has no outbound network and `REQUIRE_OVERLAY=1` is unset.
 
 Build and test artifacts belong under the project-scoped temporary root, not
 among tracked source files. Test runs create private directories below its
