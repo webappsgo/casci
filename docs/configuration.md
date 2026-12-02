@@ -4,7 +4,8 @@ CASCI reads `server.yml` from its resolved configuration directory and reads
 area settings from `yaml.d/` files, including MCP help from `pages.yml` and
 CLI binary distribution settings from `maintenance.yml`. The current file-backed
 configuration holds server, web, database, TLS, branding, footer,
-security-contact, encrypted SMTP credentials, privacy/report sampling, encryption-key, webhook-secret, and log-output values. This
+security-contact, encrypted SMTP credentials, privacy/report sampling, password
+policy, encryption-key, webhook-secret, and log-output values. This
 implementation does not yet provide the full database-backed configuration
 system or hot reload described in the product specification.
 
@@ -50,6 +51,14 @@ server:
     encryption_key: ""
     encryption_key_version: 1
     webhook_secret: ""
+    password:
+      min_length: 8
+      require_uppercase: false
+      require_lowercase: false
+      require_number: false
+      require_special: false
+      max_age_days: 0
+      history_count: 0
     allowlist:
       - cidr: 10.0.0.0/8
         description: "Internal network"

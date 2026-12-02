@@ -66,8 +66,14 @@ Administrator invitations and operator-set password resets mark the new
 password temporary. The next login is restricted to the forced-change flow.
 Password-change timestamps and temporary flags are persisted for regular and
 administrator accounts, including databases upgraded by startup migrations.
-The configurable password policy, compliance minimums, password history, and
-atomic forced-change session rotation are not implemented yet.
+The configured shared password policy is parsed and upgraded to HIPAA/SOC2/PCI-DSS
+minimums in runtime configuration and checked before local password hashes are
+created. When max age is enabled, missing or expired timestamps place users and
+administrators in the forced-change flow at login. Enabled password history
+retains and prunes previous hashes per account and rejects reuse. Cookie-session
+rotation is not atomic with the password update. Regular-user auth also has
+separate password settings in AI.md; their relationship to the shared policy is
+unresolved in the SERVER template issue inbox.
 
 Regular users can create named `usr_` API tokens from `https://casci.casapps.us/users/tokens` or
 `POST https://casci.casapps.us/api/v1/users/tokens`. Token values are shown once; the database stores

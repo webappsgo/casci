@@ -25,10 +25,10 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
   render the shared HTML landmarks. PageRegistry exists, but RouteRegistry
   does not own route registration or shared discovery and text metadata; the
   HTML action registry is also incomplete.
-- [ ] CORS now limits Tor responses to the active onion origin and narrows
-  wildcard policy using configured domains and the current trusted-proxy host,
-  but it does not persist and expire learned origins or share the resolved
-  origin list with CSP `connect-src`.
+- [x] CORS limits Tor responses to the active onion origin and narrows wildcard
+  policy using configured domains and trusted-proxy hosts. Learned origins now
+  persist, expire daily, share the resolved list with CSP `connect-src`, and
+  are capped at 1,000 rows. Cluster-version propagation remains incomplete.
 - [ ] Administrator node routes now exist. Settings persist identity and the remove page reports cluster state, but node list/detail still read the legacy worker-node schema, removal is not actionable, and cluster bootstrap, heartbeat data, and the AI.md cluster-node API lifecycle are incomplete.
 - [x] The admin `/agents/{name}` route now renders an owner-scoped detail
   page with persisted peer IP, heartbeat uptime, interval-based sample health,

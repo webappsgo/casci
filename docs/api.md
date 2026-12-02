@@ -121,6 +121,7 @@ workflow linked from the public security policy.
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Server Admin bearer token | Create a `pending_activation` user with role `user` or `moderator`; response includes a masked email and the activation URL only when email delivery is unavailable |
 | POST | `https://casci.casapps.us/api/v1/server/auth/username/forgot` | Public, rate-limited | Request a username reminder without revealing whether the email exists |
 | POST | `https://casci.casapps.us/api/v1/server/auth/verify` | One-time verification token | Verify the account email address |
+| GET, POST | `https://casci.casapps.us/server/auth/verify/{token}` | Public one-time verification token | GET validates and displays a confirmation form without consuming the token; CSRF-protected POST consumes it |
 | GET | `https://casci.casapps.us/api/v1/server/auth/oidc/{provider}` | Public | Begin browser OIDC authorization with state, nonce, and PKCE |
 | GET | `https://casci.casapps.us/server/auth/oidc/{provider}/callback` | OIDC provider callback | Validate state/nonce, exchange the code, and establish or complete external account linking |
 | POST | `https://casci.casapps.us/api/v1/server/auth/oidc/{provider}/callback` | Public, one-time request ID | Poll an API-mode OIDC login transaction and consume its session result |
@@ -170,7 +171,7 @@ workflow linked from the public security policy.
 | POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
 | POST | `https://casci.casapps.us/api/v1/server/auth/recovery/use` | Partial administrator session | Complete login with a one-time recovery code |
 
-The HTML login page is `https://casci.casapps.us/server/auth/login`; password-reset and direct-account-activation forms are served at `/server/auth/password/reset/{token}` and `/server/auth/activate/{token}`. Their GET requests validate tokens without consuming them; CSRF-protected POST requests consume each token atomically with the password update. The registration page is
+The HTML login page is `https://casci.casapps.us/server/auth/login`; password-reset, direct-account-activation, and email-verification forms are served at `/server/auth/password/reset/{token}`, `/server/auth/activate/{token}`, and `/server/auth/verify/{token}`. Their GET requests validate tokens without consuming them; CSRF-protected POST requests consume each token atomically with the account change. The registration page is
 `https://casci.casapps.us/server/auth/register` when regular-user accounts are enabled and public
 registration is open. Administrator accounts can use a passkey as a primary
 credential. Accounts requiring a second factor continue
@@ -479,8 +480,17 @@ keypair slice therefore does not provide the complete report-key lifecycle.
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/standards` | Server administrator; list the 11 supported standards or enable/disable one with `{"standard":"gdpr","enabled":true}`; changes persist in `yaml.d/privacy.yml` and are audited |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report` | Server administrator; queue an immutable assessment snapshot, optionally limited to one enabled `standard`; returns `202` with a report ID |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report/{report_id}` | Server administrator; returns `202` while queued, `200` with the completed JSON snapshot, or `404` for an unknown ID; queued reports are recovered after restart |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breach` | Server administrator; record a breach with UTC occurrence/discovery timestamps, affected data categories/count, description, and containment notes; initial status is `detected` |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breach/{breach_id}` | Server administrator; update status or containment notes; accepted statuses are `detected`, `investigating`, `contained`, `notifying`, `remediated`, and `resolved` |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; list breach records with `limit` from 1 to 100 |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; create a breach with UTC timestamps, severity, type, summary, description, `affected_data`, count, detection method, and optional containment notes |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}` | Server administrator; read one breach record |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}` | Server administrator; advance the breach status or update containment notes |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/investigate` | Server administrator; start the investigation |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/contain` | Server administrator; mark the breach contained |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/notify` | Server administrator; advance the breach to notification |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/resolve` | Server administrator; resolve the breach |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/affected` | Server administrator; read affected counts and categories without user identities |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/timeline` | Server administrator; read persisted lifecycle events |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/report` | Server administrator; read the breach report |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/audit` | Server administrator; read compliance audit events with `limit`, numeric offset-style `cursor`, `event_type`, `from`, and `to` filters |
 | GET | `https://casci.casapps.us/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; internal Prometheus, Grafana-compatible, or bounded Loki data |
 | GET | `https://casci.casapps.us/api/v1/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; versioned alias |
