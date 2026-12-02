@@ -44,7 +44,16 @@ can enroll TOTP and passkeys from `https://casci.casapps.us/users/security`; reg
 single-use challenges, and recovery-code acknowledgment is required before a
 factor becomes active. User login completes a pending TOTP challenge before
 issuing the session token. `https://casci.casapps.us/users/security/sessions` lists and revokes the
-caller's API-token sessions. Native API tokens are not JWTs.
+caller's API-token sessions. `https://casci.casapps.us/users/security/recovery` shows the remaining
+recovery-key count. Regeneration requires the current password and, when TOTP is enabled, a current
+authenticator code; replacement keys are displayed once. Native API tokens are not JWTs.
+
+Regular users manage account and notification addresses at
+`https://casci.casapps.us/users/settings/email`. Account-address changes require the current password
+and active TOTP, and leave the previous address in use until the emailed verification link is used.
+Notification-address changes leave the prior value active until verified. Verification links expire
+after 48 hours and are stored only as SHA-256 digests. Removing a notification address also invalidates
+its pending verification links.
 
 Password recovery is available through `https://casci.casapps.us/server/auth/password/forgot` and
 the token-scoped page `https://casci.casapps.us/server/auth/password/reset/{token}`, with matching API endpoints. Direct-user activation uses `https://casci.casapps.us/server/auth/activate/{token}` and the public API mirror. GET validates either token without consuming it; POST consumes the token atomically with the password update. Recovery tokens
@@ -52,6 +61,13 @@ are one-time, time-limited, and stored only as SHA-256 digests. The flow
 supports administrators and regular users. When SMTP works and email
 verification is required, new regular users must verify the current account
 email before login; verification codes are bound to that address.
+
+Administrator invitations and operator-set password resets mark the new
+password temporary. The next login is restricted to the forced-change flow.
+Password-change timestamps and temporary flags are persisted for regular and
+administrator accounts, including databases upgraded by startup migrations.
+The configurable password policy, compliance minimums, password history, and
+atomic forced-change session rotation are not implemented yet.
 
 Regular users can create named `usr_` API tokens from `https://casci.casapps.us/users/tokens` or
 `POST https://casci.casapps.us/api/v1/users/tokens`. Token values are shown once; the database stores
@@ -130,12 +146,13 @@ administrator entries. It supports IPv4, IPv6, CIDRs, duplicate and overlapping
 entries, and an administrator page/API for add, remove, and check operations.
 Allowlisted requests bypass configured network blocklists, GeoIP, the
 implemented login throttling/account-lockout checks, and selected contact/report
-abuse limits; authentication and token validation still run. The GeoIP core downloads and validates ASN, country, and
+abuse limits; authentication and token validation still run. GeoIP is always
+active and deny-only. Its core downloads and validates ASN, country, and
 IPv4/IPv6 city MMDBs, refreshes them on startup when missing or stale and through
 the weekly scheduler, and applies configured country deny/allow lists after the
 allowlist check. Country filtering fails open when the country database or
 lookup is unavailable; the admin page edits country policy and presets and
-displays database status. IP and domain feeds use independent atomic downloads,
+displays database status and can queue a refresh. IP and domain feeds use independent atomic downloads,
 a built-in FireHOL IP source, and 72-hour freshness status. Domain matching
 examines Origin or Referer, submitted email addresses, and submitted URL fields;
 it does not use the server's own Host or perform reverse DNS. The administrator

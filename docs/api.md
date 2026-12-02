@@ -100,6 +100,8 @@ workflow linked from the public security policy.
 | GET | `https://casci.casapps.us/api/v1/server/security/policy` | Public | Built-in coordinated disclosure policy in Markdown |
 | GET | `https://casci.casapps.us/api/v1/server/security/thanks` | Public | Credited researcher acknowledgments |
 | GET, POST | `https://casci.casapps.us/api/v1/server/preferences` | Public | Preference API handler |
+| POST | `https://casci.casapps.us/server/consent` | Public HTML form with CSRF token | Save accept, decline, or granular cookie consent |
+| POST | `https://casci.casapps.us/server/ccpa` | Public HTML form with CSRF token; available when `server.privacy.data.sold` is true | Set the sale or sharing opt-out |
 | GET | `https://casci.casapps.us/api/v1/server/preferences/sync` | Public | Export the current preference snapshot |
 | GET | `https://casci.casapps.us/api/v1/server/preferences/sync/import` | Public | Import preferences from the URL query parameters |
 | POST | `https://casci.casapps.us/api/v1/server/auth/register` | Public when multi-user mode is enabled and registration is open | Register a regular-user account |
@@ -142,6 +144,16 @@ workflow linked from the public security policy.
 | POST | `https://casci.casapps.us/server/{admin_path}/{admin_username}/profile/security` | Administrator session + CSRF | Disable TOTP after verifying a current TOTP or recovery code |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Administrator session | Verify the current password and begin WebAuthn registration |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Administrator session | Finish WebAuthn registration; first enrollment returns one-time recovery codes pending acknowledgment; the security page also posts rename/revoke actions here |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/sessions` | Administrator session or bearer token | List only the authenticated administrator's active sessions, including the current-session marker and request metadata |
+| DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/sessions/{id}` | Administrator session + CSRF or bearer token | Revoke one of the authenticated administrator's other sessions; the current session cannot be revoked |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/network` | Server administrator bearer token | Read listener, TLS, trusted-proxy, Tor, and I2P status |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/network` | Server administrator bearer token | Update listener address, port, and trusted proxies; address or port changes require a restart |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/network/geoip` | Server administrator bearer token | Read country deny/allow policy and GeoIP database status |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/network/geoip` | Server administrator bearer token | Update the deny-only GeoIP country policy |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/network/geoip/update` | Server administrator bearer token | Queue a single GeoIP database refresh; returns 202 while work runs |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports` | Server administrator bearer token | List filtered, paginated report metadata without report bodies; accepts `status`, `limit`, and `offset` |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Read one decrypted report; access is audited |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
 | POST | `https://casci.casapps.us/api/v1/server/auth/passkey/challenge` | Public | Request a primary-login or partial-session passkey challenge |
 | POST | `https://casci.casapps.us/api/v1/server/auth/passkey/verify` | Public | Verify a passkey and issue an administrator session |
 | POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
@@ -196,6 +208,11 @@ rotation:
 | POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/start` | Authenticated user; begin passkey registration |
 | POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/complete` | Authenticated user; complete passkey registration |
 | DELETE | `https://casci.casapps.us/api/v1/users/security/passkeys/{passkey_id}` | Authenticated owner; revoke one passkey |
+| GET | `https://casci.casapps.us/users/settings/email` | User session; view account and notification email verification status and preferences |
+| POST | `https://casci.casapps.us/users/settings/email/account` | User session; verify the current password and active TOTP, then send a 48-hour verification link; the current address remains active until the new one is verified |
+| POST | `https://casci.casapps.us/users/settings/email/notification` | User session; send a 48-hour verification link for a notification address |
+| POST | `https://casci.casapps.us/users/settings/email/notification/remove` | User session; remove the notification address and pending notification-email links |
+| POST | `https://casci.casapps.us/users/settings/email/use-account` | User session; choose the account email as the notification destination |
 | GET, POST | `https://casci.casapps.us/users/consents` | User session; POST requires CSRF and supports a standard HTML form |
 | GET, PATCH | `https://casci.casapps.us/api/v1/users/consents` | User bearer token; read append-only consent history or append consent updates |
 | POST | `https://casci.casapps.us/api/v1/users/consents/import` | User bearer token; import the caller's percent-encoded cookie consent snapshot |
@@ -206,6 +223,7 @@ rotation:
 | GET | `https://casci.casapps.us/users/data/export/{request_id}` | Authenticated owner; download a ready export before its seven-day expiry |
 | GET | `https://casci.casapps.us/api/v1/users/data/requests/{request_id}` | Authenticated owner; read export or deletion request state |
 | GET | `https://casci.casapps.us/users/data/requests/{request_id}` | User session; view request status and cancel a queued deletion during its cooling-off period |
+| GET, POST | `https://casci.casapps.us/users/data/requests/{request_id}/status` | Public one-time deletion status form; POST consumes a capability supplied in the body and displays the terminal result once |
 | POST | `https://casci.casapps.us/api/v1/users/data/delete` | Authenticated user; consume fresh identity proof and explicitly confirm deletion; returns 202 |
 | GET, POST | `https://casci.casapps.us/users/data/delete` | User session; review deletion effects and submit an explicit, CSRF-protected confirmation |
 | POST | `https://casci.casapps.us/api/v1/users/data/delete/{request_id}/cancel` | Authenticated owner; cancel a queued deletion during its cooling-off period |
@@ -263,7 +281,10 @@ available at `https://casci.casapps.us/server/{admin_path}/email` and
 The user notification center is `https://casci.casapps.us/users/notifications`; its read and clear
 actions use CSRF-protected no-JavaScript forms. Event-level preferences are managed at
 `https://casci.casapps.us/users/settings/notifications`. A deletion request remains queued for
-24 hours and can be cancelled from its request-status URL during that period.
+24 hours and can be cancelled from its authenticated request-status page during that period. The
+deletion submission displays a random status capability once; only its SHA-256 digest is stored,
+and the capability expires after 30 days and is consumed by one CSRF-protected status check. It is
+submitted in the form body and never appears in a URL.
 
 ## Projects and builds
 

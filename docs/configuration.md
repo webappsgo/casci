@@ -86,8 +86,15 @@ server:
     tracking_id: ""
     custom_html: ""
     cookie_consent: true
-    cookie_message: "This site uses cookies for functionality and analytics."
+    cookie_message: "Choose whether to allow preference cookies. Essential cookies are always enabled."
     cookie_policy_url: https://casci.casapps.us/server/privacy
+  privacy:
+    hash_report_ips: true
+    consent:
+      policy:
+        version: "v1"
+    data:
+      sold: false
   database:
     driver: sqlite
     url: ""
@@ -133,11 +140,9 @@ web:
     rate_limit_per_ip_burst: 10
   csp:
     reports_sample_rate: 1.0
-  privacy:
-    hash_report_ips: true
-    consent:
-      policy:
-        version: "v1"
+  headers:
+    honor_sec_gpc: true
+    honor_dnt: false
 ```
 
 `server.security.allowlist` accepts IP addresses and CIDR ranges. Entries with
@@ -157,8 +162,10 @@ refreshed after five minutes. `client_ip_header` may be `auto` or one of
 front proxy overwrites or appends. The resolver preserves the original TCP peer
 for trust checks and walks multi-hop chains from right to left.
 
-`server.geoip.enabled` defaults to `true`. The ASN, country, and IPv4/IPv6 city
-MMDB files download on first run and update weekly from ip-location-db. Country
+GeoIP lookups are always active; there is no `server.geoip.enabled` setting.
+The ASN, country, and IPv4/IPv6 city MMDB files download on first run and update
+weekly from ip-location-db. Older `server.geoip.enabled` values are removed at
+startup. Country
 policy is deny-only: `deny_countries` blocks listed ISO 3166-1 alpha-2 codes;
 when `allow_countries` is non-empty, it takes precedence and allows only those
 codes. Both lists default to empty, so no country is blocked by default. Named
@@ -402,6 +409,17 @@ enabled by default and can be changed with `server.privacy.hash_report_ips`.
 
 `server.privacy.consent.policy.version` identifies the policy version stamped onto
 authenticated consent history entries. It defaults to `v1` when omitted.
+The browser consent banner posts to `/server/consent`; the preferences form
+also saves granular preferences through `/server/preferences`. Essential
+cookies remain enabled, while theme and language cookies are removed when
+preferences consent is withdrawn. `server.privacy.data.sold` defaults to
+`false`; when enabled, the Privacy and Preferences pages expose the sale or
+sharing opt-out and store its choice in the `ccpa_opt_out` cookie. Requests
+with `Sec-GPC: 1` force non-essential consent off, clear theme and language
+cookies, and record the same sale or sharing opt-out when that feature is
+enabled. `web.headers.honor_sec_gpc` defaults to `true`. Set
+`web.headers.honor_dnt: true` to honor `DNT: 1` the same way for consent and
+personalization; DNT does not create a CCPA sale/share opt-out.
 
 The example omits generated key material. Protect `server.yml` because it can
 contain the encryption and webhook secrets. Do not commit real configuration
