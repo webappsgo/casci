@@ -84,11 +84,14 @@ server:
     general:
       email: ""
   footer:
-    tracking_id: ""
     custom_html: ""
     cookie_consent: true
     cookie_message: "Choose whether to allow preference cookies. Essential cookies are always enabled."
     cookie_policy_url: https://casci.casapps.us/server/privacy
+  tracking:
+    type: "" # google, matomo, piwik, owa, fathom, plausible, umami, simple, cloudflare, or none
+    id: ""
+    url: "" # Required for matomo, piwik, owa, and umami; optional for fathom and plausible
   privacy:
     hash_report_ips: true
     consent:
@@ -145,6 +148,15 @@ web:
     honor_sec_gpc: true
     honor_dnt: false
 ```
+
+Analytics configuration lives in `server.tracking` in `server.yml` or a
+`yaml.d/privacy.yml` drop-in. The Tracking page edits and previews it. Self-
+hosted URLs must use HTTPS; the Test Connection action rejects private or
+reserved DNS results, pins its request to the resolved public addresses,
+blocks redirects, and stops after five seconds. Provider scripts and CSP
+origins appear only after analytics consent. GPC, honored DNT, and Tor/I2P
+requests suppress tracking. `/server/tracking.js` is not cached and returns
+404 when tracking is disabled or analytics consent is absent.
 
 `server.security.allowlist` accepts IP addresses and CIDR ranges. Entries with
 empty descriptions display as `(no description)`. Invalid addresses and
@@ -518,7 +530,13 @@ passwords in source-controlled YAML or documentation examples.
 `web.cors` accepts one origin, a comma-separated origin list, or `*`. The
 first-run default is `*`; restrict it to trusted origins before exposing the
 instance. MCP performs its own Origin check and does not treat `*` as permission
-for arbitrary MCP origins.
+for arbitrary MCP origins. The Web Settings page edits `web.cors`,
+`web.headers.honor_sec_gpc`, `web.headers.honor_dnt`,
+`web.csp.reports_sample_rate`, `web.reports.rate_limit_per_minute`, and
+`web.reports.rate_limit_per_ip_burst`. CORS entries must be HTTP or HTTPS
+origins without paths; an empty value disables configured origins. The
+authenticated `/api/{api_version}/server/{admin_path}/web` GET/PATCH pair
+exposes the same values, with PATCH preserving fields it omits.
 
 ## TLS
 
@@ -546,15 +564,19 @@ untrusted peers are ignored. Dynamic domain learning is not implemented.
 
 `https://casci.casapps.us/robots.txt`, `https://casci.casapps.us/sitemap.xml`, `https://casci.casapps.us/feed.xml`, and `https://casci.casapps.us/rss.xml` are always served; `https://casci.casapps.us/favicon.ico` serves the embedded site icon.
 Robots rules come from `web.robots.allow` and `web.robots.deny`; the defaults
-allow `/` and `https://casci.casapps.us/api` and disallow the configured admin path. The sitemap lists
+allow `/` and `/api` and disallow the configured admin path. Administrators can
+edit these lists and preview the generated document on the Web settings page. The sitemap lists
 public pages allowed by those rules, with the generation timestamp as `lastmod`. Atom and RSS feeds are valid empty feeds
 while this application has no public per-item resource. All four routes support
 GET and HEAD, conditional requests, and five-minute public caching.
 
 ## Well-known files
 
-`https://casci.casapps.us/.well-known/security.txt` is generated from `web.security.report_url`,
-`web.security.contact`, and `web.security.expires`. `https://casci.casapps.us/.well-known/llms.txt`
+`https://casci.casapps.us/.well-known/security.txt` is generated from
+`web.security.report_url`, `web.security.expires`, and the canonical
+`server.contact.security.email`. Administrators can edit the email and expiry
+date from the Web settings page; generated report-form contacts are read-only.
+`https://casci.casapps.us/.well-known/llms.txt`
 and `https://casci.casapps.us/llms.txt` are also served. Other paths under `/.well-known/` return
 `404` unless implemented by a handler.
 

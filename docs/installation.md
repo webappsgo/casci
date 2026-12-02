@@ -51,7 +51,8 @@ make build
 `make build` builds debug binaries for the current platform and Linux, macOS,
 Windows, and FreeBSD on amd64 and arm64. Build output is stored under
 `$PROJECT_TMP_DIR/go/bin/`, outside the checkout. `make release` builds the
-production binaries, source archive, and checksums under
+production binaries, source archive, CycloneDX SBOM, and SHA-256/SHA-512
+checksums under
 `$PROJECT_TMP_DIR/go/release/`.
 
 Run the resulting binary with no arguments to start the server. On first run,

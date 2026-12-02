@@ -67,7 +67,8 @@ selecting an external database.
 ### Binary
 
 Build debug binaries for the current platform and all eight release targets
-with `make build`, or production binaries and checksums with `make release`.
+with `make build`, or production binaries, a CycloneDX SBOM, and checksums
+with `make release`.
 Builds run in Docker using `casjaysdev/go:latest`. The platform targets are
 Linux, macOS, Windows, and FreeBSD on amd64 and arm64. Build output stays
 outside the checkout under `$PROJECT_TMP_DIR/go/bin/` or

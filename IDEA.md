@@ -187,6 +187,11 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | GET | `/api/{api_version}/security/reports` | Owning user | List security scan reports for the caller's builds. |
 | GET | `/api/{api_version}/security/reports/{report_id}` | Owning user | Read one scan report belonging to the caller's build. |
 | POST | `/api/{api_version}/webhooks/{provider}` | Provider signature | Accept a provider-signed event and enqueue the associated user's build without exposing credentials. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/web` | Server administrator | Read or update CORS, privacy-signal handling, and public report rate limits. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/web/robots` | Server administrator | Read or update crawler allow and deny paths; include the generated robots.txt preview. |
+| GET | `/api/{api_version}/server/{admin_path}/web/robots/preview` | Server administrator | Read the generated robots.txt document. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/web/security` | Server administrator | Read or update the RFC 9116 contact projection and expiry for security.txt; generated report-form contacts are read-only. |
+| GET | `/api/{api_version}/server/{admin_path}/web/security/preview` | Server administrator | Read the generated security.txt document. |
 | GET | `/api/{api_version}/server/{admin_path}/nodes` | Server administrator | List registered worker nodes and their health. |
 | GET, PUT, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/nodes/{node_id}` | Server administrator | Read, update, or delete a worker node. |
 | POST | `/api/{api_version}/nodes/register` | Node registration token | Register a worker node. |

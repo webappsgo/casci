@@ -24,7 +24,7 @@ make test
 |--------|----------|
 | `make build` | Build debug binaries for the local platform and all eight configured OS/architecture targets |
 | `make test` | Run static checks, vulnerability scanning, Go tests with coverage enforcement, and the binary checks |
-| `make release` | Build production binaries, a source archive, and checksums without publishing |
+| `make release` | Build production binaries, a source archive, a CycloneDX SBOM, and SHA-256/SHA-512 checksums without publishing |
 | `make docker` | Build the host-platform container image locally without pushing |
 | `make clean` | Remove only the project Go binary and release output directories |
 | `make help` | List the available targets; this is the default target |

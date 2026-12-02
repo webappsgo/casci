@@ -101,6 +101,7 @@ workflow linked from the public security policy.
 | GET | `https://casci.casapps.us/api/v1/server/help` | Public | Help JSON and registered help pages |
 | GET | `https://casci.casapps.us/api/v1/server/help/mcp` | Public | MCP connection details, tools, and project text |
 | GET | `https://casci.casapps.us/api/v1/server/security` | Public | Security contact channels, policy and acknowledgment URLs, and PGP availability |
+| GET, HEAD | `https://casci.casapps.us/.well-known/pgp-key.asc` | Public | Download the ASCII-armored project public key as `application/pgp-keys`; returns `404` until a keypair has been generated |
 | GET | `https://casci.casapps.us/api/v1/server/security/policy` | Public | Built-in coordinated disclosure policy in Markdown |
 | GET | `https://casci.casapps.us/api/v1/server/security/thanks` | Public | Credited researcher acknowledgments |
 | GET, POST | `https://casci.casapps.us/api/v1/server/preferences` | Public | Preference API handler |
@@ -158,6 +159,12 @@ workflow linked from the public security policy.
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports` | Server administrator bearer token | List filtered, paginated report metadata without report bodies; accepts `status`, `limit`, and `offset` |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Read one decrypted report; access is audited |
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, and public report limits |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings while preserving omitted fields |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots` | Server administrator bearer token | Read or update crawler allow/deny paths and generated preview |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots/preview` | Server administrator bearer token | Read the generated robots.txt document |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security` | Server administrator bearer token | Read or update security.txt contact projection and expiry |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security/preview` | Server administrator bearer token | Read the generated security.txt document |
 | POST | `https://casci.casapps.us/api/v1/server/auth/passkey/challenge` | Public | Request a primary-login or partial-session passkey challenge |
 | POST | `https://casci.casapps.us/api/v1/server/auth/passkey/verify` | Public | Verify a passkey and issue an administrator session |
 | POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
@@ -255,7 +262,7 @@ rotation:
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list or create user/admin invitations (the raw code is returned once) |
 | GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe metadata or revoke an invitation |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view limited, email-masked moderation details |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view masked details, the latest 20 login results, and 30 days of daily API request counts |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/sessions/revoke` | Administrator; revoke all active login sessions and return the number revoked |
 | PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/role` | Administrator; assign an existing `user` or `moderator` role |
 | GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email` | Administrator; read safe SMTP settings or save settings (password is write-only) |
@@ -366,16 +373,20 @@ The corresponding no-JavaScript pages are `https://casci.casapps.us/users/infras
 | Method | Path | Access |
 |--------|------|--------|
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` | Server administrator; lists the legacy worker-node registry |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/token` | Server administrator; returns a one-use `ci_` worker registration token |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/token` | Server administrator; accepts an optional `label` (up to 80 characters) and returns a one-use `node_` cluster join token with a fixed 15-minute expiry; only the SHA-256 hash is stored |
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}` | Server administrator; legacy worker-node records |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}/drain` | Server administrator |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` | Server administrator; reads or updates local cluster identity settings |
 | POST | `https://casci.casapps.us/api/v1/nodes/register` | Worker registration token |
 | POST | `https://casci.casapps.us/api/v1/nodes/{node_id}/heartbeat` | Registered worker node |
 
-The cluster join and leave operations described in AI.md are not mounted yet.
-The cluster enrollment flow remains incomplete; the one-use `ci_` token above
-is for the legacy worker registration service.
+The Add Node page also accepts a CSRF-protected `POST` with an optional `label`
+and displays the generated token once through a short-lived, one-use browser
+delivery. Token generation from that page returns `409` while cluster mode is
+not enabled. The `node_` token endpoint is for cluster joining; it is distinct
+from the legacy worker registration route. The `/nodes/join` bootstrap and
+`/nodes/leave` operations, encrypted configuration and secret transfer, and
+cluster heartbeat telemetry are not implemented yet.
 
 ## Agents
 
@@ -423,6 +434,24 @@ are write-only and must never be exposed to untrusted clients or model contexts.
 
 ## Security, audit, compliance, and metrics
 
+The project keypair is managed through the authenticated server-rendered admin
+page at `/server/{admin_path}/security/keypair`. Its CSRF-protected Generate
+form requires the configured application name and security contact email. It
+creates an Ed25519 signing key with a Curve25519 encryption subkey, records
+the fingerprint and creation/expiry times in the database, stores the public
+key and encrypted private key in the local configuration directory, and then
+redirects back to the status page. The displayed status includes fingerprint,
+creation time, expiry time, and whether the key has expired. Generation is
+one-time: an existing key or metadata produces a conflict. The public key is
+also available without authentication at
+`/.well-known/pgp-key.asc`; the endpoint returns `404` when no public key is
+present.
+
+Key rotation and re-encryption of stored report bodies, private-key import or
+export, key deletion, keyserver publication, cluster key synchronization, and
+explicit keypair backup/restore integration remain unimplemented. The current
+keypair slice therefore does not provide the complete report-key lifecycle.
+
 | Method | Path | Access |
 |--------|------|--------|
 | GET | `https://casci.casapps.us/api/v1/security/reports` | Owning user; administrators see all reports |
@@ -446,6 +475,13 @@ are write-only and must never be exposed to untrusted clients or model contexts.
 | GET | `https://casci.casapps.us/api/v1/compliance/preset` | Administrator |
 | POST, PUT | `https://casci.casapps.us/api/v1/compliance/mode` | Administrator |
 | POST | `https://casci.casapps.us/api/v1/compliance/check` | Administrator |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance` | Server administrator; returns enabled-standard control assessments. Supported controls currently report `not_assessed`; this is not a certification result |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/standards` | Server administrator; list the 11 supported standards or enable/disable one with `{"standard":"gdpr","enabled":true}`; changes persist in `yaml.d/privacy.yml` and are audited |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report` | Server administrator; queue an immutable assessment snapshot, optionally limited to one enabled `standard`; returns `202` with a report ID |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report/{report_id}` | Server administrator; returns `202` while queued, `200` with the completed JSON snapshot, or `404` for an unknown ID; queued reports are recovered after restart |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breach` | Server administrator; record a breach with UTC occurrence/discovery timestamps, affected data categories/count, description, and containment notes; initial status is `detected` |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breach/{breach_id}` | Server administrator; update status or containment notes; accepted statuses are `detected`, `investigating`, `contained`, `notifying`, `remediated`, and `resolved` |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/audit` | Server administrator; read compliance audit events with `limit`, numeric offset-style `cursor`, `event_type`, `from`, and `to` filters |
 | GET | `https://casci.casapps.us/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; internal Prometheus, Grafana-compatible, or bounded Loki data |
 | GET | `https://casci.casapps.us/api/v1/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; versioned alias |
 | GET | `https://casci.casapps.us/api/metrics/{service}` | Per-service bearer token; unversioned API alias |
