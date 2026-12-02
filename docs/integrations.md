@@ -30,6 +30,16 @@ such as `BUILD_ID`, `PROJECT_ID`, and `COMMIT_SHA` cannot be overridden by the
 repository. Job-scoped environment and provider secret expressions are not yet
 resolved with their full provider-specific semantics.
 
+## Artifact storage
+
+The running server currently uses its local artifact directory. AWS S3, Google
+Cloud Storage, and Azure Blob Storage CRUD adapters exist in the artifact
+package, but server configuration does not yet select or provision those
+backends. The S3 adapter uses AWS's standard endpoint and does not support
+custom S3-compatible endpoints. Infrastructure storage connection records are
+metadata only and are not used for artifact persistence. Remote artifact
+storage is therefore not available through the running server.
+
 ## External identity providers
 
 Administrators configure OIDC, LDAP, and SAML providers under

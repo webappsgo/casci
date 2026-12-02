@@ -62,8 +62,11 @@ supports administrators and regular users. When SMTP works and email
 verification is required, new regular users must verify the current account
 email before login; verification codes are bound to that address.
 
-Administrator invitations and operator-set password resets mark the new
-password temporary. The next login is restricted to the forced-change flow.
+Regular-user and administrator invitations, operator-created accounts, and
+operator-set password resets mark the new password temporary. The next login
+is restricted to the forced-change flow. Invite consumption and account
+creation commit together, so a failed account creation leaves the invite
+available.
 Password-change timestamps and temporary flags are persisted for regular and
 administrator accounts, including databases upgraded by startup migrations.
 The configured shared password policy is parsed and upgraded to HIPAA/SOC2/PCI-DSS
@@ -71,7 +74,8 @@ minimums in runtime configuration and checked before local password hashes are
 created. When max age is enabled, missing or expired timestamps place users and
 administrators in the forced-change flow at login. Enabled password history
 retains and prunes previous hashes per account and rejects reuse. Cookie-session
-rotation is not atomic with the password update. Regular-user auth also has
+rotation commits the password, history, replacement session, and previous-session
+revocation atomically. Regular-user auth also has
 separate password settings in AI.md; their relationship to the shared policy is
 unresolved in the SERVER template issue inbox.
 

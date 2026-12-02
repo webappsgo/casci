@@ -134,8 +134,8 @@ workflow linked from the public security policy.
 | GET | `https://casci.casapps.us/api/v1/server/auth/saml/{provider}` | Public | Start API-mode SAML sign-in |
 | POST | `https://casci.casapps.us/api/v1/server/auth/saml/{provider}/exchange` | Public, one-time request ID | Poll an API-mode SAML login transaction and consume its session result |
 | POST | `https://casci.casapps.us/api/v1/server/auth/external/username` | One-time pending identity | Confirm the local username for an external account link |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/user/{token}` | One-time invite code | Validate or accept a regular-user invitation when user accounts are enabled |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/server/{token}` | One-time invite code | Validate or accept a server-administrator invitation |
+| GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/user/{token}` | One-time invite code | Validate or accept a regular-user invitation; POST atomically creates a temporary-password account and consumes the invite |
+| GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/server/{token}` | One-time invite code | Validate or accept a server-administrator invitation; POST atomically creates a temporary-password account and consumes the invite |
 | POST | `https://casci.casapps.us/api/v1/server/reports/{name}` | Public, anonymous, rate-limited | Accept allow-listed browser telemetry, sanitize it, and write only to operational logs; success returns 204 |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/setup` | Public | Report setup requirement and primary-account recovery status |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/verify` | Setup token | Verify the one-time first-run setup token |
@@ -196,8 +196,9 @@ rotation:
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/tokens` | Administrator bearer token | List safe metadata for active administrator, user, and organization tokens; secret values are never returned |
 | DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/tokens/{id}` | Administrator bearer token | Revoke a non-agent token across account types |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/tokens/{id}/rotate` | Administrator bearer token | Replace a token secret, preserving owner, name, scope, and expiry; returns the new value once |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Read masked metadata for the setup-issued token belonging to the signed-in administrator |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Regenerate the setup-issued token; returns its new value once |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Read masked metadata for the signed-in administrator's `profile` token |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Create or regenerate the caller's `profile` token; returns its new value once and leaves other tokens unchanged |
+| POST | `https://casci.casapps.us/server/{admin_path}/{admin_username}/profile/token` | Administrator session + CSRF + current password | Create or regenerate the caller's `profile` token; redirects to a one-time display and leaves other tokens unchanged |
 
 ## Users
 
@@ -288,9 +289,8 @@ profile through `https://casci.casapps.us/api/v1/users`.
 
 The server-rendered profile page is `https://casci.casapps.us/users`; it uses the same self-scoped
 account data and accepts a no-JavaScript form POST for email or password
-updates. `https://casci.casapps.us/users/tokens` and, when regular-user accounts are enabled,
-`https://casci.casapps.us/server/preferences/tokens` list the caller's tokens and support no-JavaScript
-create and revoke forms. Token values are returned only at creation; the
+updates. `https://casci.casapps.us/users/tokens` lists the caller's tokens and
+supports no-JavaScript create and revoke forms. Token values are returned only at creation; the
 database stores a SHA-256 digest and the first eight characters for display.
 The `https://casci.casapps.us/users/security` page supports password changes, TOTP enrollment,
 passkey management, and recovery-code acknowledgment. `https://casci.casapps.us/users/security/sessions`

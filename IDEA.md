@@ -232,4 +232,60 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | GET, POST | `/users/security` | User session; POST requires CSRF | Review account security and change the password with a standard HTML form. |
 | GET, POST | `/users/security/sessions` | User session; POST requires CSRF | Review API sessions and revoke one session from a standard HTML form. |
 
+### Page routes
+
+These are CASCI product pages and their HTML form actions beyond the common template routes in AI.md. Session-authenticated mutations use CSRF-protected `POST` forms; the deletion-status capability URL uses its scoped capability for status reads and refreshes. JavaScript-enhanced APIs are documented separately above.
+
+| Path | Method | Description | Paired API route |
+|---|---|---|---|
+| `/users/tokens` | GET | List the signed-in user's token metadata. | N/A |
+| `/users/tokens` | POST | Create or revoke the signed-in user's API token through the HTML form. | `POST /api/{api_version}/users/tokens`; `DELETE /api/{api_version}/users/tokens/{token_id}` |
+| `/users/infrastructure` | GET | List the user's infrastructure connections and show the connection form. | N/A |
+| `/users/infrastructure` | POST | Add, update, or revoke the user's infrastructure connection. | `POST /api/{api_version}/infrastructure/connections`; `PATCH /api/{api_version}/infrastructure/connections/{connection_id}`; `DELETE /api/{api_version}/infrastructure/connections/{connection_id}` |
+| `/users/budgets` | GET | Show the user's spending budgets. | N/A |
+| `/users/budgets` | POST | Save the user's spending budgets. | `PUT /api/{api_version}/budgets` |
+| `/projects` | GET | List the signed-in user's projects. | N/A |
+| `/projects` | POST | Create a project for the signed-in user. | `POST /api/{api_version}/projects` |
+| `/projects/{project_id}` | GET | Show an owned project and its settings. | N/A |
+| `/projects/{project_id}` | POST | Update an owned project or its credentials. | `PATCH /api/{api_version}/projects/{project_id}` |
+| `/builds/{build_id}` | GET | Show an owned build and its logs and artifacts. | N/A |
+| `/builds/{build_id}` | POST | Cancel an owned active build. | `POST /api/{api_version}/builds/{build_id}/cancel` |
+| `/users/{username}` | GET | Show the public profile allowed by the owner's visibility settings. | N/A |
+| `/users/security` | GET | Show account security status. | N/A |
+| `/users/security` | POST | Change the account password or perform a security-page action. | `POST /api/{api_version}/users/security/password`; `POST /api/{api_version}/users/security/2fa/start`; `POST /api/{api_version}/users/security/2fa/verify`; `POST /api/{api_version}/users/security/2fa/disable`; `POST /api/{api_version}/users/security/recovery-keys/ack` |
+| `/users/security/recovery` | GET | Show recovery-key status. | N/A |
+| `/users/security/recovery/regenerate` | POST | Regenerate recovery keys and display them once. | `POST /api/{api_version}/users/security/recovery/regenerate` |
+| `/users/security/recovery-keys/ack` | POST | Acknowledge saving pending recovery keys. | `POST /api/{api_version}/users/security/recovery-keys/ack` |
+| `/users/security/sessions` | GET | List the signed-in user's active sessions. | N/A |
+| `/users/security/sessions` | POST | Revoke an eligible session. | `DELETE /api/{api_version}/users/security/sessions/{session_id}` |
+| `/users/security/passkeys` | GET | List passkeys and show registration controls. | N/A |
+| `/users/security/passkeys` | POST | Register, rename, or revoke a passkey. | `POST /api/{api_version}/users/security/passkeys/registration/start`; `POST /api/{api_version}/users/security/passkeys/registration/complete`; `DELETE /api/{api_version}/users/security/passkeys/{passkey_id}` |
+| `/users/settings` | GET | Show account and preference settings. | N/A |
+| `/users/settings` | POST | Save account and preference settings. | `PATCH /api/{api_version}/users/settings` |
+| `/users/settings/email` | GET | Show account and notification email settings. | N/A |
+| `/users/settings/email/account` | POST | Change the account email after password verification. | N/A |
+| `/users/settings/email/notification` | POST | Add or update the notification email. | `PATCH /api/{api_version}/users/settings` |
+| `/users/settings/email/notification/remove` | POST | Remove the notification email. | `PATCH /api/{api_version}/users/settings` |
+| `/users/settings/email/use-account` | POST | Use the account email for notifications. | `PATCH /api/{api_version}/users/settings` |
+| `/users/consents` | GET | Review consent records and privacy controls. | N/A |
+| `/users/consents` | POST | Save privacy consent choices. | `PATCH /api/{api_version}/users/consents` |
+| `/users/consents/import` | POST | Import a consent archive after validation. | `POST /api/{api_version}/users/consents/import` |
+| `/users/notifications` | GET | View the signed-in user's notifications. | N/A |
+| `/users/notifications/read-all` | POST | Mark all notifications as read. | `POST /api/{api_version}/users/notifications/read-all` |
+| `/users/notifications/clear` | POST | Clear the user's notification center. | `DELETE /api/{api_version}/users/notifications` |
+| `/users/notifications/{notification_id}/read` | POST | Mark one owned notification as read. | `POST /api/{api_version}/users/notifications/{notification_id}/read` |
+| `/users/settings/notifications` | GET | Show notification delivery preferences. | N/A |
+| `/users/settings/notifications` | POST | Save notification delivery preferences. | `PATCH /api/{api_version}/users/notifications/preferences` |
+| `/users/data/export` | GET | Show personal-data export request status and controls. | N/A |
+| `/users/data/export` | POST | Queue an export of the signed-in user's data. | `POST /api/{api_version}/users/data/export` |
+| `/users/data/export/{id}` | GET | Download a ready export owned by the signed-in user. | `GET /api/{api_version}/users/data/export/{export_id}` |
+| `/users/data/delete` | GET | Show account-deletion controls and request status. | N/A |
+| `/users/data/delete` | POST | Request account deletion. | `POST /api/{api_version}/users/data/delete` |
+| `/users/data/delete/{request_id}/cancel` | POST | Cancel the signed-in user's pending deletion request. | `POST /api/{api_version}/users/data/delete/{request_id}/cancel` |
+| `/users/data/requests/{request_id}` | GET | Show an owned data-request status. | `GET /api/{api_version}/users/data/requests/{request_id}` |
+| `/users/data/requests/{request_id}/status` | GET | Read deletion status through its capability URL. | N/A |
+| `/users/data/requests/{request_id}/status` | POST | Refresh deletion status through its capability URL form. | N/A |
+| `/users/agents` | GET | List the signed-in user's agents. | N/A |
+| `/users/agents` | POST | Add or remove an owned agent. | `POST /api/{api_version}/users/agents/register` |
+
 Compatibility interfaces are additional to these native routes: Jenkins REST and Blue Ocean resources, Jenkins crumb and CLI operations; GitHub Actions, GitLab CI, Travis CI, CircleCI, Azure Pipelines, Bitbucket Pipelines, Drone, Buildkite, Tekton, Woodpecker, and CodeFresh pipeline formats; and the provider-specific webhook event routes required to trigger those pipelines. Each protocol must preserve the compatibility level stated above while enforcing the same user ownership, build isolation, and secret boundaries.
