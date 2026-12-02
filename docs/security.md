@@ -20,7 +20,8 @@ locks the account for 15 minutes after five failed password attempts. Regular
 user login applies rolling account thresholds: five failures in 15 minutes
 locks for 15 minutes, ten in one hour locks for one hour, and fifteen in 24
 hours requires an administrator unlock or password reset. Administrators can
-review and unlock either account kind through the locked-accounts API.
+review locked user and administrator account IDs on the CSRF-protected locked
+accounts page and unlock them there or through the locked-accounts API.
 Both browser and API login also return HTTP 429 after five failed attempts
 from the same direct client address within 15 minutes. The handlers do not
 trust `X-Forwarded-For` without an explicit trusted-proxy policy.

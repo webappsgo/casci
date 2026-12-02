@@ -280,6 +280,7 @@ rotation:
 | GET, PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}` | Administrator; read or save a template's plain-text subject and body |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}/preview` | Administrator; render a subject and body with sample data |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}/reset` | Administrator; remove the custom file and return the embedded default |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}/test` | Administrator; send a `[TEST]` message to the required `to` address with optional unsaved `subject` and `body`; returns `sent_to`, `template`, and the prefixed `subject`; `503` if SMTP is unavailable, `422` for invalid template or recipient input, and `502` for delivery failure |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers` | Administrator | List safe provider settings or create a provider |
 | GET, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}` | Administrator | Read safe settings, update, or remove an identity provider |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}/test` | Administrator | Test provider connectivity without returning credentials |
