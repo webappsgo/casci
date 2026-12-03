@@ -12,6 +12,7 @@ that segment. Registered admin routes include:
 | Personal notifications | `https://casci.casapps.us/server/administration/{admin_username}/notifications` | Review, mark read, or clear the signed-in administrator's notifications |
 | Notification delivery | `https://casci.casapps.us/server/administration/{admin_username}/notifications/preferences` | Configure per-event WebUI and email delivery; required security notices stay enabled |
 | Settings | `https://casci.casapps.us/server/administration/settings` | Read the settings currently exposed by the server configuration model |
+| Announcements | `https://casci.casapps.us/server/administration/announcements` | Enable or disable site-wide announcements, add scheduled messages, and delete them; changes use CSRF-protected forms |
 | Branding | `https://casci.casapps.us/server/administration/branding` | Edit the application name, tagline, default theme, and accent color |
 | Site verification | `https://casci.casapps.us/server/administration/seo` | Set validated search engine, service, and custom verification meta tags |
 | SSL/TLS | `https://casci.casapps.us/server/administration/ssl` | Review the active TLS configuration |
@@ -188,7 +189,7 @@ router:
 - `https://casci.casapps.us/api/v1/server/{admin_path}/email` and `https://casci.casapps.us/api/v1/server/{admin_path}/email/test`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/users/invites/**`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` and node CRUD/drain routes
-- `POST https://casci.casapps.us/api/v1/server/{admin_path}/nodes/token`
+- `POST https://casci.casapps.us/api/v1/server/{admin_path}/nodes/tokens`
 - `GET` and `PATCH https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` (persist local node identity; public URL saves verify the health endpoint)
 - `GET` and `PUT https://casci.casapps.us/api/v1/security/config`
 - `https://casci.casapps.us/api/v1/audit/status`, `https://casci.casapps.us/api/v1/audit/config`, and

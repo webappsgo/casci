@@ -195,7 +195,7 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | GET | `/api/{api_version}/server/{admin_path}/nodes` | Server administrator | List registered worker nodes and their health. |
 | GET, PUT, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/nodes/{node_id}` | Server administrator | Read, update, or delete a worker node. |
 | POST | `/api/{api_version}/nodes/register` | Node registration token | Register a worker node. |
-| POST | `/api/{api_version}/server/{admin_path}/nodes/token` | Server administrator | Generate a node registration token. |
+| POST | `/api/{api_version}/server/{admin_path}/nodes/tokens` | Server administrator | Generate a hostname-bound one-use node registration token. |
 | POST | `/api/{api_version}/nodes/{node_id}/heartbeat` | Node credential | Submit node health and capacity. |
 | POST | `/api/{api_version}/server/{admin_path}/nodes/{node_id}/drain` | Server administrator | Drain a worker node from new work. |
 | POST | `/api/{api_version}/server/{admin_path}/nodes/join` | Server administrator | Add a server node to the cluster using the secure join protocol. |

@@ -386,17 +386,18 @@ The corresponding no-JavaScript pages are `https://casci.casapps.us/users/infras
 | Method | Path | Access |
 |--------|------|--------|
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` | Server administrator; lists the legacy worker-node registry |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/token` | Server administrator; accepts an optional `label` (up to 80 characters) and returns a one-use `node_` cluster join token with a fixed 15-minute expiry; only the SHA-256 hash is stored |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/tokens` | Server administrator; accepts a required RFC 1123 `hostname` and optional `label`, then returns the hostname-bound one-use join token once; only its SHA-256 hash is stored |
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}` | Server administrator; legacy worker-node records |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}/drain` | Server administrator |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` | Server administrator; reads or updates local cluster identity settings |
 | POST | `https://casci.casapps.us/api/v1/nodes/register` | Worker registration token |
 | POST | `https://casci.casapps.us/api/v1/nodes/{node_id}/heartbeat` | Registered worker node |
 
-The Add Node page also accepts a CSRF-protected `POST` with an optional `label`
-and displays the generated token once through a short-lived, one-use browser
-delivery. Token generation from that page returns `409` while cluster mode is
-not enabled. The `node_` token endpoint is for cluster joining; it is distinct
+The Add Node page accepts a CSRF-protected `POST` with a required joining-node
+`hostname` and optional `label`, then displays the hostname-bound token once
+through a short-lived, one-use browser delivery. Token generation from that
+page returns `409` while cluster mode is not enabled. The `node_` token
+endpoint is for cluster joining; it is distinct
 from the legacy worker registration route. The `/nodes/join` bootstrap and
 `/nodes/leave` operations, encrypted configuration and secret transfer, and
 cluster heartbeat telemetry are not implemented yet.

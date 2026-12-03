@@ -74,6 +74,12 @@ Linux, macOS, Windows, and FreeBSD on amd64 and arm64. Build output stays
 outside the checkout under `$PROJECT_TMP_DIR/go/bin/` or
 `$PROJECT_TMP_DIR/go/release/`.
 
+The server's build isolation requires Docker Engine with the `overlay2`
+storage driver on an XFS filesystem mounted with `pquota`. At startup, CASCI
+checks that a 1 MiB container writable-layer limit rejects a 2 MiB write with
+`ENOSPC`. Builds remain unavailable when this check fails; configure the
+required Docker storage setup before enabling build execution.
+
 ### Service installers
 
 The server binary can install and control supported native service managers
