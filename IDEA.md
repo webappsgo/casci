@@ -171,7 +171,7 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | Method | Path | Auth | Purpose and request/response summary |
 |---|---|---|---|
 | GET, POST | `/api/{api_version}/projects` | User | List the caller's projects; create a project from repository/source and project settings. |
-| GET, PATCH, DELETE | `/api/{api_version}/projects/{project_id}` | Owning user | Read, update, or delete one owned project. |
+| GET, PATCH, DELETE | `/api/{api_version}/projects/{project_id}` | Owning user | Read, update, or delete one owned project, including its owner-scoped artifact storage connection. |
 | GET | `/api/{api_version}/projects/{project_id}/pipelines` | Owning user | List detected or configured pipelines and their source format. |
 | GET | `/api/{api_version}/projects/{project_id}/pipelines/{pipeline_id}` | Owning user | Read a pipeline definition and its validation/detection result. |
 | GET, POST | `/api/{api_version}/projects/{project_id}/builds` | Owning user | List builds or trigger a build with revision, ref, and permitted inputs; return the build record. |

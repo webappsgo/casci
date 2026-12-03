@@ -32,13 +32,14 @@ resolved with their full provider-specific semantics.
 
 ## Artifact storage
 
-The running server currently uses its local artifact directory. AWS S3, Google
-Cloud Storage, and Azure Blob Storage CRUD adapters exist in the artifact
-package, but server configuration does not yet select or provision those
-backends. The S3 adapter uses AWS's standard endpoint and does not support
-custom S3-compatible endpoints. Infrastructure storage connection records are
-metadata only and are not used for artifact persistence. Remote artifact
-storage is therefore not available through the running server.
+Projects can select an owner-managed storage connection from the project
+settings page. With no selection, artifacts use the server's private local
+artifact directory. AWS S3, Google Cloud Storage, and Azure Blob Storage
+connections are encrypted and scoped to the owning user; S3-compatible
+connections require an HTTPS endpoint and reject non-public network targets.
+Each remote artifact is pinned to the connection used when it was stored.
+Connections referenced by a project or retained artifact cannot be updated or
+revoked until the project is unbound and its artifacts are deleted or expire.
 
 ## External identity providers
 

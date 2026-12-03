@@ -46,8 +46,9 @@ verification response returns an opaque acknowledgment ID that expires after
 15 minutes and can be consumed once to activate TOTP.
 Recovery codes are stored as hashes and can be consumed only once. Regular users
 can enroll TOTP and passkeys from `https://casci.casapps.us/users/security`; registration and login use
-single-use challenges, and recovery-code acknowledgment is required before a
-factor becomes active. User login completes a pending TOTP challenge before
+single-use challenges, and an acknowledgment ID tied to the pending credential
+must be consumed once before that factor becomes active. The ID expires after
+15 minutes and is stored only as a hash. User login completes a pending TOTP challenge before
 issuing the session token. `https://casci.casapps.us/users/security/sessions` lists and revokes the
 caller's API-token sessions. `https://casci.casapps.us/users/security/recovery` shows the remaining
 recovery-key count. Regeneration requires the current password and, when TOTP is enabled, a current
@@ -55,7 +56,7 @@ authenticator code; replacement keys are displayed once. Native API tokens are n
 
 Regular users manage account and notification addresses at
 `https://casci.casapps.us/users/settings/email`. Account-address changes require the current password
-and active TOTP, and leave the previous address in use until the emailed verification link is used.
+and the enrolled second factor (TOTP or passkey), and leave the previous address in use until the emailed verification link is used.
 Notification-address changes leave the prior value active until verified. Verification links expire
 after 48 hours and are stored only as SHA-256 digests. Removing a notification address also invalidates
 its pending verification links.

@@ -650,7 +650,11 @@ The CLI minimum must match the selected channel: `X.Y.Z` for stable,
 `YYYYMMDDHHMMSS-beta` for beta, or a 7–40 character lowercase hexadecimal
 commit ID for devel. The agent minimum accepts one of those release formats.
 The authenticated API exposes the same settings through a partial `PATCH` at
-`/api/{api_version}/server/{admin_path}/updates`.
+`/api/{api_version}/server/{admin_path}/updates`; request fields are nested
+under `update` (for example, `{ "update": { "branch": "beta" } }`). The
+response returns the settings under `settings.update`, and `GET` also reports
+the current version, active channel, staged version, and whether an update is
+pending.
 
 The admin Pages form is mounted at `https://casci.casapps.us/server/{admin_path}/pages/help`. It edits
 `server.pages.help.mcp`, the Markdown project guidance shown on the public MCP

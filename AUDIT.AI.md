@@ -11,8 +11,11 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
 - [x] Build, test, and CI generator commands wrote API artifacts into the
   checkout; they now generate temporary candidates and compare snapshots.
 - [ ] MCP operations derive from OpenAPI and dispatch substitutes declared
-  path parameters, but request bodies are still generic `object` schemas from
-  the code catalog instead of the concrete request models required by PART 14.
+  path parameters. The generator supports OpenAPI 3 request schemas and
+  operation-specific media types, and the served document gets a request-
+  specific `servers[0].url`; request-body schema coverage remains partial:
+  45 of 211 body-bearing operations still have an explicit incomplete-schema
+  marker. The generated snapshot was refreshed after adding verified schemas.
 - [x] MCP tool dispatch now re-enters the configured in-process request stack,
   preserving middleware before invoking the existing route handler.
 - [x] GraphQL omitted the public security overview, policy, and researcher
@@ -34,10 +37,9 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
   page with persisted peer IP, heartbeat uptime, interval-based sample health,
   connected duration, tag/token/removal controls, and ordered `/report`
   sample ingestion.
-- [ ] User cryptographic credential collections still have API handlers but
-  no browser page. Project-scoped credentials now have owner-scoped,
-  no-JavaScript create, update, and delete controls on each project page; the
-  page displays metadata only and never returns secret values.
+- [x] Agent install commands now use the validated request origin, honor the
+  configured or trusted request base path, and return no guessed origin when
+  resolution fails.
 
 ## Sync Required
 
