@@ -32,13 +32,17 @@ or owner account token respectively.
 | GET | empty | List agents for the authenticated owner |
 | POST | empty | Create an agent record and scoped token |
 | GET | `/{name}` | Read one owned agent |
-| PATCH | `/{name}` | Update its name, tags, or labels |
+| PATCH | `/{name}` | Update its optional name and tags |
 | DELETE | `/{name}` | Revoke its token and remove its metrics and record |
 | POST | `/{name}/token` | Rotate its token |
 | GET | `/{name}/metrics` | Read up to 100 recent metric samples |
 | POST | `/register` | Register the machine using its agent token |
 | POST | `/heartbeat` | Report uptime, collection interval, version, update availability, and latest metrics |
 | POST | `/report` | Submit up to 100 ordered metric samples using the agent token |
+
+Management `PATCH /{name}` accepts optional `name` and `tags` fields. Omitted
+fields stay unchanged. `labels` can be supplied at machine registration but is
+not part of the management update contract.
 
 Machine requests send the credential only in the authorization header:
 

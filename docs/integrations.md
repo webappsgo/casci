@@ -3,6 +3,15 @@
 Integration support is partial. A declared parser, provider type, or endpoint
 does not imply full compatibility or a complete production workflow.
 
+## Repository checkout
+
+Builds clone repositories over HTTPS on port 443. Repository URLs cannot
+contain embedded credentials, query strings, or fragments, and local,
+private, link-local, and special-use network destinations are rejected. DNS
+addresses are checked again at connection time, and redirects must remain
+within the same public HTTPS policy. Private repository hosts are not
+supported by the current build executor.
+
 ## Pipeline file parsers
 
 The parser detects these formats in a repository, in the order shown:

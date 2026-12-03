@@ -631,6 +631,22 @@ cli:
     require_auth: false
 ```
 
+The same file can set disaster-recovery restore limits under `server.restore`:
+
+```yaml
+server:
+  restore:
+    max_archive_size: 20GB
+    max_expanded_size: 50GB
+    max_files: 1000000
+    max_path_length: 4096
+```
+
+Archive sizes accept a positive byte count or a `KB`, `MB`, `GB`, or `TB`
+suffix. Restore checks each archive and the combined expanded contents before
+writing any live files. Invalid or non-positive values use their documented
+defaults and emit a warning.
+
 The default download is public. Set `require_auth: true` to require an
 `Authorization: Bearer` token. A relative `dir` is resolved under
 `{data_dir}`; the `{data_dir}` placeholder can also be used in an explicit

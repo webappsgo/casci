@@ -45,6 +45,13 @@ Owner-scoped project, build, credential, and notification-configuration lookups
 return the same `404` response when an ID is absent or belongs to another user,
 so the API does not reveal whether another user's resource exists. Unexpected
 access-check failures return a server error and do not expose the resource.
+Project creation and repository URL updates accept public HTTPS URLs on port
+443 without embedded credentials, queries, or fragments. Local, private,
+link-local, and special-use destinations are rejected with `400`; DNS results
+are checked again when the server connects, and redirects must satisfy the
+same policy. Private repository hosts are not supported by the current clone
+path. See [Repository checkout](integrations.md#repository-checkout) for the
+full policy.
 
 ## Admin page management
 
@@ -301,11 +308,11 @@ Email settings use `{ "smtp": { "host", "port", "username", "tls", "password" },
 | GET, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}` | Administrator | Read safe settings, update, or remove an identity provider |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}/test` | Administrator | Test provider connectivity without returning credentials |
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup` | Administrator | List safe archive metadata or create and verify a full backup; the optional password is never returned |
-| GET, PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/settings` | Administrator | Read or update scheduled backup enablement, hourly incrementals, and validated retention settings |
+| GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/settings` | Administrator | Read or partially update nested scheduled-backup settings, retention, and import limits. The encryption-enabled flag is derived and read-only; the password is never returned |
 | GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/{id}` | Administrator | Read archive metadata or delete it when no retained incremental depends on it |
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/{id}/download` | Administrator | Download a backup archive as an attachment |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/test` | Administrator | Verify an existing backup archive using its filename and optional password |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/restore` | Administrator | Verify and restore an archive, then restart the server; encrypted archives require a password and all restores require typing the exact filename in `confirmation` |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/restore` | Administrator | Verify and restore an archive, then restart the server; all restores require `"confirm": "RESTORE"`, and encrypted archives require both the archive password and a separately entered scheduled-backup password |
 
 User management routes are under the configured admin path in a running
 instance. Regular users cannot use the admin API path or read another user's
@@ -466,15 +473,17 @@ are write-only and must never be exposed to untrusted clients or model contexts.
 
 ### Administrator update management
 
-The update endpoints require an administrator bearer token. Settings are
-partial updates; unknown keys return `400`, and invalid values return `422`.
-The accepted keys are `branch` (`stable`, `beta`, or `devel`), `auto_install`,
-`defer_days` (0–365), `cli_min_version`, and `agent_min_version`.
+The update endpoints require an administrator bearer token. `PATCH` accepts a
+partial object nested under `update`; unknown keys return `400`, and invalid
+values return `422`. The accepted keys are `branch` (`stable`, `beta`, or
+`devel`), `auto_install`, `defer_days` (0–365), `cli_min_version`, and
+`agent_min_version`. Settings are returned under `settings.update` using the
+standard response envelope.
 
 | Method | Path | Behavior |
 |--------|------|----------|
-| GET | `/api/{api_version}/server/{admin_path}/updates` | Return the current version, channel, staged version, and pending state |
-| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Persist a partial update policy |
+| GET | `/api/{api_version}/server/{admin_path}/updates` | Return current version, channel, staged version (`null` when absent), pending state, and nested update settings |
+| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Accept a partial `{ "update": { ... } }` policy and return the nested settings |
 | POST | `/api/{api_version}/server/{admin_path}/updates/check` | Check the configured release channel and return current/latest/channel/update_available |
 | POST | `/api/{api_version}/server/{admin_path}/updates/apply` | Requires `{"confirm":"UPDATE"}`; stages the verified release and requests a supervisor restart. Returns `409 NOT_ELEVATED` with the manual update command when the server lacks install privileges |
 | POST | `/api/{api_version}/server/{admin_path}/updates/dismiss` | Accept `{"version":"x.y.z"}` and hide that version's banner for the current administrator |

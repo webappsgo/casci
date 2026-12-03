@@ -201,7 +201,7 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | POST | `/api/{api_version}/server/{admin_path}/nodes/join` | Server administrator | Add a server node to the cluster using the secure join protocol. |
 | POST | `/api/{api_version}/server/{admin_path}/nodes/leave` | Server administrator | Remove this server node from the cluster. |
 | GET, POST | `/api/{api_version}/server/{admin_path}/backup` | Server administrator | List safe archive metadata or create and verify a full backup; an optional password is write-only. |
-| GET, PUT | `/api/{api_version}/server/{admin_path}/backup/settings` | Server administrator | Read or update scheduled-backup enablement, hourly incremental enablement, and validated retention policy. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/backup/settings` | Server administrator | Read or partially update scheduled-backup enablement, hourly incremental enablement, retention policy, and import limits. |
 | GET, DELETE | `/api/{api_version}/server/{admin_path}/backup/{id}` | Server administrator | Read metadata or delete an archive; deletion is refused when an incremental depends on it. |
 | GET | `/api/{api_version}/server/{admin_path}/backup/{id}/download` | Server administrator | Download an archive as an attachment. |
 | POST | `/api/{api_version}/server/{admin_path}/backup/test` | Server administrator | Verify an existing archive's checksum, manifest, and encryption using its filename and optional password. |
