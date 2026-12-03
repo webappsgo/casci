@@ -485,10 +485,11 @@ repository checkout, image pulling, container execution, and security scanning.
 
 The disk limit is enforced on the build container's writable layer. The host
 must use Docker Engine with `overlay2` on XFS mounted with `pquota`; CASCI
-probes this at startup and refuses builds if writes are not limited. The
-current executor clones the repository in a server workspace before copying
-it into the bounded container, so the clone staging files are outside that
-container disk limit.
+probes this at startup and refuses builds if writes are not limited. Checkout
+response bytes and the resulting workspace are each capped at the configured
+disk size. The executor still clones into a server workspace before copying
+the repository into the bounded container, so transient checkout storage is
+outside the container disk quota.
 
 Build repositories must use public HTTPS on port 443; private/local/special-use
 destinations, embedded credentials, query strings, and fragments are rejected.

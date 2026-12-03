@@ -9,8 +9,9 @@ Builds clone repositories over HTTPS on port 443. Repository URLs cannot
 contain embedded credentials, query strings, or fragments, and local,
 private, link-local, and special-use network destinations are rejected. DNS
 addresses are checked again at connection time, and redirects must remain
-within the same public HTTPS policy. Private repository hosts are not
-supported by the current build executor.
+within the same public HTTPS policy. Aggregate clone response bytes and the
+resulting checkout workspace are limited by the configured build disk size.
+Private repository hosts are not supported by the current build executor.
 
 ## Pipeline file parsers
 
