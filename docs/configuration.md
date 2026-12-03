@@ -619,9 +619,13 @@ exposes the same values, with PATCH preserving fields it omits.
 
 `server.ssl.enabled` enables the server's TLS listener using `cert` and `key`.
 The minimum TLS version is resolved from `server.ssl.min_version`; unsupported
-or empty values fall back to TLS 1.2. When TLS terminates at a reverse proxy,
-leave direct server TLS disabled. The current code does not manage certificate
-issuance or renewal.
+or empty values fall back to TLS 1.2. App-managed Let's Encrypt certificates
+are configured with `server.ssl.letsencrypt.enabled`, `email`, `challenge`, and
+`dns_provider`. DNS-01 credentials are encrypted in `secrets.yml`; keep their
+values out of `server.yml`. The administrator SSL/TLS page supports certificate
+settings, write-only DNS credential updates, certificate status, and manual
+renewal. Automatic renewal runs through the configured daily scheduler task.
+When TLS terminates at a reverse proxy, leave direct server TLS disabled.
 
 ## Public URL resolution
 
