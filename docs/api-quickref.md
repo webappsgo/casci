@@ -38,7 +38,7 @@ curl -q -LSsf https://casci.casapps.us/api/v1/users \
 
 | Resource | Paths |
 |----------|-------|
-| Users | `https://casci.casapps.us/api/v1/users`, `https://casci.casapps.us/api/v1/users/tokens`, `https://casci.casapps.us/api/v1/users/tokens/{token_id}` |
+| Users | `https://casci.casapps.us/api/v1/users`, `https://casci.casapps.us/api/v1/users/tokens`, `https://casci.casapps.us/api/v1/users/tokens/{token_id}`, `https://casci.casapps.us/api/v1/users/tokens/{token_id}/rotate` |
 | Projects | `https://casci.casapps.us/api/v1/projects`, `https://casci.casapps.us/api/v1/projects/{id}`, `https://casci.casapps.us/api/v1/projects/{id}/pipelines[/{pipeline_id}]` |
 | Builds | `https://casci.casapps.us/api/v1/projects/{id}/builds`, `https://casci.casapps.us/api/v1/builds/{id}` and subroutes, including `/artifacts` |
 | Webhooks | `https://casci.casapps.us/api/v1/webhooks/{provider}` |

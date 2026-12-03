@@ -25,7 +25,8 @@ CASCI aims to support.
   and user-controlled service worker updates
 - SQLite, PostgreSQL, and MySQL database drivers
 - User registration and login, named per-user `usr_` API tokens with one-time
-  display and scoped revocation, project CRUD, and build lifecycle API handlers
+  display, rotation, and scoped revocation, project CRUD, and build lifecycle
+  API handlers
 - First-run server administrator setup, separate administrator sessions and
   `adm_` tokens, administrator token management, TOTP, and WebAuthn passkeys
 - Server-managed Tor v3 hidden services when Tor is available, and optional
@@ -104,12 +105,14 @@ configuration, and command details.
 CASCI loads `server.yml` and `yaml.d/` overrides from its resolved
 configuration directory. Current configuration covers server address and
 port, mode, API and admin path segments, branding, theme and accent, page
-content, TLS,
-database connections, CORS, security contacts and policies, user registration,
-identity providers, SMTP, scheduler tasks, backups, updates, and per-kind log
-formats and rotation. Some server settings remain read-only in the admin UI;
-the complete database-backed, hot-reloadable configuration system described
-in the product specification is not implemented.
+content, TLS, database connections, CORS, security contacts and policies, user
+registration, identity providers, SMTP, scheduler tasks, backups, updates, and
+per-kind log formats and rotation. The listener can use one HTTP port, one
+HTTPS port, or simultaneous HTTP and HTTPS ports; see the listener examples
+and override order in the [Configuration guide](docs/configuration.md#listener-ports-and-protocols).
+Some server settings remain read-only in the admin UI; the complete
+database-backed, hot-reloadable configuration system described in the product
+specification is not implemented.
 
 See [Configuration](docs/configuration.md) for current paths, environment
 variables, and supported settings.

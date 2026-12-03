@@ -18,7 +18,7 @@ current schema:
 ```yaml
 server:
   address: "[::]"
-  port: 64580
+  port: 64580 # Example only; first run selects a random 64xxx port (80 in app containers).
   baseurl: /
   mode: production
   admin_path: administration
@@ -132,6 +132,10 @@ server:
       on_enter: true
       on_exit: true
   notifications:
+    webui:
+      position: top-right
+      duration: 3
+      warning_duration: 5
     email:
       smtp:
         host: ""
@@ -164,6 +168,54 @@ web:
     honor_sec_gpc: true
     honor_dnt: false
 ```
+
+`server.notifications.webui.position` selects a toast corner. Success and info
+toasts use `duration`; warning toasts use `warning_duration`. A duration of `0`
+keeps that toast open until dismissed. Error toasts always require manual
+dismissal. Invalid position or negative duration values fall back individually
+to the documented defaults.
+
+## Listener ports and protocols
+
+`server.port`, the `--port` flag, and `PORT` accept either one port or two
+comma-separated ports. With one port, CASCI serves HTTP by default; port `443`
+is HTTPS-only. Setting `server.ssl.enabled: true` enables HTTPS on a single
+configured port, including a non-standard port. With two ports, the first is
+the HTTP port and the second is the HTTPS port. Both listeners run at the same
+time, and `server.ssl.enabled: true` is required for the dual-port form.
+
+```yaml
+# One HTTP listener
+server:
+  port: 8090
+
+# One HTTPS listener on a non-standard port
+server:
+  port: 8443
+  ssl:
+    enabled: true
+
+# HTTP on 8090 and HTTPS on 8443
+server:
+  port: "8090,8443"
+  ssl:
+    enabled: true
+
+# Standard HTTP/HTTPS ports with app-managed certificate issuance
+server:
+  port: "80,443"
+  ssl:
+    enabled: true
+    letsencrypt:
+      enabled: true
+```
+
+Outside an application container, the first-run default is a random port in
+`64000–64999`, which is saved to configuration. An application container
+defaults to port `80`. Listener selection follows this precedence: `--port`,
+`PORT`, the early `server.port` configuration value, then the context default.
+`PORT` uses the same single- or dual-port syntax as `server.port` and overrides
+the configured listener set as a whole.
 
 Analytics configuration lives in `server.tracking` in `server.yml` or a
 `yaml.d/privacy.yml` drop-in. The Tracking page edits and previews it. Self-
@@ -617,7 +669,9 @@ exposes the same values, with PATCH preserving fields it omits.
 
 ## TLS
 
-`server.ssl.enabled` enables the server's TLS listener using `cert` and `key`.
+`server.ssl.enabled` enables TLS on the HTTPS listener using `cert` and `key`.
+For a single listener, this makes that port HTTPS; for dual listeners, the
+second port uses TLS and the first remains HTTP.
 The minimum TLS version is resolved from `server.ssl.min_version`; unsupported
 or empty values fall back to TLS 1.2. App-managed Let's Encrypt certificates
 are configured with `server.ssl.letsencrypt.enabled`, `email`, `challenge`, and

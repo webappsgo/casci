@@ -235,6 +235,7 @@ rotation:
 | GET, PATCH | `https://casci.casapps.us/api/v1/users` | Authenticated user; reads or updates the caller's own profile |
 | GET, POST | `https://casci.casapps.us/api/v1/users/tokens` | Authenticated user; list token metadata or create a named `usr_` token (the value is returned once) |
 | GET, DELETE | `https://casci.casapps.us/api/v1/users/tokens/{token_id}` | Authenticated owner; inspect metadata or immediately revoke a token |
+| POST | `https://casci.casapps.us/api/v1/users/tokens/{token_id}/rotate` | Authenticated owner; replace the token value while preserving its ID, name, scope, and expiry; the new value is returned once and the old value stops working |
 | POST | `https://casci.casapps.us/api/v1/users/security/password` | Authenticated user; verify the current password and change the caller's password |
 | GET | `https://casci.casapps.us/api/v1/users/security/sessions` | Authenticated user; list the caller's active browser/API login sessions with IP, user agent, creation, activity, and expiry metadata |
 | DELETE | `https://casci.casapps.us/api/v1/users/security/sessions/{session_id}` | Authenticated owner; revoke one login session |
