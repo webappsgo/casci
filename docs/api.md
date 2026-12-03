@@ -140,7 +140,7 @@ workflow linked from the public security policy.
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/setup` | Setup-token Bearer | Report setup requirement and primary-account recovery status |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/verify` | Setup-token Bearer | Verify the one-time first-run setup token; the token is never sent in the JSON body |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/account` | Setup-token Bearer | Create the primary administrator; the API token is issued separately by the next setup step |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/tokens` | Setup-token Bearer | Generate or replace the one-time `adm_` API token. The token is returned only in this response; retrying before setup advances revokes the previous value and returns a replacement |
+| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/token` | Setup-token Bearer | Generate or replace the one-time `adm_` API token. The token is returned only in this response; retrying before setup advances revokes the previous value and returns a replacement |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/config` | Setup-token Bearer | Save server configuration |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/security` | Setup-token Bearer | Save backup-encryption settings and choose optional TOTP enrollment |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/setup` | Setup-token Bearer | Begin setup-scoped TOTP enrollment without a current-password check |
