@@ -12,7 +12,8 @@ that segment. Registered admin routes include:
 | Personal notifications | `https://casci.casapps.us/server/administration/{admin_username}/notifications` | Review, mark read, or clear the signed-in administrator's notifications |
 | Notification delivery | `https://casci.casapps.us/server/administration/{admin_username}/notifications/preferences` | Configure per-event WebUI and email delivery; required security notices stay enabled |
 | Settings | `https://casci.casapps.us/server/administration/settings` | Read the settings currently exposed by the server configuration model |
-| Announcements | `https://casci.casapps.us/server/administration/announcements` | Enable or disable site-wide announcements, add scheduled messages, and delete them; changes use CSRF-protected forms |
+| Announcements | `https://casci.casapps.us/server/administration/announcements` | Enable or disable site-wide announcements, edit the complete scheduled message list, and delete messages; changes use CSRF-protected forms |
+| Footer | `https://casci.casapps.us/server/administration/footer` | Edit custom footer HTML, inspect its sanitized preview, and see the rendered result; an empty submission restores configured default content |
 | Branding | `https://casci.casapps.us/server/administration/branding` | Edit the application name, tagline, default theme, and accent color |
 | Site verification | `https://casci.casapps.us/server/administration/seo` | Set validated search engine, service, and custom verification meta tags |
 | SSL/TLS | `https://casci.casapps.us/server/administration/ssl` | Review the active TLS configuration |
@@ -34,7 +35,7 @@ that segment. Registered admin routes include:
 | User moderation detail | `https://casci.casapps.us/server/administration/moderation/users/{id}` | Show masked account details, active sessions, the 20 most recent login results, and daily API request counts for 30 days; CSRF-protected forms change the role or revoke all sessions |
 | Network overview | `https://casci.casapps.us/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |
 | Network features | `https://casci.casapps.us/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
-| Privacy overview | `https://casci.casapps.us/server/administration/privacy` | Review report IP hashing, consent policy version, cookie banner state, and user data export/deletion availability |
+| Privacy settings | `https://casci.casapps.us/server/administration/privacy` | Configure report IP hashing, data storage/sharing disclosures, retention, cookie categories, third-party services, and consent settings with a CSRF-protected form |
 | User operations | `https://casci.casapps.us/server/administration/moderation/users`, `https://casci.casapps.us/server/administration/users/invites` | Review moderation status and create/revoke expiring user or server-admin invitations |
 | Scheduler | `https://casci.casapps.us/server/administration/scheduler` | View, edit, and trigger scheduled tasks |
 | Backup | `https://casci.casapps.us/server/administration/backup` | Configure schedule and retention, create, list, download, and verify archives; restore after entering `RESTORE`, with the archive password and a separate new scheduled-backup password for encrypted archives; the server restarts through its supervisor |
@@ -44,7 +45,7 @@ that segment. Registered admin routes include:
 | Metrics | `https://casci.casapps.us/server/administration/metrics` | System, build, node, security, and API measurements |
 | Server info | `https://casci.casapps.us/server/administration/info` | Runtime, version, process, and database driver details |
 | Pages | `https://casci.casapps.us/server/administration/pages` | Edit the About, Privacy, Terms, Footer, Contact, and Help page settings |
-| Page editor | `https://casci.casapps.us/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; Footer uses the server-rendered form only; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
+| Page editor | `https://casci.casapps.us/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; the dedicated `/footer` editor also exposes sanitized and rendered previews; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
 | Users | `https://casci.casapps.us/server/administration/users` | View accounts, update email or password, and create pending accounts with one-time activation links |
 | Agents | `https://casci.casapps.us/server/administration/agents`, `https://casci.casapps.us/server/administration/agents/add`, `https://casci.casapps.us/server/administration/agents/remove`, `https://casci.casapps.us/server/administration/agents/{name}` | Create scoped agent credentials, review reports and named-agent details, rotate credentials, and confirm removals |
 

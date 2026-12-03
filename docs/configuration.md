@@ -94,9 +94,6 @@ server:
       email: ""
   footer:
     custom_html: ""
-    cookie_consent: true
-    cookie_message: "Choose whether to allow preference cookies. Essential cookies are always enabled."
-    cookie_policy_url: https://casci.casapps.us/server/privacy
   tracking:
     type: "" # google, matomo, piwik, owa, fathom, plausible, umami, simple, cloudflare, or none
     id: ""
@@ -104,8 +101,18 @@ server:
   privacy:
     hash_report_ips: true
     consent:
+      show_until_acknowledged: true
+      message: "" # Empty uses the visitor-language built-in message.
+      message_if_sold: "" # Empty uses the visitor-language built-in sold-data message.
       policy:
-        version: "v1"
+        text: "" # Empty uses the visitor-language built-in label.
+        url: /server/privacy
+        version: "1"
+      buttons:
+        decline: "" # Empty uses the visitor-language built-in label.
+        accept: "" # Empty uses the visitor-language built-in label.
+      show_preferences: true
+      preferences_text: "" # Empty uses the visitor-language built-in label.
     data:
       sold: false
   database:
@@ -430,9 +437,18 @@ defaults to 60 per client IP, `web.reports.rate_limit_per_ip_burst` defaults to
 enabled by default and can be changed with `server.privacy.hash_report_ips`.
 
 `server.privacy.consent.policy.version` identifies the policy version stamped onto
-authenticated consent history entries. It defaults to `v1` when omitted.
-The browser consent banner posts to `/server/consent`; the preferences form
-also saves granular preferences through `/server/preferences`. Essential
+authenticated consent history entries. It defaults to `1` when omitted.
+`server.privacy.consent.show_until_acknowledged` defaults to `true`. When false,
+the public consent banner is suppressed; non-essential consent remains off, and
+the preferences page remains available. The banner is fixed to the viewport
+bottom and posts to `/server/consent`; the preferences form also saves granular
+preferences through `/server/preferences`. Empty consent text and button labels
+use the visitor's selected language; configured text is displayed as written.
+Consent messages are limited to 2,000 characters, policy text to 80, labels and
+preferences text to 40, and policy versions to 1–32 characters from
+`[A-Za-z0-9._-]`. A relative policy URL must start with one `/`; external policy
+URLs must use HTTPS. Invalid values fall back to defaults with a warning naming
+the setting. Essential
 cookies remain enabled, while theme and language cookies are removed when
 preferences consent is withdrawn. `server.privacy.data.sold` defaults to
 `false`; when enabled, the Privacy and Preferences pages expose the sale or
@@ -442,6 +458,15 @@ cookies, and record the same sale or sharing opt-out when that feature is
 enabled. `web.headers.honor_sec_gpc` defaults to `true`. Set
 `web.headers.honor_dnt: true` to honor `DNT: 1` the same way for consent and
 personalization; DNT does not create a CCPA sale/share opt-out.
+
+Operators can edit the documented privacy settings at
+`/server/{admin_path}/privacy`, including data-sharing and third-party service
+lists in JSON format. The CSRF-protected form and authenticated
+`GET`/`PATCH /api/{api_version}/server/{admin_path}/privacy` endpoint persist
+validated changes to `yaml.d/privacy.yml`; API patches preserve omitted fields
+and audit changed key names without recording configured text. Saves apply to
+the running server immediately. Direct file edits do not have an automatic
+reload watcher yet.
 
 The example omits generated key material. Protect `server.yml` because it can
 contain the encryption and webhook secrets. Do not commit real configuration

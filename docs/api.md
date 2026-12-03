@@ -41,15 +41,23 @@ Login is public. Registration is mounted only when `server.users.enabled` is
 returns 404. User, admin, and node handlers apply different checks. Bearer
 tokens are opaque values, not JWTs. One-time link codes identify a single
 time-limited action and are never accepted as bearer credentials.
+Owner-scoped project, build, credential, and notification-configuration lookups
+return the same `404` response when an ID is absent or belongs to another user,
+so the API does not reveal whether another user's resource exists. Unexpected
+access-check failures return a server error and do not expose the resource.
 
 ## Admin page management
+
+Announcements are managed at `https://casci.casapps.us/api/{api_version}/server/{admin_path}/announcements` with an administrator bearer token. `GET` returns `data.web.announcements`. `PATCH` replaces the full object with `{ "web": { "announcements": { "enabled": true, "messages": [...] } } }`; each message contains `id`, `type`, `title`, `message`, `start`, `end`, and `dismissible`. IDs must be unique, timestamps must be valid increasing UTC RFC 3339 values, and invalid settings return 422.
 
 Page management uses `https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages` and
 requires an administrator bearer token. `GET https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages` lists the API-managed pages.
 Each page can be read with `GET https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages/{page}`; supported page names are
-`about`, `privacy`, `terms`, `contact`, and `help`. Footer is managed only by its
-server-rendered editor and is not accepted by this API. `PATCH` updates page
-content with `{ "format": "md", "body": "..." }`, or contact form settings
+`about`, `privacy`, `terms`, `contact`, and `help`. Footer has dedicated
+`GET` and `PATCH https://casci.casapps.us/api/{api_version}/server/{admin_path}/footer`
+routes. `GET` returns the stored HTML and sanitized/rendered preview. `PATCH`
+accepts `{ "html": "..." }`; an empty string restores the configured default.
+Page `PATCH` updates content with `{ "format": "md", "body": "..." }`, or contact form settings
 with `{ "settings": { "enabled": true, "captcha": "simple" } }`.
 `DELETE https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages/{page}` removes the About, Privacy, Terms, or Help override and
 restores its built-in content. Footer reset is available from its CSRF-protected
@@ -169,6 +177,7 @@ workflow linked from the public security policy.
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, and public report limits |
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings while preserving omitted fields |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/privacy` | Server administrator bearer token | Read or partially update supported privacy and consent settings while preserving omitted fields; updates are validated, persisted to `yaml.d/privacy.yml`, and audited by changed key |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots` | Server administrator bearer token | Read or update crawler allow/deny paths and generated preview |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots/preview` | Server administrator bearer token | Read the generated robots.txt document |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security` | Server administrator bearer token | Read or update security.txt contact projection and expiry |
