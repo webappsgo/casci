@@ -78,7 +78,10 @@ The server's build isolation requires Docker Engine with the `overlay2`
 storage driver on an XFS filesystem mounted with `pquota`. At startup, CASCI
 checks that a 1 MiB container writable-layer limit rejects a 2 MiB write with
 `ENOSPC`. Builds remain unavailable when this check fails; configure the
-required Docker storage setup before enabling build execution.
+required Docker storage setup before enabling build execution. Build source
+repositories must use public HTTPS on port 443; private, local, special-use,
+credential-bearing, query, and fragment URLs are rejected. DNS results are
+checked again when connecting, and redirects must follow the same policy.
 
 ### Service installers
 

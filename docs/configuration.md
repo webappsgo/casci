@@ -459,6 +459,48 @@ enabled. `web.headers.honor_sec_gpc` defaults to `true`. Set
 `web.headers.honor_dnt: true` to honor `DNT: 1` the same way for consent and
 personalization; DNT does not create a CCPA sale/share opt-out.
 
+## Build execution
+
+Build limits are configured under `server.builds` in `server.yml` or a
+`yaml.d/` drop-in:
+
+```yaml
+server:
+  builds:
+    builder_image: docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+    memory: 2g
+    cpu: 1
+    disk: 4g
+    processes: 512
+    timeout: 15m
+    egress_proxy: ""
+```
+
+The builder image must be pinned by a SHA-256 digest. Memory defaults to `2g`,
+CPU to `1`, scratch disk to `4g`, process count to `512`, and timeout to
+`15m`. Size values accept binary suffixes such as `g`/`GiB` and decimal
+suffixes such as `GB`. CPU accepts `0.1` through `64`, process count accepts
+`1` through `65536`, and timeout accepts `1s` through `24h`. The timeout covers
+repository checkout, image pulling, container execution, and security scanning.
+
+The disk limit is enforced on the build container's writable layer. The host
+must use Docker Engine with `overlay2` on XFS mounted with `pquota`; CASCI
+probes this at startup and refuses builds if writes are not limited. The
+current executor clones the repository in a server workspace before copying
+it into the bounded container, so the clone staging files are outside that
+container disk limit.
+
+Build repositories must use public HTTPS on port 443; private/local/special-use
+destinations, embedded credentials, query strings, and fragments are rejected.
+The server rechecks DNS results at connection time and applies the same policy
+to redirects. See [Repository checkout](integrations.md#repository-checkout).
+
+With an empty `egress_proxy`, build containers have no network. When configured,
+the value must be an HTTP(S) upstream proxy URL; each build receives an
+isolated network that can reach only that proxy. The proxy token is stored
+encrypted in `secrets.yml` as `server.builds.egress_proxy_token` and is sent in
+the `Proxy-Authorization` header.
+
 Operators can edit the documented privacy settings at
 `/server/{admin_path}/privacy`, including data-sharing and third-party service
 lists in JSON format. The CSRF-protected form and authenticated
