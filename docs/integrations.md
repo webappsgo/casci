@@ -138,6 +138,9 @@ and [Agent management](agents.md).
 `GET https://casci.casapps.us/manifest.json` publishes the PWA manifest and `GET https://casci.casapps.us/sw.js` serves the
 versioned service worker. The worker caches same-origin static assets and
 successful public pages explicitly marked eligible for offline use; it does
-not cache API responses.
+not cache API responses. Public-page cache entries are keyed by the rendered
+theme, language, and consent choices, so offline navigation uses the matching
+page variant. A private or otherwise ineligible response removes cached copies
+of that exact path and query across variants.
 
 Tor and I2P addresses are included in autodiscovery only when the corresponding `server.tor.expose` or `server.i2p.expose` setting is enabled and that provider is running. Tor hosting is available when the Tor binary is found; I2P requires the feature to be enabled and a usable managed i2pd binary or external SAM bridge. Overlay requests use the overlay hostname and HTTP semantics. Unimplemented paths under `/.well-known/` return `404`. WebFinger and mobile app associations are not enabled. OIDC provider discovery is fetched from the configured identity provider and is not published by this server.
