@@ -154,9 +154,9 @@ display live collector values and process metadata. Consult
 supported keys.
 
 The Pages editor stores About, Privacy, Terms, and Footer content in
-`{config_dir}/yaml.d/branding.yml` under `server.branding.content`. Help page
+`{config_dir}/server.d/branding.yml` under `server.branding.content`. Help page
 content is stored in `server.pages.help.content` in
-`{config_dir}/yaml.d/pages.yml`; MCP-specific guidance remains in the sibling
+`{config_dir}/server.d/pages.yml`; MCP-specific guidance remains in the sibling
 `server.pages.help.mcp` setting. Contact page settings are stored under
 `server.pages.contact` in `pages.yml`. Page bodies are limited to 256 KiB,
 written atomically with owner-only permissions, and sanitized before preview

@@ -1,13 +1,20 @@
 # Configuration
 
-CASCI reads `server.yml` from its resolved configuration directory and reads
-area settings from `yaml.d/` files, including MCP help from `pages.yml` and
-CLI binary distribution settings from `maintenance.yml`. The current file-backed
-configuration holds server, web, database, TLS, branding, footer,
-security-contact, encrypted SMTP credentials, privacy/report sampling, password
-policy, encryption-key, webhook-secret, and log-output values. This
-implementation does not yet provide the full database-backed configuration
-system or hot reload described in the product specification.
+CASCI reads `server.yml` as its base configuration and applies regular `.yml`
+and `.yaml` files in `server.d/` in filename order. `secrets.yml` supplies
+credentials. On older installations, `yaml.d/` is renamed to `server.d/` when
+possible; if both directories exist, `server.d/` takes precedence. The current
+file-backed configuration holds server, web, database, TLS, branding, footer,
+security-contact, encrypted SMTP credentials, privacy/report sampling,
+password policy, encryption-key, webhook-secret, and log-output values.
+Database-backed cluster configuration sync is not implemented yet.
+
+Configuration precedence is built-in defaults, `server.yml`, ordered
+`server.d/` drop-ins, `secrets.yml`, every-start environment variables, and
+command-line flags. Maps merge recursively; a scalar or list replaces the
+lower value. Empty and invalid-value behavior is setting-specific. The server
+currently persists several admin-managed groups in named `server.d/` files;
+full source-file-aware writes and comment preservation are still incomplete.
 
 ## Configuration file
 
@@ -218,7 +225,7 @@ defaults to port `80`. Listener selection follows this precedence: `--port`,
 the configured listener set as a whole.
 
 Analytics configuration lives in `server.tracking` in `server.yml` or a
-`yaml.d/privacy.yml` drop-in. The Tracking page edits and previews it. Self-
+`server.d/privacy.yml` drop-in. The Tracking page edits and previews it. Self-
 hosted URLs must use HTTPS; the Test Connection action rejects private or
 reserved DNS results, pins its request to the resolved public addresses,
 blocks redirects, and stops after five seconds. Provider scripts and CSP
@@ -294,12 +301,12 @@ message when SMTP and an admin or general contact address are configured.
 ## Page content and contact CAPTCHA
 
 Application title, tagline, description, favicon, logo, and operator page
-content live under `server.branding` in `yaml.d/branding.yml`. The page shell
+content live under `server.branding` in `server.d/branding.yml`. The page shell
 uses the configured description for its SEO description metadata and falls
 back to the tagline when it is empty. Branding updates preserve existing page
 content.
 
-`server.seo` in `yaml.d/branding.yml` supports keywords, author, social image and
+`server.seo` in `server.d/branding.yml` supports keywords, author, social image and
 creator metadata, a title separator, up to 20 custom meta tags, a canonical
 base URL, and page-wide `noindex`. The canonical base must be an absolute
 HTTPS URL; the request path is appended to it. When it is empty, links use the
@@ -348,7 +355,7 @@ server:
 
 The server rendered site verification editor is available at
 `/server/{admin_path}/seo`. It validates provider codes and custom tags before
-atomically writing `server.seo.verification` to `yaml.d/branding.yml`.
+atomically writing `server.seo.verification` to `server.d/branding.yml`.
 
 The Branding page also saves the default visitor theme (`dark`, `light`, or
 `auto`) and an optional six-digit `web.ui.accent` color to the same file. Enable
@@ -371,11 +378,15 @@ file is limited to 256 KiB. The assets directory must have mode `0700` and
 image files mode `0600`. Files are served from `/assets/{filename}` with a
 restrictive content security policy. Existing `{config_dir}/assets/` files
 are moved to the data directory at startup; same-name destination files are
-kept and the legacy copy is left in place with a warning.
+kept and the legacy copy is left in place with a warning. The admin Branding
+form accepts optional multipart `logo_file`, `favicon_file`, and
+`og_image_file` uploads; each is content-checked, stored under a content hash,
+and referenced by filename from `server.d/branding.yml`. A rejected upload does
+not write an asset when its size or content is invalid.
 
 The server rendered Pages editor stores About, Privacy, Terms, and Footer
-content under `server.branding.content` in `yaml.d/branding.yml`. Help content
-and Contact settings live under `server.pages` in `yaml.d/pages.yml`. Footer
+content under `server.branding.content` in `server.d/branding.yml`. Help content
+and Contact settings live under `server.pages` in `server.d/pages.yml`. Footer
 content must use `format: html`; its editor sanitizes the fragment before
 preview and display. The older `server.footer.custom_html` value remains a
 fallback when there is no `server.branding.content.footer` entry.
@@ -387,7 +398,7 @@ site key is stored in `pages.yml`. The secret is encrypted in `secrets.yml`,
 and the admin API and page never return it.
 
 ```yaml
-# yaml.d/branding.yml
+# server.d/branding.yml
 server:
   branding:
     content:
@@ -397,7 +408,7 @@ server:
 ```
 
 ```yaml
-# yaml.d/pages.yml
+# server.d/pages.yml
 server:
   pages:
     contact:
@@ -516,7 +527,7 @@ personalization; DNT does not create a CCPA sale/share opt-out.
 ## Build execution
 
 Build limits are configured under `server.builds` in `server.yml` or a
-`yaml.d/` drop-in:
+`server.d/` drop-in:
 
 ```yaml
 server:
@@ -560,7 +571,7 @@ Operators can edit the documented privacy settings at
 `/server/{admin_path}/privacy`, including data-sharing and third-party service
 lists in JSON format. The CSRF-protected form and authenticated
 `GET`/`PATCH /api/{api_version}/server/{admin_path}/privacy` endpoint persist
-validated changes to `yaml.d/privacy.yml`; API patches preserve omitted fields
+validated changes to `server.d/privacy.yml`; API patches preserve omitted fields
 and audit changed key names without recording configured text. Saves apply to
 the running server immediately. Direct file edits do not have an automatic
 reload watcher yet.
@@ -619,8 +630,8 @@ Current configuration-related environment variables:
 |----------|--------|
 | `LISTEN` | Overrides the configured listen address at every startup, unless `--address` is set |
 | `PORT` | Overrides the configured listen port at every startup, unless `--port` is set |
-| `APPLICATION_NAME` | Seeds `server.branding.title` in `yaml.d/branding.yml` on first run |
-| `APPLICATION_TAGLINE` | Seeds `server.branding.tagline` in `yaml.d/branding.yml` on first run |
+| `APPLICATION_NAME` | Seeds `server.branding.title` in `server.d/branding.yml` on first run |
+| `APPLICATION_TAGLINE` | Seeds `server.branding.tagline` in `server.d/branding.yml` on first run |
 | `MODE` | Overrides the configured mode at startup |
 | `DEBUG` | Truthy values enable debug profiling and detailed logging; `DEBUG=false` overrides the `debug` mode default |
 | `DOMAIN` | Overrides the configured public FQDN at startup |
@@ -746,7 +757,7 @@ version. `https://casci.casapps.us/api/autodiscover` includes the verified platf
 SHA-256 values; `https://casci.casapps.us/cli/binaries/{project}-cli-{os}-{arch}` streams a matching
 binary. The server does not build or modify release files.
 
-These settings belong in `{config_dir}/yaml.d/maintenance.yml`:
+These settings belong in `{config_dir}/server.d/maintenance.yml`:
 
 ```yaml
 cli:
@@ -817,7 +828,7 @@ pending.
 The admin Pages form is mounted at `https://casci.casapps.us/server/{admin_path}/pages/help`. It edits
 `server.pages.help.mcp`, the Markdown project guidance shown on the public MCP
 help page and in its API response. The key belongs in
-`{config_dir}/yaml.d/pages.yml`:
+`{config_dir}/server.d/pages.yml`:
 
 ```yaml
 server:

@@ -104,17 +104,16 @@ configuration, and command details.
 
 ## Configuration
 
-CASCI loads `server.yml` and `yaml.d/` overrides from its resolved
-configuration directory. Current configuration covers server address and
+CASCI loads `server.yml`, ordered `server.d/` overrides, and credentials from
+`secrets.yml` in its resolved configuration directory. Current configuration covers server address and
 port, mode, API and admin path segments, branding, theme and accent, page
 content, TLS, database connections, CORS, security contacts and policies, user
 registration, identity providers, SMTP, scheduler tasks, backups, updates, and
 per-kind log formats and rotation. The listener can use one HTTP port, one
 HTTPS port, or simultaneous HTTP and HTTPS ports; see the listener examples
 and override order in the [Configuration guide](docs/configuration.md#listener-ports-and-protocols).
-Some server settings remain read-only in the admin UI; the complete
-database-backed, hot-reloadable configuration system described in the product
-specification is not implemented.
+Some server settings remain read-only in the admin UI, and cluster-wide
+database-backed configuration sync is not implemented.
 
 See [Configuration](docs/configuration.md) for current paths, environment
 variables, and supported settings.

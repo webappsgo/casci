@@ -74,8 +74,8 @@ returns the raw input, sanitized HTML, and whether sanitization changed the
 content without saving it. Page bodies are limited to
 256 KiB. API content updates accept the documented `md`, `html`, or `txt`
 formats where enabled. About, Privacy, Terms, and Footer overrides are stored in
-`yaml.d/branding.yml`; Help content and Contact settings are stored in
-`yaml.d/pages.yml`. Contact captcha secrets are never returned by the API.
+`server.d/branding.yml`; Help content and Contact settings are stored in
+`server.d/pages.yml`. Contact captcha secrets are never returned by the API.
 Contact settings may select `simple`, `recaptcha`, or `hcaptcha`. Supply a new
 write-only `captcha_secret_key` in contact settings to replace the encrypted
 provider secret, or set `clear_captcha_secret: true` to remove it. Reads return
@@ -189,7 +189,7 @@ and the security event currently records `notified=false`.
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, public report limits, the root health alias, and read-only well-known metadata |
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings, including `healthz.root.enabled`, while preserving omitted fields |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/privacy` | Server administrator bearer token | Read or partially update supported privacy and consent settings while preserving omitted fields; updates are validated, persisted to `yaml.d/privacy.yml`, and audited by changed key |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/privacy` | Server administrator bearer token | Read or partially update supported privacy and consent settings while preserving omitted fields; updates are validated, persisted to `server.d/privacy.yml`, and audited by changed key |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots` | Server administrator bearer token | Read or update crawler allow/deny paths and generated preview |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots/preview` | Server administrator bearer token | Read the generated robots.txt document |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security` | Server administrator bearer token | Read or update security.txt contact projection and expiry |
@@ -555,7 +555,7 @@ keypair slice therefore does not provide the complete report-key lifecycle.
 | POST, PUT | `https://casci.casapps.us/api/v1/compliance/mode` | Administrator |
 | POST | `https://casci.casapps.us/api/v1/compliance/check` | Administrator |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance` | Server administrator; returns enabled-standard control assessments. Supported controls currently report `not_assessed`; this is not a certification result |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/standards` | Server administrator; list the 11 supported standards or enable/disable one with `{"standard":"gdpr","enabled":true}`; changes persist in `yaml.d/privacy.yml` and are audited |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/standards` | Server administrator; list the 11 supported standards or enable/disable one with `{"standard":"gdpr","enabled":true}`; changes persist in `server.d/privacy.yml` and are audited |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report` | Server administrator; queue an immutable assessment snapshot, optionally limited to one enabled `standard`; returns `202` with a report ID |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report/{report_id}` | Server administrator; returns `202` while queued, `200` with the completed JSON snapshot, or `404` for an unknown ID; queued reports are recovered after restart |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; list breach records with `limit` from 1 to 100 |
