@@ -182,7 +182,7 @@ expires after 24 hours.
 The moderation page shows only the user's masked email. When SMTP is available,
 an administrator can request a password reset through a confirmation page and
 must enter an audit reason. The reset link is emailed with a dedicated
-`admin_password_reset` template and is never shown to the administrator. The
+`password_reset_admin` template and is never shown to the administrator. The
 user chooses their own password from the one-time link.
 
 The API user-management routes are also scoped below the configured admin path.
