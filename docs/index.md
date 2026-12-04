@@ -113,5 +113,5 @@ The official site is [https://tachyonci.cc](https://tachyonci.cc).
 - Swagger UI route: `/server/docs/swagger`
 - GraphiQL route: `/server/docs/graphql`
 
-Runtime routes are shown as text because this documentation is hosted on
-Read the Docs; a root-relative link would open on the documentation host.
+Runtime routes are shown as text because they refer to a TachyonCI instance,
+not the documentation site.
