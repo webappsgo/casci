@@ -1,6 +1,6 @@
 # Security
 
-CASCI is under active development. This page describes current controls and
+TachyonCI is under active development. This page describes current controls and
 known gaps; it is not a security certification. Do not run untrusted pipelines
 on a shared or sensitive host until build isolation and tenant boundaries meet
 your requirements.
@@ -45,24 +45,24 @@ the setup token authorizes enrollment without a current-password check. The
 verification response returns an opaque acknowledgment ID that expires after
 15 minutes and can be consumed once to activate TOTP.
 Recovery codes are stored as hashes and can be consumed only once. Regular users
-can enroll TOTP and passkeys from `https://casci.casapps.us/users/security`; registration and login use
+can enroll TOTP and passkeys from `https://YOUR_SERVER/users/security`; registration and login use
 single-use challenges, and an acknowledgment ID tied to the pending credential
 must be consumed once before that factor becomes active. The ID expires after
 15 minutes and is stored only as a hash. User login completes a pending TOTP challenge before
-issuing the session token. `https://casci.casapps.us/users/security/sessions` lists and revokes the
-caller's API-token sessions. `https://casci.casapps.us/users/security/recovery` shows the remaining
+issuing the session token. `https://YOUR_SERVER/users/security/sessions` lists and revokes the
+caller's API-token sessions. `https://YOUR_SERVER/users/security/recovery` shows the remaining
 recovery-key count. Regeneration requires the current password and, when TOTP is enabled, a current
 authenticator code; replacement keys are displayed once. Native API tokens are not JWTs.
 
 Regular users manage account and notification addresses at
-`https://casci.casapps.us/users/settings/email`. Account-address changes require the current password
+`https://YOUR_SERVER/users/settings/email`. Account-address changes require the current password
 and the enrolled second factor (TOTP or passkey), and leave the previous address in use until the emailed verification link is used.
 Notification-address changes leave the prior value active until verified. Verification links expire
 after 48 hours and are stored only as SHA-256 digests. Removing a notification address also invalidates
 its pending verification links.
 
-Password recovery is available through `https://casci.casapps.us/server/auth/password/forgot` and
-the token-scoped page `https://casci.casapps.us/server/auth/password/reset/{token}`, with matching API endpoints. Direct-user activation uses `https://casci.casapps.us/server/auth/activate/{token}` and the public API mirror. GET validates either token without consuming it; POST consumes the token atomically with the password update. Recovery tokens
+Password recovery is available through `https://YOUR_SERVER/server/auth/password/forgot` and
+the token-scoped page `https://YOUR_SERVER/server/auth/password/reset/{token}`, with matching API endpoints. Direct-user activation uses `https://YOUR_SERVER/server/auth/activate/{token}` and the public API mirror. GET validates either token without consuming it; POST consumes the token atomically with the password update. Recovery tokens
 are one-time, time-limited, and stored only as SHA-256 digests. The flow
 supports administrators and regular users. When SMTP works and email
 verification is required, new regular users must verify the current account
@@ -85,8 +85,8 @@ revocation atomically. Regular-user auth also has
 separate password settings in AI.md; their relationship to the shared policy is
 unresolved in the SERVER template issue inbox.
 
-Regular users can create named `usr_` API tokens from `https://casci.casapps.us/users/tokens` or
-`POST https://casci.casapps.us/api/v1/users/tokens`. Token values are shown once; the database stores
+Regular users can create named `usr_` API tokens from `https://YOUR_SERVER/users/tokens` or
+`POST https://YOUR_SERVER/api/v1/users/tokens`. Token values are shown once; the database stores
 the SHA-256 digest and display prefix. Users can list, inspect, and revoke only
 their own tokens. The supported scopes are `global`, `read-write`, and `read`;
 read-only tokens cannot make state-changing requests, and read-write tokens
@@ -111,7 +111,7 @@ incomplete.
 
 Server-rendered forms include CSRF tokens. The CSRF manager binds issued tokens
 to a browser session identifier and expires them. CSRF validation applies only
-to frontend form actions that use browser cookies; `https://casci.casapps.us/api/**` routes and
+to frontend form actions that use browser cookies; `https://YOUR_SERVER/api/**` routes and
 compatibility routes never require CSRF tokens. Bearer-authenticated frontend
 actions also skip the check because browsers do not attach Bearer credentials
 automatically. API login and registration, node registration, and signed
@@ -200,7 +200,7 @@ directory restricted to the owner and the file mode set to `0600`. Keep a
 secure backup; losing the master key makes encrypted credentials unreadable.
 An invalid operator token is preserved, authentication fails closed, and
 health reports `server_token_invalid`; remove that token from `secrets.yml` to
-generate a replacement on restart. If `secrets.yml` cannot be parsed, CASCI
+generate a replacement on restart. If `secrets.yml` cannot be parsed, TachyonCI
 starts with credentials unavailable, does not replace or rewrite the file, and
 reports `secrets_unreadable` until the file is repaired. The current key
 rotation and per-user key model do not meet all requirements in IDEA.md.
@@ -239,11 +239,11 @@ cookies, accepts POST only, checks the request Origin, and enforces a 1 MiB
 request-body limit. It currently exposes only a subset of API operations. MCP
 requests do not yet pass through a complete shared API limiter/audit pipeline,
 and named token scopes are not implemented. See
-[MCP help](https://casci.casapps.us/server/help/mcp).
+[MCP help](https://YOUR_SERVER/server/help/mcp).
 
 ## Webhooks
 
-The webhook route is `POST https://casci.casapps.us/api/v1/webhooks/{provider}`; it caps request bodies at 1 MiB. GitHub
+The webhook route is `POST https://YOUR_SERVER/api/v1/webhooks/{provider}`; it caps request bodies at 1 MiB. GitHub
 uses `X-Hub-Signature-256`, GitLab uses `X-GitLab-Token`, Bitbucket uses
 `X-Hub-Signature` with a SHA-256 HMAC, and Gitea uses `X-Gitea-Signature` with
 a raw SHA-256 HMAC digest. Every provider fails closed if the shared
@@ -256,15 +256,15 @@ completed.
 
 The current public machine-readable endpoints include:
 
-- `GET https://casci.casapps.us/.well-known/security.txt`
-- `GET https://casci.casapps.us/server/security`, `https://casci.casapps.us/server/security/policy`, and `https://casci.casapps.us/server/security/thanks`
-- `GET https://casci.casapps.us/api/v1/server/security`, `https://casci.casapps.us/api/v1/server/security/policy`, and `https://casci.casapps.us/api/v1/server/security/thanks`
-- `GET https://casci.casapps.us/.well-known/llms.txt` and `GET https://casci.casapps.us/llms.txt`
-- `GET https://casci.casapps.us/api/autodiscover` (filters non-public hosts and publishes only binaries with matching checksums)
-- `POST https://casci.casapps.us/api/{version}/server/reports/{name}` (anonymous browser telemetry, bounded, sanitized, and rate-limited)
-- `GET https://casci.casapps.us/server/healthz`, `GET https://casci.casapps.us/readyz`, and `GET https://casci.casapps.us/livez`
-- Public sign-in and registration routes under `https://casci.casapps.us/api/{version}/server/auth/`
-- `POST https://casci.casapps.us/api/{version}/server/mcp`, which still requires bearer auth
+- `GET https://YOUR_SERVER/.well-known/security.txt`
+- `GET https://YOUR_SERVER/server/security`, `https://YOUR_SERVER/server/security/policy`, and `https://YOUR_SERVER/server/security/thanks`
+- `GET https://YOUR_SERVER/api/v1/server/security`, `https://YOUR_SERVER/api/v1/server/security/policy`, and `https://YOUR_SERVER/api/v1/server/security/thanks`
+- `GET https://YOUR_SERVER/.well-known/llms.txt` and `GET https://YOUR_SERVER/llms.txt`
+- `GET https://YOUR_SERVER/api/autodiscover` (filters non-public hosts and publishes only binaries with matching checksums)
+- `POST https://YOUR_SERVER/api/{version}/server/reports/{name}` (anonymous browser telemetry, bounded, sanitized, and rate-limited)
+- `GET https://YOUR_SERVER/server/healthz`, `GET https://YOUR_SERVER/readyz`, and `GET https://YOUR_SERVER/livez`
+- Public sign-in and registration routes under `https://YOUR_SERVER/api/{version}/server/auth/`
+- `POST https://YOUR_SERVER/api/{version}/server/mcp`, which still requires bearer auth
 
 The security contact link in `security.txt` carries a rotating 48-hour
 `security_id`; the form accepts the current and previous window and requires a
@@ -280,14 +280,14 @@ researcher contact details are encrypted separately with AES-256-GCM before
 they enter the database. Server administrators can
 decrypt reports from the authenticated security reports page, and every report
 view is audited without recording report content. The researcher status page
-is available at `https://casci.casapps.us/server/security/report/{tracking_id}` and its token is
+is available at `https://YOUR_SERVER/server/security/report/{tracking_id}` and its token is
 single-use per UTC day. When SMTP is configured, the server can send a researcher acknowledgment with a status-only tracking link and can send status-change messages without including report contents. The acknowledgment can be PGP-encrypted when a valid researcher public key is configured. Report-at-rest encryption currently uses AES-256-GCM; maintainer notification with per-admin PGP encryption and the AI.md-defined PGP-at-rest policy remain incomplete.
 
 ## Reporting a vulnerability
 
-Use the repository's [GitHub private vulnerability reporting page](https://github.com/webappsgo/casci/security/advisories/new)
+Use the repository's [GitHub private vulnerability reporting page](https://github.com/webappsgo/tachyonci/security/advisories/new)
 for a source-code vulnerability. For a deployed instance, check that
-instance's `https://casci.casapps.us/server/security` page for its operator's reporting channel and
-`https://casci.casapps.us/server/security/policy` for the coordinated-disclosure terms. For instance
+instance's `https://YOUR_SERVER/server/security` page for its operator's reporting channel and
+`https://YOUR_SERVER/server/security/policy` for the coordinated-disclosure terms. For instance
 reports, use the security contact form linked from that page. Do not include
 live credentials or user data in a report submitted over an untrusted channel.

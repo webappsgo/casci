@@ -1,6 +1,6 @@
 # CLI reference
 
-CASCI ships a server executable (`casci`), an API client (`casci-cli`), and a
+TachyonCI ships a server executable (`casci`), an API client (`casci-cli`), and a
 build-node agent (`casci-agent`). All three binaries use the same release
 version, commit ID, and UTC build timestamp. The client and agent are built by
 `make build` for the eight supported OS and architecture combinations.
@@ -13,7 +13,7 @@ casci-cli [flags] COMMAND
 
 | Flag | Description |
 |------|-------------|
-| `--server URL` | CASCI server URL; defaults to `CASCI_SERVER_PRIMARY` or `server.primary` in `cli.yml` |
+| `--server URL` | TachyonCI server URL; defaults to `CASCI_SERVER_PRIMARY` or `server.primary` in `cli.yml` |
 | `--api-version VERSION` | Versioned API path; defaults to `v1` |
 | `--token TOKEN` | API token (highest token-source priority) |
 | `--token-file FILE` | Read an API token from a private file |

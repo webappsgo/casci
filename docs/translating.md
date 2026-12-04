@@ -1,8 +1,8 @@
-# Translating CASCI
+# Translating TachyonCI
 
 ## Current status
 
-CASCI embeds English, Arabic, German, Spanish, French, and Italian locale JSON
+TachyonCI embeds English, Arabic, German, Spanish, French, and Italian locale JSON
 files in `src/common/i18n/locales/`. The shared package provides language
 normalization, translated-message lookup, plural formatting, text direction,
 and locale metadata. The server selects a language from `?lang=`, the accepted

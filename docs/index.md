@@ -1,12 +1,12 @@
-# CASCI documentation
+# TachyonCI documentation
 
-CASCI is a Go CI/CD application server under active development. These pages
+TachyonCI is a Go CI/CD application server under active development. These pages
 describe the implementation in this repository; they distinguish available
 routes and components from planned product capabilities.
 
 ## Start here
 
-- [Install CASCI](installation.md) with the provided Docker Compose files or a
+- [Install TachyonCI](installation.md) with the provided Docker Compose files or a
   locally built binary.
 - Review [configuration](configuration.md) before exposing an instance.
 - Use the [API reference](api.md) for the currently mounted HTTP routes.
@@ -15,7 +15,7 @@ routes and components from planned product capabilities.
 
 ## Quick Start
 
-Download the production Compose file, start CASCI, and check its health route:
+Download the production Compose file, start TachyonCI, and check its health route:
 
 ```bash
 curl -q -LSsf -o docker-compose.yml \
@@ -104,12 +104,12 @@ before relying on them.
 - [Development](development.md)
 - [Translation guidance](translating.md)
 
-The official site is [https://casci.casapps.us](https://casci.casapps.us).
+The official site is [https://YOUR_SERVER](https://YOUR_SERVER).
 
 ## Links
 
-- [Repository](https://github.com/webappsgo/casci)
-- [Official site](https://casci.casapps.us)
+- [Repository](https://github.com/webappsgo/tachyonci)
+- [Official site](https://YOUR_SERVER)
 - Swagger UI route: `/server/docs/swagger`
 - GraphiQL route: `/server/docs/graphql`
 

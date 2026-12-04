@@ -1,57 +1,57 @@
 # Admin panel
 
-The default admin root is `https://casci.casapps.us/server/administration`; `server.admin_path` changes
+The default admin root is `https://YOUR_SERVER/server/administration`; `server.admin_path` changes
 that segment. Registered admin routes include:
 
 | Page | Default path | Purpose |
 |------|-------------|---------|
-| Dashboard | `https://casci.casapps.us/server/administration` | Server overview |
-| Profile | `https://casci.casapps.us/server/administration/{admin_username}/profile` | Change the signed-in administrator's email or password |
-| Account security | `https://casci.casapps.us/server/administration/{admin_username}/profile/security` | Enroll and manage TOTP, passkeys, and recovery codes |
-| Preferences | `https://casci.casapps.us/server/administration/{admin_username}/preferences` | Save the administrator's theme, language, and timezone preferences |
-| Personal notifications | `https://casci.casapps.us/server/administration/{admin_username}/notifications` | Review, mark read, or clear the signed-in administrator's notifications |
-| Notification delivery | `https://casci.casapps.us/server/administration/{admin_username}/notifications/preferences` | Configure per-event WebUI and email delivery; required security notices stay enabled |
-| Settings | `https://casci.casapps.us/server/administration/settings` | Read the settings currently exposed by the server configuration model |
-| Announcements | `https://casci.casapps.us/server/administration/announcements` | Enable or disable site-wide announcements, edit the complete scheduled message list, and delete messages; changes use CSRF-protected forms |
-| Footer | `https://casci.casapps.us/server/administration/footer` | Edit custom footer HTML, inspect its sanitized preview, and see the rendered result; an empty submission restores configured default content |
-| Branding | `https://casci.casapps.us/server/administration/branding` | Edit the application name, tagline, default theme, and accent color |
-| Site verification | `https://casci.casapps.us/server/administration/seo` | Set validated search engine, service, and custom verification meta tags |
-| SSL/TLS | `https://casci.casapps.us/server/administration/ssl` | Configure HTTPS and Let's Encrypt, update encrypted DNS credentials, inspect certificate status, and request renewal |
-| Email | `https://casci.casapps.us/server/administration/email` | Configure SMTP sender/connection details, send a test message, and save credentials to encrypted secrets storage |
-| Email templates | `https://casci.casapps.us/server/administration/email/templates` | Edit, preview, send a sample message, or reset embedded email templates |
-| Logs | `https://casci.casapps.us/server/administration/logs` | Filter recent access, error, security, or audit logs; download or clear non-audit logs |
-| Audit log | `https://casci.casapps.us/server/administration/logs/audit` | Review, filter, paginate, and export retained audit events as JSON or CSV |
-| Security overview | `https://casci.casapps.us/server/administration/security` | Show the masked operator token and its audited regeneration form; link to authentication, API tokens, rate limits, firewall, allowlist, and the public disclosure policy |
-| Locked accounts | `https://casci.casapps.us/server/administration/security/locked-accounts` | Review locked user and administrator account IDs and unlock an account through a CSRF-protected form |
-| Security controls | `https://casci.casapps.us/server/administration/security/{auth,tokens,ratelimit,firewall,blocked-ips,allowlist}` | Authentication and account protection, administrator API tokens, request rate limits, active and historical IP blocks, firewall controls, and trusted IP access |
-| Disclosure reports | `https://casci.casapps.us/server/administration/security/reports` and `https://casci.casapps.us/server/administration/security/reports/{tracking_id}` | Filter and sort encrypted researcher reports; view decrypted details in an authenticated, audited session; update status, severity, researcher comment, and expected disclosure date |
-| Disclosure keypair | `https://casci.casapps.us/server/administration/security/keypair` | Authenticated server administrators can generate the project OpenPGP keypair through a CSRF-protected form, then view its fingerprint, creation/expiry status, and download the public key. Generation requires the configured application name and security contact email and conflicts if key material or metadata already exists. Rotation, private-key import/export, deletion, keyserver publication, cluster synchronization, and explicit backup/restore integration are not implemented. |
-| Security acknowledgments | `https://casci.casapps.us/server/administration/security/thanks` | Edit researcher credit and handle, control public visibility, and sort by disclosure date or severity; changes use CSRF-protected forms |
-| Compliance | `https://casci.casapps.us/server/administration/compliance` and `/compliance/breaches` | Enable or disable supported standards, review the control catalog, generate a compliance snapshot, submit a breach report, and review the breach history |
-| Tracking | `https://casci.casapps.us/server/administration/tracking` | Configure and preview the consent-gated analytics provider; test self-hosted HTTPS connectivity with private-address and redirect protections |
-| Web settings | `https://casci.casapps.us/server/administration/web` and `/web/{robots,security,well-known}` below that root | Configure CORS, privacy signals, public report limits, and the optional `/healthz` alias; robots and security.txt pages have CSRF-protected forms, while the well-known page lists implemented entries and rendered previews |
-| Notifications | `https://casci.casapps.us/server/administration/notifications` | Configure backup, SSL, security, and update event notifications; SMTP status is available from the Email page |
-| Administrators | `https://casci.casapps.us/server/administration/admins` | Show the aggregate administrator count and link to invitations; no other-admin list or detail is exposed |
-| User moderation detail | `https://casci.casapps.us/server/administration/moderation/users/{id}` | Show masked account details, status, active sessions, the 20 most recent login results, and daily API request counts for 30 days; CSRF-protected forms disable or enable the account, request soft deletion with the exact username and an audit reason, change its role, or revoke all sessions |
-| Network overview | `https://casci.casapps.us/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |
-| Network features | `https://casci.casapps.us/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
-| Privacy settings | `https://casci.casapps.us/server/administration/privacy` | Configure report IP hashing, data storage/sharing disclosures, retention, cookie categories, third-party services, and consent settings with a CSRF-protected form |
-| User operations | `https://casci.casapps.us/server/administration/moderation/users`, `https://casci.casapps.us/server/administration/users/invites` | Review moderation status and create/revoke username-bound user-registration invitations |
-| Scheduler | `https://casci.casapps.us/server/administration/scheduler` | View, edit, and trigger scheduled tasks |
-| Backup | `https://casci.casapps.us/server/administration/backup` | Configure daily and hourly schedules, retention and restore-import limits; set or remove the encrypted backup password after administrator reauthentication; create, list, download, and verify archives; restore after entering `RESTORE`, with the archive password and a separate new scheduled-backup password for encrypted archives; the server restarts through its supervisor |
-| Maintenance | `https://casci.casapps.us/server/administration/maintenance` | Current status and guidance for critical errors; startup database failures keep health and maintenance guidance available while configured retries run; manual mode controls remain incomplete |
-| Updates | `https://casci.casapps.us/server/administration/updates` | Configure the release channel, automatic installation, defer window, and minimum CLI/agent versions; check for releases, stage an eligible update with typed confirmation, dismiss the banner for the signed-in administrator, or restart the server through its supervisor |
-| Cluster | `https://casci.casapps.us/server/administration/nodes`, `https://casci.casapps.us/server/administration/nodes/add`, `https://casci.casapps.us/server/administration/nodes/settings`, `https://casci.casapps.us/server/administration/nodes/remove`, `https://casci.casapps.us/server/administration/nodes/{node}` | View the legacy node registry, review local cluster status and identity, edit persisted local node identity, and open node details. The Add Node page can issue a one-use `node_` token with a 15-minute expiry when cluster mode is enabled. The cluster API key can be set or removed through its authenticated API routes; its no-JavaScript Nodes-page controls are not implemented. Full Join Cluster bootstrap, heartbeat telemetry, and self-removal are not available. |
-| Metrics | `https://casci.casapps.us/server/administration/metrics` | System, build, node, security, and API measurements |
-| Server info | `https://casci.casapps.us/server/administration/info` | Runtime, version, process, and database driver details |
-| Pages | `https://casci.casapps.us/server/administration/pages` | Edit the About, Privacy, Terms, Footer, Contact, and Help page settings |
-| Page editor | `https://casci.casapps.us/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; the dedicated `/footer` editor also exposes sanitized and rendered previews; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
-| Users | `https://casci.casapps.us/server/administration/users` | View accounts with masked email addresses and create pending accounts with one-time activation links |
-| Agents | `https://casci.casapps.us/server/administration/agents`, `https://casci.casapps.us/server/administration/agents/add`, `https://casci.casapps.us/server/administration/agents/remove`, `https://casci.casapps.us/server/administration/agents/{name}` | Create scoped agent credentials, review reports and named-agent details, rotate credentials, and confirm removals |
+| Dashboard | `https://YOUR_SERVER/server/administration` | Server overview |
+| Profile | `https://YOUR_SERVER/server/administration/{admin_username}/profile` | Change the signed-in administrator's email or password |
+| Account security | `https://YOUR_SERVER/server/administration/{admin_username}/profile/security` | Enroll and manage TOTP, passkeys, and recovery codes |
+| Preferences | `https://YOUR_SERVER/server/administration/{admin_username}/preferences` | Save the administrator's theme, language, and timezone preferences |
+| Personal notifications | `https://YOUR_SERVER/server/administration/{admin_username}/notifications` | Review, mark read, or clear the signed-in administrator's notifications |
+| Notification delivery | `https://YOUR_SERVER/server/administration/{admin_username}/notifications/preferences` | Configure per-event WebUI and email delivery; required security notices stay enabled |
+| Settings | `https://YOUR_SERVER/server/administration/settings` | Read the settings currently exposed by the server configuration model |
+| Announcements | `https://YOUR_SERVER/server/administration/announcements` | Enable or disable site-wide announcements, edit the complete scheduled message list, and delete messages; changes use CSRF-protected forms |
+| Footer | `https://YOUR_SERVER/server/administration/footer` | Edit custom footer HTML, inspect its sanitized preview, and see the rendered result; an empty submission restores configured default content |
+| Branding | `https://YOUR_SERVER/server/administration/branding` | Edit the application name, tagline, default theme, and accent color |
+| Site verification | `https://YOUR_SERVER/server/administration/seo` | Set validated search engine, service, and custom verification meta tags |
+| SSL/TLS | `https://YOUR_SERVER/server/administration/ssl` | Configure HTTPS and Let's Encrypt, update encrypted DNS credentials, inspect certificate status, and request renewal |
+| Email | `https://YOUR_SERVER/server/administration/email` | Configure SMTP sender/connection details, send a test message, and save credentials to encrypted secrets storage |
+| Email templates | `https://YOUR_SERVER/server/administration/email/templates` | Edit, preview, send a sample message, or reset embedded email templates |
+| Logs | `https://YOUR_SERVER/server/administration/logs` | Filter recent access, error, security, or audit logs; download or clear non-audit logs |
+| Audit log | `https://YOUR_SERVER/server/administration/logs/audit` | Review, filter, paginate, and export retained audit events as JSON or CSV |
+| Security overview | `https://YOUR_SERVER/server/administration/security` | Show the masked operator token and its audited regeneration form; link to authentication, API tokens, rate limits, firewall, allowlist, and the public disclosure policy |
+| Locked accounts | `https://YOUR_SERVER/server/administration/security/locked-accounts` | Review locked user and administrator account IDs and unlock an account through a CSRF-protected form |
+| Security controls | `https://YOUR_SERVER/server/administration/security/{auth,tokens,ratelimit,firewall,blocked-ips,allowlist}` | Authentication and account protection, administrator API tokens, request rate limits, active and historical IP blocks, firewall controls, and trusted IP access |
+| Disclosure reports | `https://YOUR_SERVER/server/administration/security/reports` and `https://YOUR_SERVER/server/administration/security/reports/{tracking_id}` | Filter and sort encrypted researcher reports; view decrypted details in an authenticated, audited session; update status, severity, researcher comment, and expected disclosure date |
+| Disclosure keypair | `https://YOUR_SERVER/server/administration/security/keypair` | Authenticated server administrators can generate the project OpenPGP keypair through a CSRF-protected form, then view its fingerprint, creation/expiry status, and download the public key. Generation requires the configured application name and security contact email and conflicts if key material or metadata already exists. Rotation, private-key import/export, deletion, keyserver publication, cluster synchronization, and explicit backup/restore integration are not implemented. |
+| Security acknowledgments | `https://YOUR_SERVER/server/administration/security/thanks` | Edit researcher credit and handle, control public visibility, and sort by disclosure date or severity; changes use CSRF-protected forms |
+| Compliance | `https://YOUR_SERVER/server/administration/compliance` and `/compliance/breaches` | Enable or disable supported standards, review the control catalog, generate a compliance snapshot, submit a breach report, and review the breach history |
+| Tracking | `https://YOUR_SERVER/server/administration/tracking` | Configure and preview the consent-gated analytics provider; test self-hosted HTTPS connectivity with private-address and redirect protections |
+| Web settings | `https://YOUR_SERVER/server/administration/web` and `/web/{robots,security,well-known}` below that root | Configure CORS, privacy signals, public report limits, and the optional `/healthz` alias; robots and security.txt pages have CSRF-protected forms, while the well-known page lists implemented entries and rendered previews |
+| Notifications | `https://YOUR_SERVER/server/administration/notifications` | Configure backup, SSL, security, and update event notifications; SMTP status is available from the Email page |
+| Administrators | `https://YOUR_SERVER/server/administration/admins` | Show the aggregate administrator count and link to invitations; no other-admin list or detail is exposed |
+| User moderation detail | `https://YOUR_SERVER/server/administration/moderation/users/{id}` | Show masked account details, status, active sessions, the 20 most recent login results, and daily API request counts for 30 days; CSRF-protected forms disable or enable the account, request soft deletion with the exact username and an audit reason, change its role, or revoke all sessions |
+| Network overview | `https://YOUR_SERVER/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |
+| Network features | `https://YOUR_SERVER/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
+| Privacy settings | `https://YOUR_SERVER/server/administration/privacy` | Configure report IP hashing, data storage/sharing disclosures, retention, cookie categories, third-party services, and consent settings with a CSRF-protected form |
+| User operations | `https://YOUR_SERVER/server/administration/moderation/users`, `https://YOUR_SERVER/server/administration/users/invites` | Review moderation status and create/revoke username-bound user-registration invitations |
+| Scheduler | `https://YOUR_SERVER/server/administration/scheduler` | View, edit, and trigger scheduled tasks |
+| Backup | `https://YOUR_SERVER/server/administration/backup` | Configure daily and hourly schedules, retention and restore-import limits; set or remove the encrypted backup password after administrator reauthentication; create, list, download, and verify archives; restore after entering `RESTORE`, with the archive password and a separate new scheduled-backup password for encrypted archives; the server restarts through its supervisor |
+| Maintenance | `https://YOUR_SERVER/server/administration/maintenance` | Current status and guidance for critical errors; startup database failures keep health and maintenance guidance available while configured retries run; manual mode controls remain incomplete |
+| Updates | `https://YOUR_SERVER/server/administration/updates` | Configure the release channel, automatic installation, defer window, and minimum CLI/agent versions; check for releases, stage an eligible update with typed confirmation, dismiss the banner for the signed-in administrator, or restart the server through its supervisor |
+| Cluster | `https://YOUR_SERVER/server/administration/nodes`, `https://YOUR_SERVER/server/administration/nodes/add`, `https://YOUR_SERVER/server/administration/nodes/settings`, `https://YOUR_SERVER/server/administration/nodes/remove`, `https://YOUR_SERVER/server/administration/nodes/{node}` | View the legacy node registry, review local cluster status and identity, edit persisted local node identity, and open node details. The Add Node page can issue a one-use `node_` token with a 15-minute expiry when cluster mode is enabled. The cluster API key can be set or removed through its authenticated API routes; its no-JavaScript Nodes-page controls are not implemented. Full Join Cluster bootstrap, heartbeat telemetry, and self-removal are not available. |
+| Metrics | `https://YOUR_SERVER/server/administration/metrics` | System, build, node, security, and API measurements |
+| Server info | `https://YOUR_SERVER/server/administration/info` | Runtime, version, process, and database driver details |
+| Pages | `https://YOUR_SERVER/server/administration/pages` | Edit the About, Privacy, Terms, Footer, Contact, and Help page settings |
+| Page editor | `https://YOUR_SERVER/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; the dedicated `/footer` editor also exposes sanitized and rendered previews; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
+| Users | `https://YOUR_SERVER/server/administration/users` | View accounts with masked email addresses and create pending accounts with one-time activation links |
+| Agents | `https://YOUR_SERVER/server/administration/agents`, `https://YOUR_SERVER/server/administration/agents/add`, `https://YOUR_SERVER/server/administration/agents/remove`, `https://YOUR_SERVER/server/administration/agents/{name}` | Create scoped agent credentials, review reports and named-agent details, rotate credentials, and confirm removals |
 
 The admin path segment is configurable with `server.admin_path`. Guests are
-redirected to `https://casci.casapps.us/server/auth/login`; authenticated regular users are redirected
-to `https://casci.casapps.us/users`. Administrators use a separate account table and session cookie.
+redirected to `https://YOUR_SERVER/server/auth/login`; authenticated regular users are redirected
+to `https://YOUR_SERVER/users`. Administrators use a separate account table and session cookie.
 The Email, Email templates, and Invitations pages use server-rendered forms with CSRF protection. Email templates use embedded defaults and store administrator overrides in `{config_dir}/template/email/` with owner-only file permissions. The editor lists account and operational messages, validates template variables, previews sample data, sends a `[TEST]` message to the required recipient through a CSRF-protected POST action, and restores a default after explicit confirmation. The template test API also accepts a required `to` address and optional unsaved `subject` and `body`; it audits successful sends and returns sanitized SMTP failures. Node identity settings are persisted in `server.yml`; a configured public URL is accepted only after public DNS validation and a pinned HTTPS health check. The Add Node page displays local node identity and cluster status and provides a CSRF-protected Generate Token form when cluster mode is enabled. It displays the token once using a short-lived, one-use delivery; the token is `node_` plus 32 base62 characters, expires in 15 minutes, and only its SHA-256 hash is stored. The standalone-mode form returns a conflict. Join Cluster bootstrap, remote configuration and secret transfer, cluster heartbeat telemetry, and self-removal remain unavailable. The current node list/detail data comes from the legacy worker-node registry and does not yet represent cluster heartbeats.
 
 The Compliance page lists the 11 supported standards and provides CSRF-protected forms to enable or disable each standard, generate an assessment snapshot, and report breaches with severity, type, summary, details, affected-data categories, detection method, timestamps, and estimated count. The status and report include the control inventory, but every server control currently reports `not_assessed`; scores remain null and the page is not a certification claim. Report requests are queued asynchronously; the page displays a report ID that can be used to retrieve the completed JSON snapshot. Queued reports are recovered after restart. The Breach History list links to detail and investigation pages with CSRF-protected lifecycle and containment forms; records use the plural `/compliance/breaches` API family and preserve lifecycle events for timeline reads. Notification delivery, data-request records, and scheduled audit or certificate reminders are not available in the current runtime.
@@ -59,7 +59,7 @@ The Compliance page lists the 11 supported standards and provides CSRF-protected
 The SSL/TLS page uses CSRF-protected forms for listener and ACME settings, DNS-01 credential updates, and manual renewal. Credential updates require the current administrator password. Credentials are encrypted at rest and never returned in API responses or rendered back into the form. The `/api/{api_version}/server/{admin_path}/ssl` resource exposes SSL settings; `/ssl/dns-credentials` exposes required variable status and accepts write-only updates; `/ssl/renew` requests synchronous renewal of an app-managed certificate.
 Several section routes remain informational rather than full management interfaces. The Authentication section links to external provider configuration. The Tor page reports the managed hidden service, edits settings, imports keys, controls vanity generation, and supports restart and regeneration. Tor is managed automatically when its binary is available. The I2P page configures the eepsite, reports the selected provider, and supports restart and address regeneration. Cluster enrollment controls remain limited. The Network page edits the listener address, port, and trusted-proxy list with a CSRF-protected server-rendered form; listener address and port changes require a restart. The GeoIP page edits country deny/allow lists, saves and loads operator-authored presets, queues a database refresh, and displays database availability and freshness. GeoIP lookups remain active; country rules only deny and fail open when lookup data is unavailable. The administrator security page lists the signed-in administrator's own sessions and provides CSRF-protected forms to end other sessions. The blocklists page manages the built-in FireHOL feed and configured HTTPS IP/domain sources, toggles enforcement and scheduled updates, runs updates, and checks IP addresses. Feed status reports rule counts, last update, errors, and 72-hour freshness. The allowlist page supports adding and removing trusted IP addresses and CIDR ranges, and checking an address against current entries; changes are audited, and allowlisted addresses still require authentication.
 
-The audit log page is `https://casci.casapps.us/server/administration/logs/audit`. It supports
+The audit log page is `https://YOUR_SERVER/server/administration/logs/audit`. It supports
 category, severity, result, date, actor, and IP filters, 50-event pages,
 JSON/CSV exports for the current page, all matching events, or the full log,
 and displays the configured database retention period. Category and severity
@@ -94,7 +94,7 @@ Rate-limit rejections are recorded as security events.
 
 ## Sign in
 
-The browser sign-in page is `https://casci.casapps.us/server/auth/login`. It authenticates server
+The browser sign-in page is `https://YOUR_SERVER/server/auth/login`. It authenticates server
 administrators first and, when regular users are enabled, regular users next.
 Administrator credentials are stored in the `admins` table; regular-user
 registration never grants server-administrator access. On first startup, the
@@ -103,7 +103,7 @@ It never writes the plaintext token to a log, file, journal, service-manager
 output, or non-interactive stdout. If no secure TTY is available, only its
 hash remains pending; root can rotate it with `casci --maintenance setup-token`
 from an interactive TTY. The setup page is
-`https://casci.casapps.us/server/{admin_path}/setup` and stores only the token
+`https://YOUR_SERVER/server/{admin_path}/setup` and stores only the token
 hash in `{config_dir}/setup_token.txt`. Its no-JavaScript forms are
 CSRF-protected and carry the setup token in a hidden field after the initial
 token-entry form. That initial form has no CSRF field because the one-time
@@ -132,13 +132,13 @@ current password. Verification returns the recovery keys and a short-lived,
 one-use acknowledgment ID; setup cannot continue until those keys are
 acknowledged.
 
-The Agents page is also available to signed-in users at `https://casci.casapps.us/users/agents` for
+The Agents page is also available to signed-in users at `https://YOUR_SERVER/users/agents` for
 their own agents. Admin and user agent management APIs are described in the
 [Agent guide](agents.md). Organization agent management is not currently
 registered.
 
 Successful browser logins set role-specific HTTP-only cookies. The API login
-route is `POST https://casci.casapps.us/api/{api_version}/server/auth/login`; it returns a revocable,
+route is `POST https://YOUR_SERVER/api/{api_version}/server/auth/login`; it returns a revocable,
 role-scoped `adm_` or `usr_` bearer API token and sets no cookie. First-run
 setup displays the initial administrator token once. The administrator cookie is
 `admin_session` (30-day default); the regular-user cookie is `user_session`
@@ -164,13 +164,13 @@ and public rendering. The editor uses standard POST forms with CSRF tokens,
 so page editing and preview work without JavaScript. The API editor requires
 an administrator bearer token.
 
-SMTP settings are available at `https://casci.casapps.us/server/{admin_path}/email` and the matching
-`https://casci.casapps.us/api/{api_version}/server/{admin_path}/email` routes. Passwords are encrypted
+SMTP settings are available at `https://YOUR_SERVER/server/{admin_path}/email` and the matching
+`https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email` routes. Passwords are encrypted
 in `secrets.yml` and never returned. User-registration invitations are managed at
-`https://casci.casapps.us/server/{admin_path}/users/invites`; create and revoke forms work without JavaScript, redirect with `303`, and show a new code only once through a short-lived, owner-bound view cookie. Anonymous server-admin invitations are managed separately at
-`https://casci.casapps.us/server/{admin_path}/admins/invite`; each administrator sees and revokes only invites they created. Their API list never includes the URL or its hash.
+`https://YOUR_SERVER/server/{admin_path}/users/invites`; create and revoke forms work without JavaScript, redirect with `303`, and show a new code only once through a short-lived, owner-bound view cookie. Anonymous server-admin invitations are managed separately at
+`https://YOUR_SERVER/server/{admin_path}/admins/invite`; each administrator sees and revokes only invites they created. Their API list never includes the URL or its hash.
 
-With multi-user mode enabled, `POST https://casci.casapps.us/api/{api_version}/server/{admin_path}/users`
+With multi-user mode enabled, `POST https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users`
 creates a pending user record from a username, required email, and optional
 `user` or `moderator` role. The response contains a masked email and status;
 the single-use activation URL is returned only when SMTP delivery is
@@ -186,26 +186,26 @@ must enter an audit reason. The reset link is emailed with a dedicated
 user chooses their own password from the one-time link.
 
 The API user-management routes are also scoped below the configured admin path.
-The public `https://casci.casapps.us/api/{api_version}/users` endpoint addresses only the authenticated
-caller's profile, shown on `https://casci.casapps.us/users`.
+The public `https://YOUR_SERVER/api/{api_version}/users` endpoint addresses only the authenticated
+caller's profile, shown on `https://YOUR_SERVER/users`.
 
 ## Admin API routes
 
 The following API route groups apply administrator checks in the current
 router:
 
-- `https://casci.casapps.us/api/v1/server/{admin_path}/users/**`
-- `https://casci.casapps.us/api/v1/server/{admin_path}/email` and `https://casci.casapps.us/api/v1/server/{admin_path}/email/test`
-- `https://casci.casapps.us/api/v1/server/{admin_path}/users/invites/**`
-- `https://casci.casapps.us/api/v1/server/{admin_path}/admins/invite` and `/admins/invites/**`
-- `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` and node CRUD/drain routes
-- `POST https://casci.casapps.us/api/v1/server/{admin_path}/nodes/tokens`
-- `GET` and `PATCH https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` (persist local node identity; public URL saves verify the health endpoint)
-- `GET` and `PUT https://casci.casapps.us/api/v1/security/config`
-- `https://casci.casapps.us/api/v1/audit/status`, `https://casci.casapps.us/api/v1/audit/config`, and
-  `https://casci.casapps.us/api/v1/audit/cleanup`
-- `https://casci.casapps.us/api/v1/compliance/**`
-- `https://casci.casapps.us/metrics`, `https://casci.casapps.us/metrics/json`, and `https://casci.casapps.us/api/v1/metrics/**`
+- `https://YOUR_SERVER/api/v1/server/{admin_path}/users/**`
+- `https://YOUR_SERVER/api/v1/server/{admin_path}/email` and `https://YOUR_SERVER/api/v1/server/{admin_path}/email/test`
+- `https://YOUR_SERVER/api/v1/server/{admin_path}/users/invites/**`
+- `https://YOUR_SERVER/api/v1/server/{admin_path}/admins/invite` and `/admins/invites/**`
+- `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes` and node CRUD/drain routes
+- `POST https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/tokens`
+- `GET` and `PATCH https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/settings` (persist local node identity; public URL saves verify the health endpoint)
+- `GET` and `PUT https://YOUR_SERVER/api/v1/security/config`
+- `https://YOUR_SERVER/api/v1/audit/status`, `https://YOUR_SERVER/api/v1/audit/config`, and
+  `https://YOUR_SERVER/api/v1/audit/cleanup`
+- `https://YOUR_SERVER/api/v1/compliance/**`
+- `https://YOUR_SERVER/metrics`, `https://YOUR_SERVER/metrics/json`, and `https://YOUR_SERVER/api/v1/metrics/**`
 
 See [API Reference](api.md) for methods and route details. API behavior and
 authorization are still being completed; do not treat the presence of an admin

@@ -11,7 +11,7 @@ submit changes.
 - Search existing issues before opening a new one.
 - **Never open a public issue for a security vulnerability.** See
   [SECURITY.md](SECURITY.md) — report privately at
-  <https://github.com/webappsgo/casci/security/advisories/new>.
+  <https://github.com/webappsgo/tachyonci/security/advisories/new>.
 
 ## Local Setup
 
@@ -19,7 +19,7 @@ You need Docker and GNU Make. Everything builds inside `casjaysdev/go:latest`;
 nothing is compiled on the host.
 
 ```bash
-git clone https://github.com/webappsgo/casci.git
+git clone https://github.com/webappsgo/tachyonci.git
 cd casci
 ```
 

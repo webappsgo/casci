@@ -1,21 +1,21 @@
-# CASCI
+# TachyonCI
 
-[![CI](https://github.com/webappsgo/casci/actions/workflows/ci.yml/badge.svg)](https://github.com/webappsgo/casci/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/webappsgo/casci)](https://github.com/webappsgo/casci/releases)
+[![CI](https://github.com/webappsgo/tachyonci/actions/workflows/ci.yml/badge.svg)](https://github.com/webappsgo/tachyonci/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/webappsgo/casci)](https://github.com/webappsgo/tachyonci/releases)
 [![License](https://img.shields.io/github/license/webappsgo/casci)](LICENSE.md)
 
 ## About
 
-CASCI is an open-source CI/CD application server written in Go. The repository
+TachyonCI is an open-source CI/CD application server written in Go. The repository
 contains a server-rendered web interface, a versioned REST API, a GraphQL
 endpoint, pipeline parsers, build and node services, and supporting packages.
 The project is actively under development; the feature list below describes
 implemented code and does not imply complete compatibility with the systems
-CASCI aims to support.
+TachyonCI aims to support.
 
 ## Official Site
 
-[https://casci.casapps.us](https://casci.casapps.us)
+[https://YOUR_SERVER](https://YOUR_SERVER)
 
 ## Features
 
@@ -78,7 +78,7 @@ outside the checkout under `$PROJECT_TMP_DIR/go/bin/` or
 `$PROJECT_TMP_DIR/go/release/`.
 
 The server's build isolation requires Docker Engine with the `overlay2`
-storage driver on an XFS filesystem mounted with `pquota`. At startup, CASCI
+storage driver on an XFS filesystem mounted with `pquota`. At startup, TachyonCI
 checks that a 1 MiB container writable-layer limit rejects a 2 MiB write with
 `ENOSPC`. Builds remain unavailable when this check fails; configure the
 required Docker storage setup before enabling build execution. Build source
@@ -98,13 +98,13 @@ system-level actions; uninstall removes application data after confirmation.
 The companion `casci-cli` supports health checks, owner-scoped project listing
 and creation, user login, and authenticated versioned API requests. Build it
 with `make build` for debug binaries or `make release` for production targets.
-For example, `casci-cli --server https://casci.casapps.us status` checks the
+For example, `casci-cli --server https://YOUR_SERVER status` checks the
 official server. See the [CLI reference](docs/cli.md) for authentication,
 configuration, and command details.
 
 ## Configuration
 
-CASCI loads `server.yml`, ordered `server.d/` overrides, and credentials from
+TachyonCI loads `server.yml`, ordered `server.d/` overrides, and credentials from
 `secrets.yml` in its resolved configuration directory. Current configuration covers server address and
 port, mode, API and admin path segments, branding, theme and accent, page
 content, TLS, database connections, CORS, security contacts and policies, user
@@ -120,7 +120,7 @@ variables, and supported settings.
 
 ## API
 
-The default API prefix is `https://casci.casapps.us/api/v1`. The version segment
+The default API prefix is `https://YOUR_SERVER/api/v1`. The version segment
 is configurable. Current route groups include authentication and external
 identity, users, projects, builds, nodes, credentials, notifications,
 infrastructure connections and budgets, security reports, audit, compliance,
@@ -128,12 +128,12 @@ metrics, server health/help/preferences, browser reports, and MCP. The
 machine-readable OpenAPI document is generated from the route contract; see
 the [API Reference](docs/api.md) for authentication and behavior details.
 
-- Health: `GET https://casci.casapps.us/api/v1/server/healthz`
-- Help: `GET https://casci.casapps.us/api/v1/server/help`
-- MCP: `POST https://casci.casapps.us/api/v1/server/mcp`
-- OpenAPI JSON: `GET https://casci.casapps.us/api/v1/server/swagger`
-- Swagger UI: `GET https://casci.casapps.us/server/docs/swagger`
-- GraphQL: `https://casci.casapps.us/api/v1/server/graphql` (resolver coverage
+- Health: `GET https://YOUR_SERVER/api/v1/server/healthz`
+- Help: `GET https://YOUR_SERVER/api/v1/server/help`
+- MCP: `POST https://YOUR_SERVER/api/v1/server/mcp`
+- OpenAPI JSON: `GET https://YOUR_SERVER/api/v1/server/swagger`
+- Swagger UI: `GET https://YOUR_SERVER/server/docs/swagger`
+- GraphQL: `https://YOUR_SERVER/api/v1/server/graphql` (resolver coverage
   is incomplete)
 
 ## Other
@@ -175,7 +175,7 @@ own risk and review the implementation before production deployment.
 
 - **No warranty:** The authors are not responsible for damages, data loss, or
   other issues arising from use of this software.
-- **No professional advice:** CASCI does not provide legal, financial, medical,
+- **No professional advice:** TachyonCI does not provide legal, financial, medical,
   or other professional advice.
 - **Third-party services:** External services have their own terms and privacy
   policies.
@@ -189,4 +189,4 @@ disclaimer.
 
 ## License
 
-CASCI is licensed under the MIT License. See [LICENSE.md](LICENSE.md).
+TachyonCI is licensed under the MIT License. See [LICENSE.md](LICENSE.md).

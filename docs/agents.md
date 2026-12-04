@@ -1,18 +1,18 @@
 # Agent management
 
-CASCI includes a companion agent for collecting machine health and metrics.
+TachyonCI includes a companion agent for collecting machine health and metrics.
 Its `--version` output reports the embedded release version, commit ID, and
 UTC build timestamp, matching the server and client binaries.
 Server administrators manage server agents at
-`https://casci.casapps.us/server/{admin_path}/agents`; regular users manage only their own agents at
-`https://casci.casapps.us/users/agents`. The default administrator path is `administration`.
+`https://YOUR_SERVER/server/{admin_path}/agents`; regular users manage only their own agents at
+`https://YOUR_SERVER/users/agents`. The default administrator path is `administration`.
 
 ## Create an agent
 
 Sign in and create an agent from the appropriate Agents page. Choose an
 expiration of one hour, 24 hours, seven days, or never. The page displays the
 generated install command once. Treat the token in that command as a secret:
-CASCI stores only its SHA-256 hash. Use the rotate action if the command or
+TachyonCI stores only its SHA-256 hash. Use the rotate action if the command or
 token is lost or exposed.
 
 The machine token is a regular `adm_` or `usr_` token with `scope: agent` and
@@ -23,8 +23,8 @@ token must not be used for management calls.
 ## Agent API
 
 The administrator base path is
-`https://casci.casapps.us/api/{api_version}/server/{admin_path}/agents`; the user base path is
-`https://casci.casapps.us/api/{api_version}/users/agents`. Management routes require an administrator
+`https://YOUR_SERVER/api/{api_version}/server/{admin_path}/agents`; the user base path is
+`https://YOUR_SERVER/api/{api_version}/users/agents`. Management routes require an administrator
 or owner account token respectively.
 
 | Method | Suffix | Purpose |
@@ -75,15 +75,15 @@ and the peer IP from the socket address. Agents with no heartbeat or report
 for 90 seconds appear offline. The owner can read metric history; an agent
 token cannot.
 
-Downloads from `https://casci.casapps.us/agent/binaries/{name}` require any valid agent-scoped bearer
+Downloads from `https://YOUR_SERVER/agent/binaries/{name}` require any valid agent-scoped bearer
 token. The server serves only published agent binaries with a matching
-SHA-256 entry in the release checksum file. The `https://casci.casapps.us/api/autodiscover` response
+SHA-256 entry in the release checksum file. The `https://YOUR_SERVER/api/autodiscover` response
 advertises available platform versions and checksums.
 
 ## Local configuration
 
 The agent reads `agent.yml` from the directory selected by `--config`. By
-default, it uses CASCI's resolved configuration directory. Enrollment writes
+default, it uses TachyonCI's resolved configuration directory. Enrollment writes
 `agent.yml` atomically with owner-only permissions and stores the agent
 credential in its `auth.token` setting. Keep this file private. The token is
 not accepted as a command-line value: `--token` is unsupported. To supply a

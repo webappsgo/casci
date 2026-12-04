@@ -301,7 +301,7 @@ This software includes the following third-party libraries:
 | github.com/vinyldns/go-vinyldns | v0.9.18 | Apache-2.0 | See upstream copyright notices |
 | github.com/volcengine/volc-sdk-golang | v1.0.259 | Apache-2.0 | See upstream copyright notices |
 | github.com/vultr/govultr/v3 | v3.34.0 | MIT | See upstream copyright notices |
-| github.com/webappsgo/casci |  | MIT | See upstream copyright notices |
+| github.com/webappsgo/tachyonci |  | MIT | See upstream copyright notices |
 | github.com/x448/float16 | v0.8.4 | MIT | See upstream copyright notices |
 | github.com/xanzy/ssh-agent | v0.3.3 | Apache-2.0 | See upstream copyright notices |
 | github.com/yandex-cloud/go-genproto | v0.139.0 | MIT | See upstream copyright notices |

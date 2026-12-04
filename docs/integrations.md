@@ -35,7 +35,7 @@ shape. Unsupported syntax or provider-specific features may be ignored or fail.
 The parser does not yet implement every format listed in IDEA.md.
 
 Recognized project-detection defaults and top-level pipeline environment values
-are passed to the build container in deterministic order. CASCI-owned variables
+are passed to the build container in deterministic order. TachyonCI-owned variables
 such as `BUILD_ID`, `PROJECT_ID`, and `COMMIT_SHA` cannot be overridden by the
 repository. Job-scoped environment and provider secret expressions are not yet
 resolved with their full provider-specific semantics.
@@ -54,14 +54,14 @@ revoked until the project is unbound and its artifacts are deleted or expire.
 ## External identity providers
 
 Administrators configure OIDC, LDAP, and SAML providers under
-`https://casci.casapps.us/server/{admin_path}/security/auth/{oidc,ldap,saml}`. The browser flows are
+`https://YOUR_SERVER/server/{admin_path}/security/auth/{oidc,ldap,saml}`. The browser flows are
 OIDC authorization-code with PKCE, LDAP bind/search, and signed SAML
 authentication. Provider settings can also be managed under
-`https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{type}/providers`;
+`https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/auth/{type}/providers`;
 secret fields are write-only and stored encrypted in `secrets.yml`.
 
-Browser entry routes are `https://casci.casapps.us/server/auth/oidc/{provider}`,
-`https://casci.casapps.us/server/auth/ldap/{provider}`, and `https://casci.casapps.us/server/auth/saml/{provider}`.
+Browser entry routes are `https://YOUR_SERVER/server/auth/oidc/{provider}`,
+`https://YOUR_SERVER/server/auth/ldap/{provider}`, and `https://YOUR_SERVER/server/auth/saml/{provider}`.
 OIDC and SAML support API initiation plus one-time request-ID polling and
 exchange routes. LDAP API login is a JSON POST. SAML publishes SP metadata
 and supports SP-initiated logout where the IdP has configured SLO.
@@ -70,12 +70,12 @@ Existing local accounts are linked by stable provider subject. New external
 identities use the server's onboarding flow and must select a local username.
 Administrators must configure explicit group/role mappings before relying on
 external group membership for administrator access. Provider deletion removes
-the provider's account-link records. Federation between CASCI instances is
+the provider's account-link records. Federation between TachyonCI instances is
 not implemented.
 
 ## Source-control webhooks
 
-The receiver is `POST https://casci.casapps.us/api/v1/webhooks/{provider}`. The provider path must
+The receiver is `POST https://YOUR_SERVER/api/v1/webhooks/{provider}`. The provider path must
 match the provider headers. GitHub push and opened/synchronized
 pull request deliveries require `X-Hub-Signature-256`; GitLab push and merge
 request events use `X-GitLab-Token`; Bitbucket push and pull request events use
@@ -94,7 +94,7 @@ dispatches queued owners round-robin.
 ## Notifications
 
 The notification package defines these channel identifiers. The active API
-list is returned by `GET https://casci.casapps.us/api/v1/notifications/types`; availability and
+list is returned by `GET https://YOUR_SERVER/api/v1/notifications/types`; availability and
 delivery behavior can vary by implementation.
 
 | Group | Channel identifiers |
@@ -106,38 +106,38 @@ delivery behavior can vary by implementation.
 | Incident response | `pagerduty`, `opsgenie`, `victorops` |
 | Other | `webhook`, `script` |
 
-Create and manage configurations through `https://casci.casapps.us/api/v1/notifications`. Configure
+Create and manage configurations through `https://YOUR_SERVER/api/v1/notifications`. Configure
 secrets only in the instance, not in a repository. The API's test route is
-`POST https://casci.casapps.us/api/v1/notifications/test`.
+`POST https://YOUR_SERVER/api/v1/notifications/test`.
 
 ## API and protocol endpoints
 
 | Route | Status |
 |-------|--------|
-| `https://casci.casapps.us/api/v1/server/swagger` | Generated OpenAPI JSON route |
-| `https://casci.casapps.us/server/docs/swagger` | Swagger UI |
-| `https://casci.casapps.us/api/v1/server/graphql` | Public, read-only GraphQL endpoint with the health query |
-| `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
-| `https://casci.casapps.us/api/v1/server/mcp` | Authenticated MCP Streamable HTTP endpoint; tool coverage is partial |
-| `https://casci.casapps.us/api/json` | Authenticated Jenkins discovery response; not the Jenkins REST API |
-| `https://casci.casapps.us/crumbIssuer/api/json` | Authenticated Jenkins-shaped crumb handler; not full Jenkins CSRF compatibility |
+| `https://YOUR_SERVER/api/v1/server/swagger` | Generated OpenAPI JSON route |
+| `https://YOUR_SERVER/server/docs/swagger` | Swagger UI |
+| `https://YOUR_SERVER/api/v1/server/graphql` | Public, read-only GraphQL endpoint with the health query |
+| `https://YOUR_SERVER/server/docs/graphql` | GraphQL playground |
+| `https://YOUR_SERVER/api/v1/server/mcp` | Authenticated MCP Streamable HTTP endpoint; tool coverage is partial |
+| `https://YOUR_SERVER/api/json` | Authenticated Jenkins discovery response; not the Jenkins REST API |
+| `https://YOUR_SERVER/crumbIssuer/api/json` | Authenticated Jenkins-shaped crumb handler; not full Jenkins CSRF compatibility |
 
-CASCI does not currently load Jenkins plugins or implement the full Jenkins
-REST, Blue Ocean, CLI, or plugin API. Users can manage encrypted cloud, private-server, and storage connection metadata, and set best-effort monthly budgets. CASCI does not yet synchronize provider billing data or provision cloud capacity. The hourly-instance destroy-all endpoint returns `503` until a provider cleanup backend is available. External OIDC, LDAP, and SAML identity providers are supported for browser and API sign-in; see the provider setup and limitations in [Security](security.md) and [Configuration](configuration.md). Instance federation is not provided.
+TachyonCI does not currently load Jenkins plugins or implement the full Jenkins
+REST, Blue Ocean, CLI, or plugin API. Users can manage encrypted cloud, private-server, and storage connection metadata, and set best-effort monthly budgets. TachyonCI does not yet synchronize provider billing data or provision cloud capacity. The hourly-instance destroy-all endpoint returns `503` until a provider cleanup backend is available. External OIDC, LDAP, and SAML identity providers are supported for browser and API sign-in; see the provider setup and limitations in [Security](security.md) and [Configuration](configuration.md). Instance federation is not provided.
 
 ## Discovery
 
-The server generates `https://casci.casapps.us/.well-known/security.txt` and serves
-`https://casci.casapps.us/.well-known/llms.txt` plus `https://casci.casapps.us/llms.txt`.
+The server generates `https://YOUR_SERVER/.well-known/security.txt` and serves
+`https://YOUR_SERVER/.well-known/llms.txt` plus `https://YOUR_SERVER/llms.txt`.
 Operator files under `{data_dir}/web/.well-known/` can replace the generated
 `security.txt` and `llms.txt` bodies. It also exposes `GET
-https://casci.casapps.us/api/autodiscover`, which reports the API version, public origins, and
+https://YOUR_SERVER/api/autodiscover`, which reports the API version, public origins, and
 published CLI/agent binary versions and checksums. Private and loopback hosts
 are omitted from autodiscovery. Binary download authorization depends on the
 binary type and the configured download policy; see [Configuration](configuration.md)
 and [Agent management](agents.md).
 
-`GET https://casci.casapps.us/manifest.json` publishes the PWA manifest and `GET https://casci.casapps.us/sw.js` serves the
+`GET https://YOUR_SERVER/manifest.json` publishes the PWA manifest and `GET https://YOUR_SERVER/sw.js` serves the
 versioned service worker. The worker caches same-origin static assets and
 successful public pages explicitly marked eligible for offline use; it does
 not cache API responses. Public-page cache entries are keyed by the rendered

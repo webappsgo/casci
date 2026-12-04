@@ -7,7 +7,7 @@ assignees: []
 ---
 
 <!-- Do NOT use this template for security vulnerabilities.
-     Report those privately: https://github.com/webappsgo/casci/security/advisories/new -->
+     Report those privately: https://github.com/webappsgo/tachyonci/security/advisories/new -->
 
 ## Security Impact
 
@@ -16,7 +16,7 @@ privilege escalation, remote code execution, data leak)?
 
 - [ ] No — this is a functional bug and is safe to discuss publicly
 - [ ] Yes — **stop here**, close this issue and report privately at
-      <https://github.com/webappsgo/casci/security/advisories/new>
+      <https://github.com/webappsgo/tachyonci/security/advisories/new>
 
 ## Version
 

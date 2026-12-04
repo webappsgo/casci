@@ -22,12 +22,12 @@ functional defects only.
 Report privately through GitHub private vulnerability reporting — this is the primary
 and preferred channel:
 
-<https://github.com/webappsgo/casci/security/advisories/new>
+<https://github.com/webappsgo/tachyonci/security/advisories/new>
 
 You can also reach it from the repository's **Security** tab → **Report a vulnerability**.
 
 If you are looking at a mirror of this repository rather than
-<https://github.com/webappsgo/casci>, report on the GitHub origin repository first.
+<https://github.com/webappsgo/tachyonci>, report on the GitHub origin repository first.
 
 A running casci instance also publishes its own contact paths:
 

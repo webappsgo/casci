@@ -37,7 +37,7 @@ the project in public spaces.
 
 Report abusive, harassing, or otherwise unacceptable behavior to the maintainers by
 opening a private report through the repository's
-[report form](https://github.com/webappsgo/casci/security/advisories/new) or by
+[report form](https://github.com/webappsgo/tachyonci/security/advisories/new) or by
 contacting [@casjay](https://github.com/casjay) directly.
 
 All reports will be reviewed and investigated promptly and fairly. Maintainers are

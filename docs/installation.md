@@ -1,6 +1,6 @@
 # Installation
 
-CASCI can be run from the provided container image or built as static Go
+TachyonCI can be run from the provided container image or built as static Go
 binaries. `make build` produces the server and companion `casci-cli` client.
 The server binary also supports native service installation and lifecycle
 commands on the documented service managers. See [Service management](services.md)
@@ -26,7 +26,7 @@ database; SQLite is the current default.
 
 ### All-in-One image
 
-`docker/Dockerfile.aio` packages CASCI with PostgreSQL, Valkey, Tor, and i2pd
+`docker/Dockerfile.aio` packages TachyonCI with PostgreSQL, Valkey, Tor, and i2pd
 in a Debian-based image. When the Tor binary is available, the server manages
 its v3 hidden service. I2P can use the packaged i2pd process or an external SAM
 bridge when enabled in the server configuration.
@@ -57,18 +57,18 @@ checksums under
 `$PROJECT_TMP_DIR/go/release/`.
 
 Run the resulting binary with no arguments to start the server. On first run,
-CASCI creates its configuration and data directories and writes `server.yml`.
+TachyonCI creates its configuration and data directories and writes `server.yml`.
 The default native port is selected from `64000–64999` and persisted. The
 container port is `80`.
 
 ## Verify a running instance
 
 ```bash
-curl -q -LSsf https://casci.casapps.us/server/healthz
+curl -q -LSsf https://YOUR_SERVER/server/healthz
 ```
 
 The JSON API health endpoint is
-`https://casci.casapps.us/api/v1/server/healthz`. `casci --status` checks the
+`https://YOUR_SERVER/api/v1/server/healthz`. `casci --status` checks the
 configured local server address and port; it exits `0` when the health check
 succeeds and non-zero when it fails. It reads configuration without applying
 startup migrations or changing file ownership and permissions.

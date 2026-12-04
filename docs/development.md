@@ -1,6 +1,6 @@
 # Development
 
-CASCI is a Go project. Use the repository's Docker-based Make targets rather
+TachyonCI is a Go project. Use the repository's Docker-based Make targets rather
 than installing a separate host Go toolchain.
 
 ## Requirements

@@ -1,36 +1,37 @@
 ## Project description
 
-CASCI (CI/CD Application Server for Continuous Integration) is a complete CI/CD
+TachyonCI (CI/CD Application Server for Continuous Integration) is a complete CI/CD
 platform delivered as a single static Go binary. It replaces Jenkins, GitHub
 Actions, GitLab CI, CircleCI, Travis CI, and similar tools for teams and
 individuals who want one deployable that runs existing CI/CD pipelines
 unchanged, starts without hand-written configuration, and scales from a
 laptop to a cluster of 1000+ build nodes.
 
-The problem CASCI solves: current CI/CD tooling is fragmented (a different
+The problem TachyonCI solves: current CI/CD tooling is fragmented (a different
 product per platform), fragile (plugin dependency hell, breaking updates),
 expensive (enterprise CI/CD billing), and a supply-chain risk (plugins and
-third-party actions as an attack surface). CASCI's answer is one binary that
+third-party actions as an attack surface). TachyonCI's answer is one binary that
 speaks every major CI/CD dialect natively, needs zero configuration to start,
 has security scanning built in rather than bolted on, and is priced to run
 for roughly $83/year.
 
 ## Project variables
 
-project_name:  casci
+project_name:  tachyonci
 project_org:   webappsgo
 # FROZEN — never edit after first run
 internal_name: casci
 # FROZEN — never edit after first run
 internal_org:  casapps
-official_site: https://casci.casapps.us
-repository:    https://github.com/webappsgo/casci
+app_name:      TachyonCI
+official_site: https://tachyonci.cc
+repository:    https://github.com/webappsgo/tachyonci
 
 ## Business logic
 
 ### Product scope & non-goals
 
-CASCI must:
+TachyonCI must:
 - Run as a single static binary with no required external services (embedded
   database by default; external database is opt-in, and when present the
   database — not a config file — is the source of truth).
@@ -49,13 +50,13 @@ CASCI must:
   for thousands of concurrent WebSocket connections and tens of thousands of
   builds/day on larger clusters.
 
-CASCI must NOT:
+TachyonCI must NOT:
 - Require a plugin system to add functionality — plugin-equivalent behavior
   is implemented natively in the binary, not loaded from external code.
 - Require any config file to be hand-edited for normal operation.
-- Aggregate or bill for users' own cloud/infrastructure costs — CASCI
+- Aggregate or bill for users' own cloud/infrastructure costs — TachyonCI
   provides the base platform; a user's own cloud accounts are used and paid
-  for directly by that user, with no bill aggregation by CASCI.
+  for directly by that user, with no bill aggregation by TachyonCI.
 
 ### Compatibility requirements
 
@@ -77,7 +78,7 @@ CASCI must NOT:
   - Azure Pipelines (multi-stage, templates) — 99%
   - Bitbucket Pipelines (pipes) — 90%
   - Drone CI, Buildkite — 95% · Tekton, Woodpecker — 90% · CodeFresh — 85%
-  - If a repository has none of the above, CASCI must be able to
+  - If a repository has none of the above, TachyonCI must be able to
     auto-generate a pipeline from project detection.
 - **Cloud providers** — must support provisioning/destroying build capacity
   on AWS, Google Cloud, Azure, and Oracle Cloud, plus on-demand hourly/burst
@@ -121,9 +122,9 @@ CASCI must NOT:
   secrets must never appear in logs or build artifacts, must be injected
   just-in-time, and must be cleaned up automatically after use.
 - **User-supplied infrastructure is trusted only for that user** — cloud
-  credentials, private servers, and storage a user connects to CASCI are
+  credentials, private servers, and storage a user connects to TachyonCI are
   used exclusively for that user's builds and are never accessible to other
-  tenants or to CASCI operators outside the scope the user granted.
+  tenants or to TachyonCI operators outside the scope the user granted.
 - Every build's output must be verifiable: binaries are signed, dependencies
   get an SBOM, and every build is scanned for vulnerabilities, secrets, and
   license issues by default (with a configurable block-on-critical policy).
@@ -131,7 +132,7 @@ CASCI must NOT:
 ### Spending & budget controls
 
 - Users set their own monthly and per-provider spending limits for
-  cloud/hourly infrastructure they connect; CASCI must check budget before
+  cloud/hourly infrastructure they connect; TachyonCI must check budget before
   provisioning and must offer an emergency "destroy all hourly instances"
   control. Because provider billing APIs lag in real time, budget
   enforcement is explicitly best-effort, not a hard guarantee, and this
@@ -149,7 +150,7 @@ CASCI must NOT:
 - Repository content, pipeline files, build scripts, dependencies, webhook payloads, and build outputs are untrusted input, including when supplied by a user's own repository.
 - Each user's cloud accounts, private servers, storage, and optional databases are trusted only for that user's builds. Their credentials and resulting resources are not shared with other users or used outside the scope the user granted.
 - Git hosting and CI compatibility protocols, cloud APIs, hourly compute providers, user-supplied servers, and user-supplied storage are external dependencies. Their outages or rejected requests must not be reported as successful operations or weaken user/data isolation. Capacity provisioning must not proceed when provider authorization or the budget pre-check fails; a provider's delayed billing data means budget enforcement remains best-effort as stated above.
-- CASCI does not aggregate or bill users for their infrastructure charges. Users pay their providers directly.
+- TachyonCI does not aggregate or bill users for their infrastructure charges. Users pay their providers directly.
 
 ### Threat model & abuse cases
 
@@ -166,7 +167,7 @@ CASCI must NOT:
 
 ### API routes
 
-These are CASCI product routes beyond the common server routes defined by AI.md. User-owned resources require the owning user's authentication; server-wide administration routes require a server administrator. Requests and responses use the canonical API envelopes defined by AI.md.
+These are TachyonCI product routes beyond the common server routes defined by AI.md. User-owned resources require the owning user's authentication; server-wide administration routes require a server administrator. Requests and responses use the canonical API envelopes defined by AI.md.
 
 | Method | Path | Auth | Purpose and request/response summary | GraphQL field |
 |---|---|---|---|---|
@@ -235,7 +236,7 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | GET, POST | `/users/security/sessions` | User session; POST requires CSRF | Review API sessions and revoke one session from a standard HTML form. | - (Authenticated) |
 ### Page routes
 
-These are CASCI product pages and their HTML form actions beyond the common template routes in AI.md. Session-authenticated mutations use CSRF-protected `POST` forms; the deletion-status capability URL uses its scoped capability for status reads and refreshes. JavaScript-enhanced APIs are documented separately above.
+These are TachyonCI product pages and their HTML form actions beyond the common template routes in AI.md. Session-authenticated mutations use CSRF-protected `POST` forms; the deletion-status capability URL uses its scoped capability for status reads and refreshes. JavaScript-enhanced APIs are documented separately above.
 
 | Path | Method | Description | Paired API route |
 |---|---|---|---|

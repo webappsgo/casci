@@ -11,9 +11,9 @@ When `server.baseurl` is configured, prepend that prefix to API routes (for
 example, `/casci/api/v1/projects`). Trusted reverse-proxy prefix headers use the
 same precedence and trust rules described in
 [Public URL resolution](configuration.md#public-url-resolution).
-`GET https://casci.casapps.us/api/{api_version}` returns the discovery envelope. The slash form
-`GET https://casci.casapps.us/api/{api_version}/` returns the API version information envelope.
-`GET https://casci.casapps.us/api/autodiscover` provides the public discovery document. Some machine
+`GET https://YOUR_SERVER/api/{api_version}` returns the discovery envelope. The slash form
+`GET https://YOUR_SERVER/api/{api_version}/` returns the API version information envelope.
+`GET https://YOUR_SERVER/api/autodiscover` provides the public discovery document. Some machine
 routes have unversioned aliases.
 
 ## Frontend response formats
@@ -33,7 +33,7 @@ Native API handlers accept an account's opaque bearer API token in the
 Authorization: Bearer <bearer-token>
 ```
 
-Browser middleware accepts the matching CASCI session cookie on browser routes.
+Browser middleware accepts the matching TachyonCI session cookie on browser routes.
 API login returns a revocable, role-scoped `adm_` or `usr_` token and does not
 set a cookie. MCP accepts only the bearer header.
 Login is public. Registration is mounted only when `server.users.enabled` is
@@ -55,21 +55,21 @@ full policy.
 
 ## Admin page management
 
-Announcements are managed at `https://casci.casapps.us/api/{api_version}/server/{admin_path}/announcements` with an administrator bearer token. `GET` returns `data.web.announcements`. `PATCH` replaces the full object with `{ "web": { "announcements": { "enabled": true, "messages": [...] } } }`; each message contains `id`, `type`, `title`, `message`, `start`, `end`, and `dismissible`. IDs must be unique, timestamps must be valid increasing UTC RFC 3339 values, and invalid settings return 422.
+Announcements are managed at `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/announcements` with an administrator bearer token. `GET` returns `data.web.announcements`. `PATCH` replaces the full object with `{ "web": { "announcements": { "enabled": true, "messages": [...] } } }`; each message contains `id`, `type`, `title`, `message`, `start`, `end`, and `dismissible`. IDs must be unique, timestamps must be valid increasing UTC RFC 3339 values, and invalid settings return 422.
 
-Page management uses `https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages` and
-requires an administrator bearer token. `GET https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages` lists the API-managed pages.
-Each page can be read with `GET https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages/{page}`; supported page names are
+Page management uses `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/pages` and
+requires an administrator bearer token. `GET https://YOUR_SERVER/api/{api_version}/server/{admin_path}/pages` lists the API-managed pages.
+Each page can be read with `GET https://YOUR_SERVER/api/{api_version}/server/{admin_path}/pages/{page}`; supported page names are
 `about`, `privacy`, `terms`, `contact`, and `help`. Footer has dedicated
-`GET` and `PATCH https://casci.casapps.us/api/{api_version}/server/{admin_path}/footer`
+`GET` and `PATCH https://YOUR_SERVER/api/{api_version}/server/{admin_path}/footer`
 routes. `GET` returns the stored HTML and sanitized/rendered preview. `PATCH`
 accepts `{ "html": "..." }`; an empty string restores the configured default.
 Page `PATCH` updates content with `{ "format": "md", "body": "..." }`, or contact form settings
 with `{ "settings": { "enabled": true, "captcha": "simple" } }`.
-`DELETE https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages/{page}` removes the About, Privacy, Terms, or Help override and
+`DELETE https://YOUR_SERVER/api/{api_version}/server/{admin_path}/pages/{page}` removes the About, Privacy, Terms, or Help override and
 restores its built-in content. Footer reset is available from its CSRF-protected
 server-rendered editor; Contact settings do not have a reset operation.
-`POST https://casci.casapps.us/api/{api_version}/server/{admin_path}/pages/{page}/preview` accepts the same `format` and `body` fields and
+`POST https://YOUR_SERVER/api/{api_version}/server/{admin_path}/pages/{page}/preview` accepts the same `format` and `body` fields and
 returns the raw input, sanitized HTML, and whether sanitization changed the
 content without saving it. Page bodies are limited to
 256 KiB. API content updates accept the documented `md`, `html`, or `txt`
@@ -87,7 +87,7 @@ descriptor in `details.captcha`.
 
 ## Public contact submissions
 
-`GET https://casci.casapps.us/api/{api_version}/server/contact` returns the offered types, field
+`GET https://YOUR_SERVER/api/{api_version}/server/contact` returns the offered types, field
 constraints, a CAPTCHA descriptor, and a signed `form_token`. Post the selected
 type's fields, the token, and its CAPTCHA proof back to the same path. A valid
 first post returns a review summary, `review_token`, a fresh `form_token`, and
@@ -113,243 +113,243 @@ and the security event currently records `notified=false`.
 
 | Method | Path | Access | Behavior |
 |--------|------|--------|----------|
-| GET | `https://casci.casapps.us/api/{api_version}` | Public | API discovery envelope; same data as `https://casci.casapps.us/api/autodiscover` |
-| GET | `https://casci.casapps.us/api/v1/server/healthz` | Public | JSON health response |
-| GET | `https://casci.casapps.us/api/healthz` | Public alias | Same health handler |
-| GET | `https://casci.casapps.us/readyz` | Public | Readiness handler |
-| GET | `https://casci.casapps.us/livez` | Public | Liveness handler |
-| GET | `https://casci.casapps.us/api/v1/server/help` | Public | Help JSON and registered help pages |
-| GET | `https://casci.casapps.us/api/v1/server/help/mcp` | Public | MCP connection details, tools, and project text |
-| GET | `https://casci.casapps.us/api/v1/server/security` | Public | Security contact channels, policy and acknowledgment URLs, and PGP availability |
-| GET, HEAD | `https://casci.casapps.us/.well-known/pgp-key.asc` | Public | Download the ASCII-armored project public key as `application/pgp-keys`; returns `404` until a keypair has been generated |
-| GET | `https://casci.casapps.us/api/v1/server/security/policy` | Public | Built-in coordinated disclosure policy in Markdown |
-| GET | `https://casci.casapps.us/api/v1/server/security/thanks` | Public | Credited researcher acknowledgments |
-| GET, POST | `https://casci.casapps.us/api/v1/server/preferences` | Public | Preference API handler |
-| POST | `https://casci.casapps.us/server/consent` | Public HTML form with CSRF token | Save accept, decline, or granular cookie consent |
-| POST | `https://casci.casapps.us/server/ccpa` | Public HTML form with CSRF token; available when `server.privacy.data.sold` is true | Set the sale or sharing opt-out |
-| GET | `https://casci.casapps.us/api/v1/server/preferences/sync` | Public | Export the current preference snapshot |
-| GET | `https://casci.casapps.us/api/v1/server/preferences/sync/import` | Public | Import preferences from the URL query parameters |
-| POST | `https://casci.casapps.us/api/v1/server/auth/register` | Public when multi-user mode is enabled and registration is open | Register a regular-user account |
-| POST | `https://casci.casapps.us/api/v1/server/auth/login` | Public | Authenticate a server administrator or enabled regular user; returns a revocable 24-hour `adm_` or `usr_` Bearer API token named `login` and sets no cookie |
-| GET | `https://casci.casapps.us/api/v1/server/auth/check` | Public; Bearer token required | Validate an administrator or user credential and return `data.kind` (`operator` or `user`) without returning the token; invalid or missing credentials return 401 |
-| POST | `https://casci.casapps.us/api/v1/server/auth/logout` | Bearer token | Revoke the login API token |
-| POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial login token | Complete TOTP or recovery-code verification |
-| POST | `https://casci.casapps.us/api/v1/server/auth/refresh` | Authenticated | Refresh a supported signed session token |
-| POST | `https://casci.casapps.us/api/v1/server/auth/password/forgot` | Public, rate-limited | Request password reset instructions without revealing whether the email exists |
-| POST | `https://casci.casapps.us/api/v1/server/auth/password/reset` | One-time reset token | Set a new password and consume the reset token |
-| GET, POST | `https://casci.casapps.us/api/v1/server/auth/activate/{token}` | Public one-time activation token | Validate without consuming, then set the password and consume the token; invalid tokens return the generic `404 INVALID_ACTIVATION` |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Server Admin bearer token | Create a `pending_activation` user with role `user` or `moderator`; response includes a masked email and the activation URL only when email delivery is unavailable |
-| POST | `https://casci.casapps.us/api/v1/server/auth/username/forgot` | Public, rate-limited | Request a username reminder without revealing whether the email exists |
-| POST | `https://casci.casapps.us/api/v1/server/auth/verify` | One-time verification token | Verify the account email address |
-| GET, POST | `https://casci.casapps.us/server/auth/verify/{token}` | Public one-time verification token | GET validates and displays a confirmation form without consuming the token; CSRF-protected POST consumes it |
-| GET | `https://casci.casapps.us/api/v1/server/auth/oidc/{provider}` | Public | Begin browser OIDC authorization with state, nonce, and PKCE |
-| GET | `https://casci.casapps.us/server/auth/oidc/{provider}/callback` | OIDC provider callback | Validate state/nonce, exchange the code, and establish or complete external account linking |
-| POST | `https://casci.casapps.us/api/v1/server/auth/oidc/{provider}/callback` | Public, one-time request ID | Poll an API-mode OIDC login transaction and consume its session result |
-| GET, POST | `https://casci.casapps.us/server/auth/ldap/{provider}` | Public; browser POST uses CSRF | Authenticate through a configured LDAP provider and establish or link an account |
-| POST | `https://casci.casapps.us/api/v1/server/auth/ldap/{provider}` | Public | Authenticate through a configured LDAP provider using JSON |
-| GET | `https://casci.casapps.us/server/auth/saml/{provider}` | Public | Start browser SAML sign-in |
-| POST | `https://casci.casapps.us/server/auth/saml/{provider}/acs` | SAML IdP response | Validate the signed assertion and establish or link an account |
-| GET | `https://casci.casapps.us/server/auth/saml/{provider}/metadata` | Public | Publish this provider's SAML service-provider metadata |
-| GET, POST | `https://casci.casapps.us/server/auth/saml/{provider}/slo/callback` | SAML IdP logout response | Complete service-provider initiated SAML logout |
-| GET | `https://casci.casapps.us/api/v1/server/auth/saml/{provider}` | Public | Start API-mode SAML sign-in |
-| POST | `https://casci.casapps.us/api/v1/server/auth/saml/{provider}/exchange` | Public, one-time request ID | Poll an API-mode SAML login transaction and consume its session result |
-| POST | `https://casci.casapps.us/api/v1/server/auth/external/username` | One-time pending identity | Confirm the local username for an external account link |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/user/{token}` | One-time invite code | Validate or accept a regular-user invitation; POST atomically creates a temporary-password account and consumes the invite |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/auth/invite/server/{token}` | One-time invite code | Validate or accept a server-administrator invitation; POST atomically creates a temporary-password account and consumes the invite |
-| POST | `https://casci.casapps.us/api/v1/server/reports/{name}` | Public, anonymous, rate-limited | Accept allow-listed browser telemetry, sanitize it, and write only to operational logs; success returns 204 |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/setup` | Setup-token Bearer | Report setup requirement and primary-account recovery status |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/verify` | Setup-token Bearer | Verify the one-time first-run setup token; the token is never sent in the JSON body |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/account` | Setup-token Bearer | Create the primary administrator; the API token is issued separately by the next setup step |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/token` | Setup-token Bearer | Generate or replace the one-time `adm_` API token. The token is returned only in this response; retrying before setup advances revokes the previous value and returns a replacement |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/config` | Setup-token Bearer | Save server configuration |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/security` | Setup-token Bearer | Save backup-encryption settings and choose optional TOTP enrollment |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/setup` | Setup-token Bearer | Begin setup-scoped TOTP enrollment without a current-password check |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/verify` | Setup-token Bearer | Verify the TOTP code and return one-time recovery keys plus an acknowledgment ID |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/totp/recovery-keys/ack` | Setup-token Bearer | Acknowledge recovery keys with `{ "acknowledgement_id", "acknowledged": true }` and activate TOTP |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/services` | Setup-token Bearer | Configure optional services |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/setup/complete` | Setup-token Bearer | Complete the first-run setup after the required steps are saved |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile` | Administrator bearer token | Read the authenticated administrator profile |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile` | Administrator bearer token | Update the account email after current-password verification |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/password` | Administrator bearer token | Change the administrator password after current-password verification |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security` | Administrator session | Read TOTP, passkey, and recovery-code status |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Administrator session | Start TOTP enrollment after current-password verification; return the secret and provisioning URI |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Administrator session | Verify TOTP and return one-time recovery codes; a separate acknowledgment enables TOTP |
-| POST | `https://casci.casapps.us/server/{admin_path}/{admin_username}/profile/security` | Administrator session + CSRF | Disable TOTP after verifying a current TOTP or recovery code |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Administrator session | Verify the current password and begin WebAuthn registration |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Administrator session | Finish WebAuthn registration; first enrollment returns one-time recovery codes pending acknowledgment; the security page also posts rename/revoke actions here |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/sessions` | Administrator session or bearer token | List only the authenticated administrator's active sessions, including the current-session marker and request metadata |
-| DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/{admin_username}/profile/security/sessions/{id}` | Administrator session + CSRF or bearer token | Revoke one of the authenticated administrator's other sessions; the current session cannot be revoked |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/network` | Server administrator bearer token | Read listener, TLS, trusted-proxy, Tor, and I2P status |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/network` | Server administrator bearer token | Update listener address, port, and trusted proxies; address or port changes require a restart |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/network/geoip` | Server administrator bearer token | Read country deny/allow policy and GeoIP database status |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/network/geoip` | Server administrator bearer token | Update the deny-only GeoIP country policy |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/network/geoip/update` | Server administrator bearer token | Queue a single GeoIP database refresh; returns 202 while work runs |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports` | Server administrator bearer token | List filtered, paginated report metadata without report bodies; accepts `status`, `limit`, and `offset` |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Read one decrypted report; access is audited |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, public report limits, the root health alias, and read-only well-known metadata |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings, including `healthz.root.enabled`, while preserving omitted fields |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/privacy` | Server administrator bearer token | Read or partially update supported privacy and consent settings while preserving omitted fields; updates are validated, persisted to `server.d/privacy.yml`, and audited by changed key |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots` | Server administrator bearer token | Read or update crawler allow/deny paths and generated preview |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots/preview` | Server administrator bearer token | Read the generated robots.txt document |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security` | Server administrator bearer token | Read or update security.txt contact projection and expiry |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security/preview` | Server administrator bearer token | Read the generated security.txt document |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/well-known` | Server administrator bearer token | Read implemented well-known entry metadata, including operator-file source for the supported security.txt and llms.txt overrides, or update canonical security.txt contact and expiry inputs |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/well-known/preview/{name}` | Server administrator bearer token | Preview the exact served body for an implemented `security.txt`, `llms.txt`, or available `pgp-key.asc` entry; unknown names return `404` |
-| POST | `https://casci.casapps.us/api/v1/server/auth/passkey/challenge` | Public | Request a primary-login or partial-session passkey challenge |
-| POST | `https://casci.casapps.us/api/v1/server/auth/passkey/verify` | Public | Verify a passkey and issue an administrator session |
-| POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
-| POST | `https://casci.casapps.us/api/v1/server/auth/recovery/use` | Partial administrator session | Complete login with a one-time recovery code |
+| GET | `https://YOUR_SERVER/api/{api_version}` | Public | API discovery envelope; same data as `https://YOUR_SERVER/api/autodiscover` |
+| GET | `https://YOUR_SERVER/api/v1/server/healthz` | Public | JSON health response |
+| GET | `https://YOUR_SERVER/api/healthz` | Public alias | Same health handler |
+| GET | `https://YOUR_SERVER/readyz` | Public | Readiness handler |
+| GET | `https://YOUR_SERVER/livez` | Public | Liveness handler |
+| GET | `https://YOUR_SERVER/api/v1/server/help` | Public | Help JSON and registered help pages |
+| GET | `https://YOUR_SERVER/api/v1/server/help/mcp` | Public | MCP connection details, tools, and project text |
+| GET | `https://YOUR_SERVER/api/v1/server/security` | Public | Security contact channels, policy and acknowledgment URLs, and PGP availability |
+| GET, HEAD | `https://YOUR_SERVER/.well-known/pgp-key.asc` | Public | Download the ASCII-armored project public key as `application/pgp-keys`; returns `404` until a keypair has been generated |
+| GET | `https://YOUR_SERVER/api/v1/server/security/policy` | Public | Built-in coordinated disclosure policy in Markdown |
+| GET | `https://YOUR_SERVER/api/v1/server/security/thanks` | Public | Credited researcher acknowledgments |
+| GET, POST | `https://YOUR_SERVER/api/v1/server/preferences` | Public | Preference API handler |
+| POST | `https://YOUR_SERVER/server/consent` | Public HTML form with CSRF token | Save accept, decline, or granular cookie consent |
+| POST | `https://YOUR_SERVER/server/ccpa` | Public HTML form with CSRF token; available when `server.privacy.data.sold` is true | Set the sale or sharing opt-out |
+| GET | `https://YOUR_SERVER/api/v1/server/preferences/sync` | Public | Export the current preference snapshot |
+| GET | `https://YOUR_SERVER/api/v1/server/preferences/sync/import` | Public | Import preferences from the URL query parameters |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/register` | Public when multi-user mode is enabled and registration is open | Register a regular-user account |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/login` | Public | Authenticate a server administrator or enabled regular user; returns a revocable 24-hour `adm_` or `usr_` Bearer API token named `login` and sets no cookie |
+| GET | `https://YOUR_SERVER/api/v1/server/auth/check` | Public; Bearer token required | Validate an administrator or user credential and return `data.kind` (`operator` or `user`) without returning the token; invalid or missing credentials return 401 |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/logout` | Bearer token | Revoke the login API token |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/2fa` | Partial login token | Complete TOTP or recovery-code verification |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/refresh` | Authenticated | Refresh a supported signed session token |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/password/forgot` | Public, rate-limited | Request password reset instructions without revealing whether the email exists |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/password/reset` | One-time reset token | Set a new password and consume the reset token |
+| GET, POST | `https://YOUR_SERVER/api/v1/server/auth/activate/{token}` | Public one-time activation token | Validate without consuming, then set the password and consume the token; invalid tokens return the generic `404 INVALID_ACTIVATION` |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users` | Server Admin bearer token | Create a `pending_activation` user with role `user` or `moderator`; response includes a masked email and the activation URL only when email delivery is unavailable |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/username/forgot` | Public, rate-limited | Request a username reminder without revealing whether the email exists |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/verify` | One-time verification token | Verify the account email address |
+| GET, POST | `https://YOUR_SERVER/server/auth/verify/{token}` | Public one-time verification token | GET validates and displays a confirmation form without consuming the token; CSRF-protected POST consumes it |
+| GET | `https://YOUR_SERVER/api/v1/server/auth/oidc/{provider}` | Public | Begin browser OIDC authorization with state, nonce, and PKCE |
+| GET | `https://YOUR_SERVER/server/auth/oidc/{provider}/callback` | OIDC provider callback | Validate state/nonce, exchange the code, and establish or complete external account linking |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/oidc/{provider}/callback` | Public, one-time request ID | Poll an API-mode OIDC login transaction and consume its session result |
+| GET, POST | `https://YOUR_SERVER/server/auth/ldap/{provider}` | Public; browser POST uses CSRF | Authenticate through a configured LDAP provider and establish or link an account |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/ldap/{provider}` | Public | Authenticate through a configured LDAP provider using JSON |
+| GET | `https://YOUR_SERVER/server/auth/saml/{provider}` | Public | Start browser SAML sign-in |
+| POST | `https://YOUR_SERVER/server/auth/saml/{provider}/acs` | SAML IdP response | Validate the signed assertion and establish or link an account |
+| GET | `https://YOUR_SERVER/server/auth/saml/{provider}/metadata` | Public | Publish this provider's SAML service-provider metadata |
+| GET, POST | `https://YOUR_SERVER/server/auth/saml/{provider}/slo/callback` | SAML IdP logout response | Complete service-provider initiated SAML logout |
+| GET | `https://YOUR_SERVER/api/v1/server/auth/saml/{provider}` | Public | Start API-mode SAML sign-in |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/saml/{provider}/exchange` | Public, one-time request ID | Poll an API-mode SAML login transaction and consume its session result |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/external/username` | One-time pending identity | Confirm the local username for an external account link |
+| GET, POST | `https://YOUR_SERVER/api/{api_version}/server/auth/invite/user/{token}` | One-time invite code | Validate or accept a regular-user invitation; POST atomically creates a temporary-password account and consumes the invite |
+| GET, POST | `https://YOUR_SERVER/api/{api_version}/server/auth/invite/server/{token}` | One-time invite code | Validate or accept a server-administrator invitation; POST atomically creates a temporary-password account and consumes the invite |
+| POST | `https://YOUR_SERVER/api/v1/server/reports/{name}` | Public, anonymous, rate-limited | Accept allow-listed browser telemetry, sanitize it, and write only to operational logs; success returns 204 |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup` | Setup-token Bearer | Report setup requirement and primary-account recovery status |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/verify` | Setup-token Bearer | Verify the one-time first-run setup token; the token is never sent in the JSON body |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/account` | Setup-token Bearer | Create the primary administrator; the API token is issued separately by the next setup step |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/token` | Setup-token Bearer | Generate or replace the one-time `adm_` API token. The token is returned only in this response; retrying before setup advances revokes the previous value and returns a replacement |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/config` | Setup-token Bearer | Save server configuration |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/security` | Setup-token Bearer | Save backup-encryption settings and choose optional TOTP enrollment |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/totp/setup` | Setup-token Bearer | Begin setup-scoped TOTP enrollment without a current-password check |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/totp/verify` | Setup-token Bearer | Verify the TOTP code and return one-time recovery keys plus an acknowledgment ID |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/totp/recovery-keys/ack` | Setup-token Bearer | Acknowledge recovery keys with `{ "acknowledgement_id", "acknowledged": true }` and activate TOTP |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/services` | Setup-token Bearer | Configure optional services |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/setup/complete` | Setup-token Bearer | Complete the first-run setup after the required steps are saved |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile` | Administrator bearer token | Read the authenticated administrator profile |
+| PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile` | Administrator bearer token | Update the account email after current-password verification |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/password` | Administrator bearer token | Change the administrator password after current-password verification |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security` | Administrator session | Read TOTP, passkey, and recovery-code status |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Administrator session | Start TOTP enrollment after current-password verification; return the secret and provisioning URI |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Administrator session | Verify TOTP and return one-time recovery codes; a separate acknowledgment enables TOTP |
+| POST | `https://YOUR_SERVER/server/{admin_path}/{admin_username}/profile/security` | Administrator session + CSRF | Disable TOTP after verifying a current TOTP or recovery code |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Administrator session | Verify the current password and begin WebAuthn registration |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Administrator session | Finish WebAuthn registration; first enrollment returns one-time recovery codes pending acknowledgment; the security page also posts rename/revoke actions here |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security/sessions` | Administrator session or bearer token | List only the authenticated administrator's active sessions, including the current-session marker and request metadata |
+| DELETE | `https://YOUR_SERVER/api/v1/server/{admin_path}/{admin_username}/profile/security/sessions/{id}` | Administrator session + CSRF or bearer token | Revoke one of the authenticated administrator's other sessions; the current session cannot be revoked |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/network` | Server administrator bearer token | Read listener, TLS, trusted-proxy, Tor, and I2P status |
+| PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/network` | Server administrator bearer token | Update listener address, port, and trusted proxies; address or port changes require a restart |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/network/geoip` | Server administrator bearer token | Read country deny/allow policy and GeoIP database status |
+| PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/network/geoip` | Server administrator bearer token | Update the deny-only GeoIP country policy |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/network/geoip/update` | Server administrator bearer token | Queue a single GeoIP database refresh; returns 202 while work runs |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/reports` | Server administrator bearer token | List filtered, paginated report metadata without report bodies; accepts `status`, `limit`, and `offset` |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Read one decrypted report; access is audited |
+| PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, public report limits, the root health alias, and read-only well-known metadata |
+| PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings, including `healthz.root.enabled`, while preserving omitted fields |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/privacy` | Server administrator bearer token | Read or partially update supported privacy and consent settings while preserving omitted fields; updates are validated, persisted to `server.d/privacy.yml`, and audited by changed key |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/web/robots` | Server administrator bearer token | Read or update crawler allow/deny paths and generated preview |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/web/robots/preview` | Server administrator bearer token | Read the generated robots.txt document |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/web/security` | Server administrator bearer token | Read or update security.txt contact projection and expiry |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/web/security/preview` | Server administrator bearer token | Read the generated security.txt document |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/web/well-known` | Server administrator bearer token | Read implemented well-known entry metadata, including operator-file source for the supported security.txt and llms.txt overrides, or update canonical security.txt contact and expiry inputs |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/web/well-known/preview/{name}` | Server administrator bearer token | Preview the exact served body for an implemented `security.txt`, `llms.txt`, or available `pgp-key.asc` entry; unknown names return `404` |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/passkey/challenge` | Public | Request a primary-login or partial-session passkey challenge |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/passkey/verify` | Public | Verify a passkey and issue an administrator session |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
+| POST | `https://YOUR_SERVER/api/v1/server/auth/recovery/use` | Partial administrator session | Complete login with a one-time recovery code |
 
-The HTML login page is `https://casci.casapps.us/server/auth/login`; password-reset, direct-account-activation, and email-verification forms are served at `/server/auth/password/reset/{token}`, `/server/auth/activate/{token}`, and `/server/auth/verify/{token}`. Their GET requests validate tokens without consuming them; CSRF-protected POST requests consume each token atomically with the account change. The registration page is
-`https://casci.casapps.us/server/auth/register` when regular-user accounts are enabled and public
+The HTML login page is `https://YOUR_SERVER/server/auth/login`; password-reset, direct-account-activation, and email-verification forms are served at `/server/auth/password/reset/{token}`, `/server/auth/activate/{token}`, and `/server/auth/verify/{token}`. Their GET requests validate tokens without consuming them; CSRF-protected POST requests consume each token atomically with the account change. The registration page is
+`https://YOUR_SERVER/server/auth/register` when regular-user accounts are enabled and public
 registration is open. Administrator accounts can use a passkey as a primary
 credential. Accounts requiring a second factor continue
-at `https://casci.casapps.us/server/auth/2fa`, which accepts TOTP, a passkey, or a one-time recovery
+at `https://YOUR_SERVER/server/auth/2fa`, which accepts TOTP, a passkey, or a one-time recovery
 code. Passkey ceremonies use short-lived, one-use server-side challenges. The
-`https://casci.casapps.us/healthz` root alias is
+`https://YOUR_SERVER/healthz` root alias is
 disabled unless `server.healthz.root.enabled` is true.
 Password recovery and invitation acceptance also have no-JavaScript browser
-pages at `https://casci.casapps.us/server/auth/password/forgot`, `https://casci.casapps.us/server/auth/password/reset/{token}`,
-`https://casci.casapps.us/server/auth/activate/{token}`, `https://casci.casapps.us/server/auth/invite/user/{code}`, and `https://casci.casapps.us/server/auth/invite/server/{code}`.
+pages at `https://YOUR_SERVER/server/auth/password/forgot`, `https://YOUR_SERVER/server/auth/password/reset/{token}`,
+`https://YOUR_SERVER/server/auth/activate/{token}`, `https://YOUR_SERVER/server/auth/invite/user/{code}`, and `https://YOUR_SERVER/server/auth/invite/server/{code}`.
 Recovery, activation, and invite codes are stored as hashes, expire, and are redacted from
 request logs. Email-dependent actions require a working SMTP configuration.
 
 Administrator API credentials can be managed from
-`https://casci.casapps.us/server/{admin_path}/security/tokens`. The page creates named credentials,
+`https://YOUR_SERVER/server/{admin_path}/security/tokens`. The page creates named credentials,
 shows each new value once, lists safe metadata, and revokes credentials with a
 CSRF-protected form. The API supports listing, revocation, and one-time
 rotation:
 
 | Method | Path | Access | Behavior |
 |--------|------|--------|----------|
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/tokens` | Administrator bearer token | List safe metadata for active administrator, user, and organization tokens; secret values are never returned |
-| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/tokens/{id}` | Administrator bearer token | Revoke a non-agent token across account types |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/tokens/{id}/rotate` | Administrator bearer token | Replace a token secret, preserving owner, name, scope, and expiry; returns the new value once |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Read masked metadata for the signed-in administrator's `profile` token |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Create or regenerate the caller's `profile` token; returns its new value once and leaves other tokens unchanged |
-| POST | `https://casci.casapps.us/server/{admin_path}/{admin_username}/profile/token` | Administrator session + CSRF + current password | Create or regenerate the caller's `profile` token; redirects to a one-time display and leaves other tokens unchanged |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/tokens` | Administrator bearer token | List safe metadata for active administrator, user, and organization tokens; secret values are never returned |
+| DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/tokens/{id}` | Administrator bearer token | Revoke a non-agent token across account types |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/tokens/{id}/rotate` | Administrator bearer token | Replace a token secret, preserving owner, name, scope, and expiry; returns the new value once |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Read masked metadata for the signed-in administrator's `profile` token |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/profile/token` | Administrator bearer token | Create or regenerate the caller's `profile` token; returns its new value once and leaves other tokens unchanged |
+| POST | `https://YOUR_SERVER/server/{admin_path}/{admin_username}/profile/token` | Administrator session + CSRF + current password | Create or regenerate the caller's `profile` token; redirects to a one-time display and leaves other tokens unchanged |
 
 ## Users
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET, PATCH | `https://casci.casapps.us/api/v1/users` | Authenticated user; reads or updates the caller's own profile |
-| GET, PATCH | `https://casci.casapps.us/api/v1/users/settings` | Authenticated user; read or partially update the flat account resource (`display_name`, `bio`, `location`, `website`, `timezone`) |
-| GET, PATCH | `https://casci.casapps.us/api/v1/users/settings/privacy` | Authenticated user; read or partially update profile visibility and the email-on-public-profile opt-in |
-| GET, PATCH | `https://casci.casapps.us/api/v1/users/settings/appearance` | Authenticated user; read or partially update theme, font size, date/time formats, and reduced motion |
-| GET, POST | `https://casci.casapps.us/api/v1/users/tokens` | Authenticated user; list token metadata or create a named `usr_` token (the value is returned once) |
-| GET, DELETE | `https://casci.casapps.us/api/v1/users/tokens/{token_id}` | Authenticated owner; inspect metadata or immediately revoke a token |
-| POST | `https://casci.casapps.us/api/v1/users/tokens/{token_id}/rotate` | Authenticated owner; replace the token value while preserving its ID, name, scope, and expiry; the new value is returned once and the old value stops working |
-| POST | `https://casci.casapps.us/api/v1/users/security/password` | Authenticated user; verify the current password and change the caller's password |
-| GET | `https://casci.casapps.us/api/v1/users/security/sessions` | Authenticated user; list the caller's active browser/API login sessions with IP, user agent, creation, activity, and expiry metadata |
-| DELETE | `https://casci.casapps.us/api/v1/users/security/sessions/{session_id}` | Authenticated owner; revoke one login session |
-| GET | `https://casci.casapps.us/api/v1/users/security/2fa` | Authenticated user; read TOTP, passkey, and recovery-code status |
-| POST | `https://casci.casapps.us/api/v1/users/security/2fa/start` | Authenticated user; begin TOTP enrollment |
-| POST | `https://casci.casapps.us/api/v1/users/security/2fa/verify` | Authenticated user; verify the pending TOTP code and return one-time recovery keys plus an acknowledgment ID |
-| POST | `https://casci.casapps.us/api/v1/users/security/2fa/disable` | Authenticated user; provide `current_password` and exactly one of `totp_code` or `recovery_key` to disable TOTP; both proofs are checked before the recovery key is consumed |
-| POST | `https://casci.casapps.us/api/v1/users/security/recovery-keys/ack` | Authenticated user; submit `{ "acknowledgement_id": "…", "acknowledged": true }` once to activate the exact pending TOTP or passkey credential |
-| GET | `https://casci.casapps.us/api/v1/users/security/recovery` | Authenticated user; read remaining recovery-code status |
-| POST | `https://casci.casapps.us/api/v1/users/security/recovery/regenerate` | Authenticated user; replace recovery codes and return them once |
-| GET | `https://casci.casapps.us/api/v1/users/security/passkeys` | Authenticated user; list passkeys |
-| POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/start` | Authenticated user; verify the password and receive WebAuthn creation options plus a five-minute `challenge_id` |
-| POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/complete` | Authenticated user; submit `{ "challenge_id", "credential": {…}, "name" }`; receive one-time recovery keys and an acknowledgment ID while the passkey remains pending |
-| DELETE | `https://casci.casapps.us/api/v1/users/security/passkeys/{passkey_id}` | Authenticated owner; revoke one passkey |
-| GET, POST | `https://casci.casapps.us/users/settings` | User session; account settings form; POST is CSRF-protected and redirects with 303 |
-| GET, POST | `https://casci.casapps.us/users/settings/privacy` | User session; profile privacy form; POST is CSRF-protected and redirects with 303 |
-| GET, POST | `https://casci.casapps.us/users/settings/appearance` | User session; appearance form; POST is CSRF-protected and redirects with 303 |
-| GET | `https://casci.casapps.us/users/settings/email` | User session; view account and notification email verification status and preferences |
-| POST | `https://casci.casapps.us/users/settings/email/account` | User session; verify the current password and enrolled second factor (TOTP or passkey), then send a 48-hour verification link; the current address remains active until the new one is verified |
-| POST | `https://casci.casapps.us/users/settings/email/notification` | User session; send a 48-hour verification link for a notification address |
-| POST | `https://casci.casapps.us/users/settings/email/notification/remove` | User session; remove the notification address and pending notification-email links |
-| POST | `https://casci.casapps.us/users/settings/email/use-account` | User session; choose the account email as the notification destination |
-| GET, POST | `https://casci.casapps.us/users/consents` | User session; POST requires CSRF and supports a standard HTML form |
-| GET, PATCH | `https://casci.casapps.us/api/v1/users/consents` | User bearer token; read append-only consent history or append consent updates |
-| POST | `https://casci.casapps.us/api/v1/users/consents/import` | User bearer token; import the caller's percent-encoded cookie consent snapshot |
-| POST | `https://casci.casapps.us/api/v1/users/reauthenticate` | Verify password and enrolled second factor; records a session-bound, 15-minute proof |
-| POST | `https://casci.casapps.us/api/v1/users/reauthenticate/passkey/challenge` | Issue a five-minute, session-bound WebAuthn challenge; cookie-authenticated requests require the CSRF header |
-| POST | `https://casci.casapps.us/api/v1/users/data/export` | Authenticated user; consume fresh identity proof and request an export; returns 202 with a request ID |
-| GET, POST | `https://casci.casapps.us/users/data/export` | User session; request an encrypted export through a CSRF-protected form after current-password and second-factor verification |
-| GET | `https://casci.casapps.us/users/data/export/{request_id}` | Authenticated owner; download a ready export before its seven-day expiry |
-| GET | `https://casci.casapps.us/api/v1/users/data/requests/{request_id}` | Authenticated owner; read export or deletion request state |
-| GET | `https://casci.casapps.us/users/data/requests/{request_id}` | User session; view request status and cancel a queued deletion during its cooling-off period |
-| GET, POST | `https://casci.casapps.us/users/data/requests/{request_id}/status` | Public one-time deletion status form; POST consumes a capability supplied in the body and displays the terminal result once |
-| POST | `https://casci.casapps.us/api/v1/users/data/delete` | Authenticated user; consume fresh identity proof and explicitly confirm deletion; returns 202 |
-| GET, POST | `https://casci.casapps.us/users/data/delete` | User session; review deletion effects and submit an explicit, CSRF-protected confirmation |
-| POST | `https://casci.casapps.us/api/v1/users/data/delete/{request_id}/cancel` | Authenticated owner; cancel a queued deletion during its cooling-off period |
-| GET, POST | `https://casci.casapps.us/users/avatar` | User session; manage Gravatar or upload an image using multipart form data; external avatar URLs are rejected |
-| GET, POST, PATCH, DELETE | `https://casci.casapps.us/api/v1/users/avatar` | Authenticated user; read or set `type` to `gravatar` or `upload`, upload an image as multipart `file`, or reset to Gravatar; external URLs are rejected |
-| GET | `https://casci.casapps.us/users/{username}` | Public profile page; private profiles return 404 unless viewed by their owner |
-| GET | `https://casci.casapps.us/api/v1/users/{username}` | Public; return only fields allowed by profile visibility and preferences |
-| GET | `https://casci.casapps.us/api/v1/users/notifications` | Authenticated user; list the caller's notification-center entries |
-| GET | `https://casci.casapps.us/api/v1/users/notifications/ws` | User bearer token; upgrade to the owner-scoped notification WebSocket |
-| GET | `https://casci.casapps.us/users/notifications/ws` | User session and same-origin `Origin`; upgrade to the owner-scoped notification WebSocket |
-| DELETE | `https://casci.casapps.us/api/v1/users/notifications` | Authenticated user; clear the caller's notification center |
-| POST | `https://casci.casapps.us/api/v1/users/notifications/read-all` | Authenticated user; mark all of the caller's notifications read |
-| POST | `https://casci.casapps.us/api/v1/users/notifications/{notification_id}/read` | Authenticated owner; mark one notification read |
-| GET, PATCH | `https://casci.casapps.us/api/v1/users/notifications/preferences` | Authenticated user; read or update event-level delivery preferences |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/notifications` | Administrator bearer token; read the server-wide notification policy |
-| PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/notifications` | Administrator bearer token; update validated server-wide notification policy fields |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Administrator bearer token; read only the caller's notification history |
-| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Administrator bearer token; clear only the caller's notification center |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/read-all` | Administrator bearer token; mark all of the caller's notifications read |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/{notification_id}/read` | Administrator bearer token; mark one of the caller's notifications read |
-| GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/preferences` | Administrator bearer token; read or update event-level delivery preferences |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/{admin_username}/notifications/ws` | Administrator bearer token; upgrade to the owner-scoped notification WebSocket |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; lists accounts |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; creates a pending user record, emails or returns its single-use activation URL, and lets the user set their password (multi-user mode) |
-| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list user-registration invites or create a username-bound, single-use invite (the raw code is returned once) |
-| GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe user-invite metadata or revoke a user invite |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/admins/invite` | Administrator; create an anonymous server-admin invite and return its one-time URL |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/admins/invites` | Administrator; list only the caller's own admin invites, without URLs or hashes |
-| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/admins/invites/{id}` | Administrator; revoke only the caller's own admin invite (`404` for another admin's invite) |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view masked details, the latest 20 login results, and 30 days of daily API request counts |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/disable` | Administrator; disable login and revoke active sessions |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/enable` | Administrator; enable the account, leaving it `pending_verification` when email verification is required but incomplete |
-| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; body requires `confirm: true`, the exact username, and a 10–500 character reason; disables login, revokes sessions, and returns `202` with the 30-day `purge_after` time |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/sessions/revoke` | Administrator; revoke all active login sessions and return the number revoked |
-| PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/role` | Administrator; assign an existing `user` or `moderator` role |
-| GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email` | Administrator; read safe SMTP settings or partially update nested `smtp` and `from` settings (password is write-only) |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/test` | Administrator; queue a `[TEST]` message to the optional recipient (defaults to the authenticated administrator's email); returns `202` with a masked recipient, `422 RECIPIENT_REQUIRED`, or sanitized `502 EMAIL_DELIVERY_FAILED` |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates` | Administrator; list template names, subjects, account classification, and default/custom status |
-| GET, PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}` | Administrator; read or save a template's plain-text subject and body |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}/preview` | Administrator; render a subject and body with sample data |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}/reset` | Administrator; remove the custom file and return the embedded default |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email/templates/{name}/test` | Administrator; send a `[TEST]` message to the required `to` address with optional unsaved `subject` and `body`; returns `sent_to`, `template`, and the prefixed `subject`; `503` if SMTP is unavailable, `422` for invalid template or recipient input, and `502` for delivery failure |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/users` | Authenticated user; reads or updates the caller's own profile |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/users/settings` | Authenticated user; read or partially update the flat account resource (`display_name`, `bio`, `location`, `website`, `timezone`) |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/users/settings/privacy` | Authenticated user; read or partially update profile visibility and the email-on-public-profile opt-in |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/users/settings/appearance` | Authenticated user; read or partially update theme, font size, date/time formats, and reduced motion |
+| GET, POST | `https://YOUR_SERVER/api/v1/users/tokens` | Authenticated user; list token metadata or create a named `usr_` token (the value is returned once) |
+| GET, DELETE | `https://YOUR_SERVER/api/v1/users/tokens/{token_id}` | Authenticated owner; inspect metadata or immediately revoke a token |
+| POST | `https://YOUR_SERVER/api/v1/users/tokens/{token_id}/rotate` | Authenticated owner; replace the token value while preserving its ID, name, scope, and expiry; the new value is returned once and the old value stops working |
+| POST | `https://YOUR_SERVER/api/v1/users/security/password` | Authenticated user; verify the current password and change the caller's password |
+| GET | `https://YOUR_SERVER/api/v1/users/security/sessions` | Authenticated user; list the caller's active browser/API login sessions with IP, user agent, creation, activity, and expiry metadata |
+| DELETE | `https://YOUR_SERVER/api/v1/users/security/sessions/{session_id}` | Authenticated owner; revoke one login session |
+| GET | `https://YOUR_SERVER/api/v1/users/security/2fa` | Authenticated user; read TOTP, passkey, and recovery-code status |
+| POST | `https://YOUR_SERVER/api/v1/users/security/2fa/start` | Authenticated user; begin TOTP enrollment |
+| POST | `https://YOUR_SERVER/api/v1/users/security/2fa/verify` | Authenticated user; verify the pending TOTP code and return one-time recovery keys plus an acknowledgment ID |
+| POST | `https://YOUR_SERVER/api/v1/users/security/2fa/disable` | Authenticated user; provide `current_password` and exactly one of `totp_code` or `recovery_key` to disable TOTP; both proofs are checked before the recovery key is consumed |
+| POST | `https://YOUR_SERVER/api/v1/users/security/recovery-keys/ack` | Authenticated user; submit `{ "acknowledgement_id": "…", "acknowledged": true }` once to activate the exact pending TOTP or passkey credential |
+| GET | `https://YOUR_SERVER/api/v1/users/security/recovery` | Authenticated user; read remaining recovery-code status |
+| POST | `https://YOUR_SERVER/api/v1/users/security/recovery/regenerate` | Authenticated user; replace recovery codes and return them once |
+| GET | `https://YOUR_SERVER/api/v1/users/security/passkeys` | Authenticated user; list passkeys |
+| POST | `https://YOUR_SERVER/api/v1/users/security/passkeys/registration/start` | Authenticated user; verify the password and receive WebAuthn creation options plus a five-minute `challenge_id` |
+| POST | `https://YOUR_SERVER/api/v1/users/security/passkeys/registration/complete` | Authenticated user; submit `{ "challenge_id", "credential": {…}, "name" }`; receive one-time recovery keys and an acknowledgment ID while the passkey remains pending |
+| DELETE | `https://YOUR_SERVER/api/v1/users/security/passkeys/{passkey_id}` | Authenticated owner; revoke one passkey |
+| GET, POST | `https://YOUR_SERVER/users/settings` | User session; account settings form; POST is CSRF-protected and redirects with 303 |
+| GET, POST | `https://YOUR_SERVER/users/settings/privacy` | User session; profile privacy form; POST is CSRF-protected and redirects with 303 |
+| GET, POST | `https://YOUR_SERVER/users/settings/appearance` | User session; appearance form; POST is CSRF-protected and redirects with 303 |
+| GET | `https://YOUR_SERVER/users/settings/email` | User session; view account and notification email verification status and preferences |
+| POST | `https://YOUR_SERVER/users/settings/email/account` | User session; verify the current password and enrolled second factor (TOTP or passkey), then send a 48-hour verification link; the current address remains active until the new one is verified |
+| POST | `https://YOUR_SERVER/users/settings/email/notification` | User session; send a 48-hour verification link for a notification address |
+| POST | `https://YOUR_SERVER/users/settings/email/notification/remove` | User session; remove the notification address and pending notification-email links |
+| POST | `https://YOUR_SERVER/users/settings/email/use-account` | User session; choose the account email as the notification destination |
+| GET, POST | `https://YOUR_SERVER/users/consents` | User session; POST requires CSRF and supports a standard HTML form |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/users/consents` | User bearer token; read append-only consent history or append consent updates |
+| POST | `https://YOUR_SERVER/api/v1/users/consents/import` | User bearer token; import the caller's percent-encoded cookie consent snapshot |
+| POST | `https://YOUR_SERVER/api/v1/users/reauthenticate` | Verify password and enrolled second factor; records a session-bound, 15-minute proof |
+| POST | `https://YOUR_SERVER/api/v1/users/reauthenticate/passkey/challenge` | Issue a five-minute, session-bound WebAuthn challenge; cookie-authenticated requests require the CSRF header |
+| POST | `https://YOUR_SERVER/api/v1/users/data/export` | Authenticated user; consume fresh identity proof and request an export; returns 202 with a request ID |
+| GET, POST | `https://YOUR_SERVER/users/data/export` | User session; request an encrypted export through a CSRF-protected form after current-password and second-factor verification |
+| GET | `https://YOUR_SERVER/users/data/export/{request_id}` | Authenticated owner; download a ready export before its seven-day expiry |
+| GET | `https://YOUR_SERVER/api/v1/users/data/requests/{request_id}` | Authenticated owner; read export or deletion request state |
+| GET | `https://YOUR_SERVER/users/data/requests/{request_id}` | User session; view request status and cancel a queued deletion during its cooling-off period |
+| GET, POST | `https://YOUR_SERVER/users/data/requests/{request_id}/status` | Public one-time deletion status form; POST consumes a capability supplied in the body and displays the terminal result once |
+| POST | `https://YOUR_SERVER/api/v1/users/data/delete` | Authenticated user; consume fresh identity proof and explicitly confirm deletion; returns 202 |
+| GET, POST | `https://YOUR_SERVER/users/data/delete` | User session; review deletion effects and submit an explicit, CSRF-protected confirmation |
+| POST | `https://YOUR_SERVER/api/v1/users/data/delete/{request_id}/cancel` | Authenticated owner; cancel a queued deletion during its cooling-off period |
+| GET, POST | `https://YOUR_SERVER/users/avatar` | User session; manage Gravatar or upload an image using multipart form data; external avatar URLs are rejected |
+| GET, POST, PATCH, DELETE | `https://YOUR_SERVER/api/v1/users/avatar` | Authenticated user; read or set `type` to `gravatar` or `upload`, upload an image as multipart `file`, or reset to Gravatar; external URLs are rejected |
+| GET | `https://YOUR_SERVER/users/{username}` | Public profile page; private profiles return 404 unless viewed by their owner |
+| GET | `https://YOUR_SERVER/api/v1/users/{username}` | Public; return only fields allowed by profile visibility and preferences |
+| GET | `https://YOUR_SERVER/api/v1/users/notifications` | Authenticated user; list the caller's notification-center entries |
+| GET | `https://YOUR_SERVER/api/v1/users/notifications/ws` | User bearer token; upgrade to the owner-scoped notification WebSocket |
+| GET | `https://YOUR_SERVER/users/notifications/ws` | User session and same-origin `Origin`; upgrade to the owner-scoped notification WebSocket |
+| DELETE | `https://YOUR_SERVER/api/v1/users/notifications` | Authenticated user; clear the caller's notification center |
+| POST | `https://YOUR_SERVER/api/v1/users/notifications/read-all` | Authenticated user; mark all of the caller's notifications read |
+| POST | `https://YOUR_SERVER/api/v1/users/notifications/{notification_id}/read` | Authenticated owner; mark one notification read |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/users/notifications/preferences` | Authenticated user; read or update event-level delivery preferences |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/notifications` | Administrator bearer token; read the server-wide notification policy |
+| PATCH | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/notifications` | Administrator bearer token; update validated server-wide notification policy fields |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Administrator bearer token; read only the caller's notification history |
+| DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Administrator bearer token; clear only the caller's notification center |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/notifications/read-all` | Administrator bearer token; mark all of the caller's notifications read |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/notifications/{notification_id}/read` | Administrator bearer token; mark one of the caller's notifications read |
+| GET, PATCH | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/notifications/preferences` | Administrator bearer token; read or update event-level delivery preferences |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/{admin_username}/notifications/ws` | Administrator bearer token; upgrade to the owner-scoped notification WebSocket |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users` | Administrator; lists accounts |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users` | Administrator; creates a pending user record, emails or returns its single-use activation URL, and lets the user set their password (multi-user mode) |
+| GET, PUT, PATCH, DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
+| GET, POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list user-registration invites or create a username-bound, single-use invite (the raw code is returned once) |
+| GET, DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe user-invite metadata or revoke a user invite |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/admins/invite` | Administrator; create an anonymous server-admin invite and return its one-time URL |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/admins/invites` | Administrator; list only the caller's own admin invites, without URLs or hashes |
+| DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/admins/invites/{id}` | Administrator; revoke only the caller's own admin invite (`404` for another admin's invite) |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view masked details, the latest 20 login results, and 30 days of daily API request counts |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/moderation/users/{id}/disable` | Administrator; disable login and revoke active sessions |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/moderation/users/{id}/enable` | Administrator; enable the account, leaving it `pending_verification` when email verification is required but incomplete |
+| DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; body requires `confirm: true`, the exact username, and a 10–500 character reason; disables login, revokes sessions, and returns `202` with the 30-day `purge_after` time |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/moderation/users/{id}/sessions/revoke` | Administrator; revoke all active login sessions and return the number revoked |
+| PUT | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/moderation/users/{id}/role` | Administrator; assign an existing `user` or `moderator` role |
+| GET, PATCH | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email` | Administrator; read safe SMTP settings or partially update nested `smtp` and `from` settings (password is write-only) |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email/test` | Administrator; queue a `[TEST]` message to the optional recipient (defaults to the authenticated administrator's email); returns `202` with a masked recipient, `422 RECIPIENT_REQUIRED`, or sanitized `502 EMAIL_DELIVERY_FAILED` |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email/templates` | Administrator; list template names, subjects, account classification, and default/custom status |
+| GET, PUT | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email/templates/{name}` | Administrator; read or save a template's plain-text subject and body |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email/templates/{name}/preview` | Administrator; render a subject and body with sample data |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email/templates/{name}/reset` | Administrator; remove the custom file and return the embedded default |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/email/templates/{name}/test` | Administrator; send a `[TEST]` message to the required `to` address with optional unsaved `subject` and `body`; returns `sent_to`, `template`, and the prefixed `subject`; `503` if SMTP is unavailable, `422` for invalid template or recipient input, and `502` for delivery failure |
 
 Email settings use `{ "smtp": { "host", "port", "username", "tls", "password" }, "from": { "name", "email" } }`. Both nested objects are partial on `PATCH`; omitted fields stay unchanged. The `available` and `password_configured` response fields are read-only. SMTP password values are never returned: omit or send an empty string to preserve the current password, send a non-empty string to replace it, or send `null` to clear it. Invalid values and unknown keys return `422` without saving any field.
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers` | Administrator | List safe provider settings or create a provider |
-| GET, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}` | Administrator | Read safe settings, update, or remove an identity provider |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}/test` | Administrator | Test provider connectivity without returning credentials |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup` | Administrator | List safe archive metadata or create and verify a full backup; the optional password is never returned |
-| GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/settings` | Administrator | Read or partially update nested scheduled-backup settings, retention, and import limits. The encryption-enabled flag is derived and read-only; the password is never returned |
-| GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/{id}` | Administrator | Read archive metadata or delete it when no retained incremental depends on it |
-| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/{id}/download` | Administrator | Download a backup archive as an attachment |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/test` | Administrator | Verify an existing backup archive using its filename and optional password |
-| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/backup/restore` | Administrator | Verify and restore an archive, then restart the server; all restores require `"confirm": "RESTORE"`, and encrypted archives require both the archive password and a separately entered scheduled-backup password |
+| GET, POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers` | Administrator | List safe provider settings or create a provider |
+| GET, PATCH, DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}` | Administrator | Read safe settings, update, or remove an identity provider |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers/{name}/test` | Administrator | Test provider connectivity without returning credentials |
+| GET, POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/backup` | Administrator | List safe archive metadata or create and verify a full backup; the optional password is never returned |
+| GET, PATCH | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/backup/settings` | Administrator | Read or partially update nested scheduled-backup settings, retention, and import limits. The encryption-enabled flag is derived and read-only; the password is never returned |
+| GET, DELETE | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/backup/{id}` | Administrator | Read archive metadata or delete it when no retained incremental depends on it |
+| GET | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/backup/{id}/download` | Administrator | Download a backup archive as an attachment |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/backup/test` | Administrator | Verify an existing backup archive using its filename and optional password |
+| POST | `https://YOUR_SERVER/api/{api_version}/server/{admin_path}/backup/restore` | Administrator | Verify and restore an archive, then restart the server; all restores require `"confirm": "RESTORE"`, and encrypted archives require both the archive password and a separately entered scheduled-backup password |
 
 User management routes are under the configured admin path in a running
 instance. Regular users cannot use the admin API path or read another user's
-profile through `https://casci.casapps.us/api/v1/users`.
+profile through `https://YOUR_SERVER/api/v1/users`.
 
-The server-rendered profile page is `https://casci.casapps.us/users`; it uses the same self-scoped
+The server-rendered profile page is `https://YOUR_SERVER/users`; it uses the same self-scoped
 account data and accepts a no-JavaScript form POST for email or password
-updates. `https://casci.casapps.us/users/tokens` lists the caller's tokens and
+updates. `https://YOUR_SERVER/users/tokens` lists the caller's tokens and
 supports no-JavaScript create and revoke forms. Token values are returned only at creation; the
 database stores a SHA-256 digest and the first eight characters for display.
-The `https://casci.casapps.us/users/security` page supports password changes, TOTP enrollment,
-passkey management, and recovery-code acknowledgment. `https://casci.casapps.us/users/security/sessions`
+The `https://YOUR_SERVER/users/security` page supports password changes, TOTP enrollment,
+passkey management, and recovery-code acknowledgment. `https://YOUR_SERVER/users/security/sessions`
 lists API-token sessions and provides CSRF-protected revoke forms. Both pages
 use no-store/noindex headers.
-`https://casci.casapps.us/users/consents` accepts a CSRF-protected POST form and shows account consent history. The PATCH JSON action appends account updates; the import endpoint records an explicitly imported browser snapshot without treating it as proof of when the choice was made. Data export, deletion, and cancellation APIs require a fresh session-bound reauthentication proof, consumed by one action. The user invitation page is
-`https://casci.casapps.us/server/{admin_path}/users/invites`; its create and revoke forms work without JavaScript, redirect with `303`, and reveal a new code once through a short-lived, owner-bound view cookie. Server administrators create anonymous administrator invites at
-`https://casci.casapps.us/server/{admin_path}/admins/invite`; that page lists and revokes only the signed-in administrator's invites. SMTP settings and template editing are
-available at `https://casci.casapps.us/server/{admin_path}/email` and
-`https://casci.casapps.us/server/{admin_path}/email/templates` with CSRF-protected forms.
-The user notification center is `https://casci.casapps.us/users/notifications`; its read and clear
+`https://YOUR_SERVER/users/consents` accepts a CSRF-protected POST form and shows account consent history. The PATCH JSON action appends account updates; the import endpoint records an explicitly imported browser snapshot without treating it as proof of when the choice was made. Data export, deletion, and cancellation APIs require a fresh session-bound reauthentication proof, consumed by one action. The user invitation page is
+`https://YOUR_SERVER/server/{admin_path}/users/invites`; its create and revoke forms work without JavaScript, redirect with `303`, and reveal a new code once through a short-lived, owner-bound view cookie. Server administrators create anonymous administrator invites at
+`https://YOUR_SERVER/server/{admin_path}/admins/invite`; that page lists and revokes only the signed-in administrator's invites. SMTP settings and template editing are
+available at `https://YOUR_SERVER/server/{admin_path}/email` and
+`https://YOUR_SERVER/server/{admin_path}/email/templates` with CSRF-protected forms.
+The user notification center is `https://YOUR_SERVER/users/notifications`; its read and clear
 actions use CSRF-protected no-JavaScript forms. Event-level preferences are managed at
-`https://casci.casapps.us/users/settings/notifications`. The user WebSocket accepts a session cookie
+`https://YOUR_SERVER/users/settings/notifications`. The user WebSocket accepts a session cookie
 with a same-origin `Origin` header on the web route, or a bearer token on the API route. Server-admin
 personal history and preference pages live under `/server/{admin_path}/{admin_username}/notifications`;
 the policy page at `/server/{admin_path}/notifications` edits server-wide event defaults. WebSocket
@@ -366,23 +366,23 @@ submitted in the form body and never appears in a URL.
 
 | Method | Path | Access | Handler behavior |
 |--------|------|--------|------------------|
-| GET | `https://casci.casapps.us/api/v1/projects` | Authenticated | List projects |
-| POST | `https://casci.casapps.us/api/v1/projects` | Authenticated | Create project |
-| GET, PATCH, DELETE | `https://casci.casapps.us/api/v1/projects/{id}` | Authenticated owner | Read or update one owned project; deletion cancels active builds and removes build history and stored artifacts |
-| GET | `https://casci.casapps.us/api/v1/projects/{id}/pipelines` | Authenticated owner | List configured pipelines or detect workflows from an HTTPS repository |
-| GET | `https://casci.casapps.us/api/v1/projects/{id}/pipelines/{pipeline_id}` | Authenticated owner | Read one configured pipeline or detected workflow definition |
-| GET, POST | `https://casci.casapps.us/api/v1/projects/{id}/builds` | Authenticated | List or trigger builds |
-| GET | `https://casci.casapps.us/api/v1/projects/{id}/builds/stats` | Authenticated | Project build statistics |
-| GET | `https://casci.casapps.us/api/v1/projects/{id}/notifications` | Authenticated | Project notification configurations |
-| GET, POST | `https://casci.casapps.us/api/v1/projects/{id}/credentials` | Authenticated | List or create project credentials |
-| GET | `https://casci.casapps.us/api/v1/builds/{id}` | Authenticated | Read a build |
-| GET | `https://casci.casapps.us/api/v1/builds/{id}/logs` | Authenticated | Read a build log |
-| POST | `https://casci.casapps.us/api/v1/builds/{id}/cancel` | Authenticated | Cancel a build |
-| GET | `https://casci.casapps.us/api/v1/builds/{id}/artifacts` | Authenticated owner | List safe metadata for the build's artifacts |
-| GET | `https://casci.casapps.us/api/v1/builds/{id}/artifacts/{artifact_id}` | Authenticated owner | Download an owned artifact with attachment and `nosniff` headers |
-| GET | `https://casci.casapps.us/api/v1/builds/{id}/security` | Authenticated | Read build security reports |
-| POST | `https://casci.casapps.us/api/v1/builds/{id}/security/scan` | Owning user | Queue a scan for an existing workspace; request overrides are rejected |
-| GET | `https://casci.casapps.us/api/v1/builds/{id}/notifications` | Authenticated | Read build notification data |
+| GET | `https://YOUR_SERVER/api/v1/projects` | Authenticated | List projects |
+| POST | `https://YOUR_SERVER/api/v1/projects` | Authenticated | Create project |
+| GET, PATCH, DELETE | `https://YOUR_SERVER/api/v1/projects/{id}` | Authenticated owner | Read or update one owned project; deletion cancels active builds and removes build history and stored artifacts |
+| GET | `https://YOUR_SERVER/api/v1/projects/{id}/pipelines` | Authenticated owner | List configured pipelines or detect workflows from an HTTPS repository |
+| GET | `https://YOUR_SERVER/api/v1/projects/{id}/pipelines/{pipeline_id}` | Authenticated owner | Read one configured pipeline or detected workflow definition |
+| GET, POST | `https://YOUR_SERVER/api/v1/projects/{id}/builds` | Authenticated | List or trigger builds |
+| GET | `https://YOUR_SERVER/api/v1/projects/{id}/builds/stats` | Authenticated | Project build statistics |
+| GET | `https://YOUR_SERVER/api/v1/projects/{id}/notifications` | Authenticated | Project notification configurations |
+| GET, POST | `https://YOUR_SERVER/api/v1/projects/{id}/credentials` | Authenticated | List or create project credentials |
+| GET | `https://YOUR_SERVER/api/v1/builds/{id}` | Authenticated | Read a build |
+| GET | `https://YOUR_SERVER/api/v1/builds/{id}/logs` | Authenticated | Read a build log |
+| POST | `https://YOUR_SERVER/api/v1/builds/{id}/cancel` | Authenticated | Cancel a build |
+| GET | `https://YOUR_SERVER/api/v1/builds/{id}/artifacts` | Authenticated owner | List safe metadata for the build's artifacts |
+| GET | `https://YOUR_SERVER/api/v1/builds/{id}/artifacts/{artifact_id}` | Authenticated owner | Download an owned artifact with attachment and `nosniff` headers |
+| GET | `https://YOUR_SERVER/api/v1/builds/{id}/security` | Authenticated | Read build security reports |
+| POST | `https://YOUR_SERVER/api/v1/builds/{id}/security/scan` | Owning user | Queue a scan for an existing workspace; request overrides are rejected |
+| GET | `https://YOUR_SERVER/api/v1/builds/{id}/notifications` | Authenticated | Read build notification data |
 
 Signed-in users can also manage these resources through the server-rendered browser pages:
 `/projects` lists and creates owned projects; `/projects/{project_id}` displays and updates a
@@ -408,31 +408,31 @@ only on that account's records. Successful JSON responses use the standard
 `ok`/`data` envelope. Connection secrets are accepted during create or update,
 encrypted at rest, and never included in responses. Budget enforcement is
 best effort; provider spend is returned only when a value has been recorded in
-CASCI, because provider billing synchronization is not currently available.
+TachyonCI, because provider billing synchronization is not currently available.
 
 | Method | Path | Handler behavior |
 |--------|------|------------------|
-| GET, POST | `https://casci.casapps.us/api/v1/infrastructure/connections` | List or create cloud, private-server, or storage connection metadata |
-| GET, PATCH, DELETE | `https://casci.casapps.us/api/v1/infrastructure/connections/{connection_id}` | Read, update, or delete one caller-owned connection |
-| GET, PUT | `https://casci.casapps.us/api/v1/budgets` | Read or replace the caller's monthly and per-provider budget limits and available spend data |
-| POST | `https://casci.casapps.us/api/v1/infrastructure/hourly-instances/destroy-all` | Returns `503 MAINTENANCE` while no provider cleanup backend is configured |
+| GET, POST | `https://YOUR_SERVER/api/v1/infrastructure/connections` | List or create cloud, private-server, or storage connection metadata |
+| GET, PATCH, DELETE | `https://YOUR_SERVER/api/v1/infrastructure/connections/{connection_id}` | Read, update, or delete one caller-owned connection |
+| GET, PUT | `https://YOUR_SERVER/api/v1/budgets` | Read or replace the caller's monthly and per-provider budget limits and available spend data |
+| POST | `https://YOUR_SERVER/api/v1/infrastructure/hourly-instances/destroy-all` | Returns `503 MAINTENANCE` while no provider cleanup backend is configured |
 
-The corresponding no-JavaScript pages are `https://casci.casapps.us/users/infrastructure` and
-`https://casci.casapps.us/users/budgets`. Their state-changing forms use CSRF tokens.
+The corresponding no-JavaScript pages are `https://YOUR_SERVER/users/infrastructure` and
+`https://YOUR_SERVER/users/budgets`. Their state-changing forms use CSRF tokens.
 
 ## Nodes
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` | Server administrator; lists the legacy worker-node registry |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/tokens` | Server administrator; accepts a required RFC 1123 `hostname` and optional `label`, then returns the hostname-bound one-use join token once; only its SHA-256 hash is stored |
-| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}` | Server administrator; legacy worker-node records |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}/drain` | Server administrator |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` | Server administrator; reads or updates local cluster identity settings |
-| PUT, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/api-key` | Server administrator; set/replace or remove the shared cluster API key; the secret is never returned |
-| GET | `https://casci.casapps.us/api/v1/server/cluster/identity` | Cluster API key; returns this node's identity for automated join |
-| POST | `https://casci.casapps.us/api/v1/nodes/register` | Worker registration token |
-| POST | `https://casci.casapps.us/api/v1/nodes/{node_id}/heartbeat` | Registered worker node |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes` | Server administrator; lists the legacy worker-node registry |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/tokens` | Server administrator; accepts a required RFC 1123 `hostname` and optional `label`, then returns the hostname-bound one-use join token once; only its SHA-256 hash is stored |
+| GET, PUT, PATCH, DELETE | `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/{node_id}` | Server administrator; legacy worker-node records |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/{node_id}/drain` | Server administrator |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/settings` | Server administrator; reads or updates local cluster identity settings |
+| PUT, DELETE | `https://YOUR_SERVER/api/v1/server/{admin_path}/nodes/api-key` | Server administrator; set/replace or remove the shared cluster API key; the secret is never returned |
+| GET | `https://YOUR_SERVER/api/v1/server/cluster/identity` | Cluster API key; returns this node's identity for automated join |
+| POST | `https://YOUR_SERVER/api/v1/nodes/register` | Worker registration token |
+| POST | `https://YOUR_SERVER/api/v1/nodes/{node_id}/heartbeat` | Registered worker node |
 
 The Add Node page accepts a CSRF-protected `POST` with a required joining-node
 `hostname` and optional `label`, then displays the hostname-bound token once
@@ -454,7 +454,7 @@ identity, role, primary URL, and join URL; it never returns the key.
 ## Agents
 
 Agent management is available to administrators under the configured admin
-path and to signed-in users under `https://casci.casapps.us/api/v1/users/agents`. Management requests
+path and to signed-in users under `https://YOUR_SERVER/api/v1/users/agents`. Management requests
 require the matching account credential; user routes require a user bearer token.
 Machine registration, heartbeat, report, and binary download requests require
 an agent-scoped `adm_` or `usr_` bearer token. The full route behavior and
@@ -462,17 +462,17 @@ payload examples are in the [Agent guide](agents.md).
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET, POST | `https://casci.casapps.us/api/v1/server/{admin_path}/agents` | Administrator |
-| GET, PATCH, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/agents/{id}` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/agents/{id}/token` | Administrator |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/agents/{id}/metrics` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/agents/{register,heartbeat,report}` | Admin-scoped agent token |
-| GET, POST | `https://casci.casapps.us/api/v1/users/agents` | Authenticated user |
-| GET, PATCH, DELETE | `https://casci.casapps.us/api/v1/users/agents/{id}` | Authenticated user; owner scoped |
-| POST | `https://casci.casapps.us/api/v1/users/agents/{id}/token` | Authenticated user; owner scoped |
-| GET | `https://casci.casapps.us/api/v1/users/agents/{id}/metrics` | Authenticated user; owner scoped |
-| POST | `https://casci.casapps.us/api/v1/users/agents/{register,heartbeat,report}` | User-scoped agent token |
-| GET, HEAD | `https://casci.casapps.us/agent/binaries/{name}` | Any valid agent-scoped bearer token |
+| GET, POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/agents` | Administrator |
+| GET, PATCH, DELETE | `https://YOUR_SERVER/api/v1/server/{admin_path}/agents/{id}` | Administrator |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/agents/{id}/token` | Administrator |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/agents/{id}/metrics` | Administrator |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/agents/{register,heartbeat,report}` | Admin-scoped agent token |
+| GET, POST | `https://YOUR_SERVER/api/v1/users/agents` | Authenticated user |
+| GET, PATCH, DELETE | `https://YOUR_SERVER/api/v1/users/agents/{id}` | Authenticated user; owner scoped |
+| POST | `https://YOUR_SERVER/api/v1/users/agents/{id}/token` | Authenticated user; owner scoped |
+| GET | `https://YOUR_SERVER/api/v1/users/agents/{id}/metrics` | Authenticated user; owner scoped |
+| POST | `https://YOUR_SERVER/api/v1/users/agents/{register,heartbeat,report}` | User-scoped agent token |
+| GET, HEAD | `https://YOUR_SERVER/agent/binaries/{name}` | Any valid agent-scoped bearer token |
 
 Agent management API paths return a JSON `ok`/`data` envelope. Agent tokens
 are stored as SHA-256 hashes and are shown only when created or rotated.
@@ -482,14 +482,14 @@ Organization-scoped agent routes are not currently implemented.
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET, POST | `https://casci.casapps.us/api/v1/credentials/user` | Authenticated |
-| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/credentials/user/{id}` | Authenticated |
-| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/credentials/project/{id}` | Authenticated |
-| GET, POST | `https://casci.casapps.us/api/v1/notifications` | Authenticated |
-| GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/notifications/{id}` | Authenticated |
-| POST | `https://casci.casapps.us/api/v1/notifications/test` | Authenticated |
-| GET | `https://casci.casapps.us/api/v1/notifications/types` | Authenticated |
-| GET | `https://casci.casapps.us/api/v1/notifications/events` | Authenticated |
+| GET, POST | `https://YOUR_SERVER/api/v1/credentials/user` | Authenticated |
+| GET, PUT, PATCH, DELETE | `https://YOUR_SERVER/api/v1/credentials/user/{id}` | Authenticated |
+| GET, PUT, PATCH, DELETE | `https://YOUR_SERVER/api/v1/credentials/project/{id}` | Authenticated |
+| GET, POST | `https://YOUR_SERVER/api/v1/notifications` | Authenticated |
+| GET, PUT, PATCH, DELETE | `https://YOUR_SERVER/api/v1/notifications/{id}` | Authenticated |
+| POST | `https://YOUR_SERVER/api/v1/notifications/test` | Authenticated |
+| GET | `https://YOUR_SERVER/api/v1/notifications/types` | Authenticated |
+| GET | `https://YOUR_SERVER/api/v1/notifications/events` | Authenticated |
 
 The credential endpoints are sensitive. Project credential metadata is also available on the
 owning project's page; user cryptographic credential management remains API-only. Secret values
@@ -543,69 +543,69 @@ keypair slice therefore does not provide the complete report-key lifecycle.
 
 | Method | Path | Access |
 |--------|------|--------|
-| GET | `https://casci.casapps.us/api/v1/security/reports` | Owning user; administrators see all reports |
-| GET | `https://casci.casapps.us/api/v1/security/reports/{id}` | Owning user; administrators may read all reports |
-| GET | `https://casci.casapps.us/api/v1/security/statistics` | Server administrator |
-| GET, PUT | `https://casci.casapps.us/api/v1/security/config` | Administrator |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/locked-accounts` | Administrator Bearer token; list locked user and administrator accounts with `kind`, `id`, and `locked_until` |
-| DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/security/locked-accounts/{kind}/{id}` | Administrator Bearer token; unlock a `user` or `admin` account |
-| GET, POST | `https://casci.casapps.us/api/v1/server/{admin_path}/security/allowlist` | Administrator Bearer token; list entries or add an IP/CIDR with an optional description |
-| DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/security/allowlist/{id}` | Administrator Bearer token; remove an entry by its ID |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/allowlist/check/{ip}` | Administrator Bearer token; check an IPv4 or IPv6 address against configured entries |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/logs` | Administrator Bearer token; list log files |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/logs/{type}` | Administrator Bearer token; read entries with `limit`, `offset`, and `search` |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/logs/{type}/download` | Administrator Bearer token; download a log file |
-| GET | `https://casci.casapps.us/api/v1/audit/events` | Authenticated |
-| GET | `https://casci.casapps.us/api/v1/audit/status` | Administrator |
-| PUT, PATCH | `https://casci.casapps.us/api/v1/audit/config` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/audit/cleanup` | Administrator |
-| GET, PUT, PATCH | `https://casci.casapps.us/api/v1/compliance/config` | Administrator |
-| GET | `https://casci.casapps.us/api/v1/compliance/modes` | Administrator |
-| GET | `https://casci.casapps.us/api/v1/compliance/preset` | Administrator |
-| POST, PUT | `https://casci.casapps.us/api/v1/compliance/mode` | Administrator |
-| POST | `https://casci.casapps.us/api/v1/compliance/check` | Administrator |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance` | Server administrator; returns enabled-standard control assessments. Supported controls currently report `not_assessed`; this is not a certification result |
-| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/standards` | Server administrator; list the 11 supported standards or enable/disable one with `{"standard":"gdpr","enabled":true}`; changes persist in `server.d/privacy.yml` and are audited |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report` | Server administrator; queue an immutable assessment snapshot, optionally limited to one enabled `standard`; returns `202` with a report ID |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/report/{report_id}` | Server administrator; returns `202` while queued, `200` with the completed JSON snapshot, or `404` for an unknown ID; queued reports are recovered after restart |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; list breach records with `limit` from 1 to 100 |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; create a breach with UTC timestamps, severity, type, summary, description, `affected_data`, detection method, optional `affected_count` (defaults to 0), and optional containment notes |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}` | Server administrator; read one breach record |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}` | Server administrator; advance status or update containment, root-cause, and remediation notes (optional, at most 4,000 characters each) |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/investigate` | Server administrator; start the investigation |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/contain` | Server administrator; mark the breach contained |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/notify` | Server administrator; advance the breach to notification |
-| POST | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/resolve` | Server administrator; resolve the breach and optionally submit `root_cause` and `remediation` notes |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/affected` | Server administrator; read the estimated count, affected categories, and queued/sent/failed notification aggregates without user identities |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/timeline` | Server administrator; read persisted lifecycle events |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/report` | Server administrator; read the breach report |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/compliance/audit` | Server administrator; read compliance audit events with `limit`, numeric offset-style `cursor`, `event_type`, `from`, and `to` filters |
-| GET | `https://casci.casapps.us/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; internal Prometheus, Grafana-compatible, or bounded Loki data |
-| GET | `https://casci.casapps.us/api/v1/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; versioned alias |
-| GET | `https://casci.casapps.us/api/metrics/{service}` | Per-service bearer token; unversioned API alias |
-| GET | `https://casci.casapps.us/metrics/{prometheus,grafana,loki}` | Per-service bearer token; optional root alias |
+| GET | `https://YOUR_SERVER/api/v1/security/reports` | Owning user; administrators see all reports |
+| GET | `https://YOUR_SERVER/api/v1/security/reports/{id}` | Owning user; administrators may read all reports |
+| GET | `https://YOUR_SERVER/api/v1/security/statistics` | Server administrator |
+| GET, PUT | `https://YOUR_SERVER/api/v1/security/config` | Administrator |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/locked-accounts` | Administrator Bearer token; list locked user and administrator accounts with `kind`, `id`, and `locked_until` |
+| DELETE | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/locked-accounts/{kind}/{id}` | Administrator Bearer token; unlock a `user` or `admin` account |
+| GET, POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/allowlist` | Administrator Bearer token; list entries or add an IP/CIDR with an optional description |
+| DELETE | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/allowlist/{id}` | Administrator Bearer token; remove an entry by its ID |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/security/allowlist/check/{ip}` | Administrator Bearer token; check an IPv4 or IPv6 address against configured entries |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/logs` | Administrator Bearer token; list log files |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/logs/{type}` | Administrator Bearer token; read entries with `limit`, `offset`, and `search` |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/logs/{type}/download` | Administrator Bearer token; download a log file |
+| GET | `https://YOUR_SERVER/api/v1/audit/events` | Authenticated |
+| GET | `https://YOUR_SERVER/api/v1/audit/status` | Administrator |
+| PUT, PATCH | `https://YOUR_SERVER/api/v1/audit/config` | Administrator |
+| POST | `https://YOUR_SERVER/api/v1/audit/cleanup` | Administrator |
+| GET, PUT, PATCH | `https://YOUR_SERVER/api/v1/compliance/config` | Administrator |
+| GET | `https://YOUR_SERVER/api/v1/compliance/modes` | Administrator |
+| GET | `https://YOUR_SERVER/api/v1/compliance/preset` | Administrator |
+| POST, PUT | `https://YOUR_SERVER/api/v1/compliance/mode` | Administrator |
+| POST | `https://YOUR_SERVER/api/v1/compliance/check` | Administrator |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance` | Server administrator; returns enabled-standard control assessments. Supported controls currently report `not_assessed`; this is not a certification result |
+| GET, PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/standards` | Server administrator; list the 11 supported standards or enable/disable one with `{"standard":"gdpr","enabled":true}`; changes persist in `server.d/privacy.yml` and are audited |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/report` | Server administrator; queue an immutable assessment snapshot, optionally limited to one enabled `standard`; returns `202` with a report ID |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/report/{report_id}` | Server administrator; returns `202` while queued, `200` with the completed JSON snapshot, or `404` for an unknown ID; queued reports are recovered after restart |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; list breach records with `limit` from 1 to 100 |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches` | Server administrator; create a breach with UTC timestamps, severity, type, summary, description, `affected_data`, detection method, optional `affected_count` (defaults to 0), and optional containment notes |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}` | Server administrator; read one breach record |
+| PATCH | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}` | Server administrator; advance status or update containment, root-cause, and remediation notes (optional, at most 4,000 characters each) |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/investigate` | Server administrator; start the investigation |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/contain` | Server administrator; mark the breach contained |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/notify` | Server administrator; advance the breach to notification |
+| POST | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/resolve` | Server administrator; resolve the breach and optionally submit `root_cause` and `remediation` notes |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/affected` | Server administrator; read the estimated count, affected categories, and queued/sent/failed notification aggregates without user identities |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/timeline` | Server administrator; read persisted lifecycle events |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/breaches/{breach_id}/report` | Server administrator; read the breach report |
+| GET | `https://YOUR_SERVER/api/v1/server/{admin_path}/compliance/audit` | Server administrator; read compliance audit events with `limit`, numeric offset-style `cursor`, `event_type`, `from`, and `to` filters |
+| GET | `https://YOUR_SERVER/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; internal Prometheus, Grafana-compatible, or bounded Loki data |
+| GET | `https://YOUR_SERVER/api/v1/server/metrics/{prometheus,grafana,loki}` | Per-service bearer token; versioned alias |
+| GET | `https://YOUR_SERVER/api/metrics/{service}` | Per-service bearer token; unversioned API alias |
+| GET | `https://YOUR_SERVER/metrics/{prometheus,grafana,loki}` | Per-service bearer token; optional root alias |
 
 ## MCP
 
-The canonical endpoint is `POST https://casci.casapps.us/api/v1/server/mcp`; direct aliases are
-`POST https://casci.casapps.us/api/mcp` and `POST https://casci.casapps.us/mcp`. Requests require a bearer token and the MCP
+The canonical endpoint is `POST https://YOUR_SERVER/api/v1/server/mcp`; direct aliases are
+`POST https://YOUR_SERVER/api/mcp` and `POST https://YOUR_SERVER/mcp`. Requests require a bearer token and the MCP
 protocol headers. This implementation currently exposes a subset of the API
-operation list as tools. See [MCP help](https://casci.casapps.us/server/help/mcp)
+operation list as tools. See [MCP help](https://YOUR_SERVER/server/help/mcp)
 for the current tool list and request format.
 
 ## Documentation and compatibility routes
 
 | Method | Path | Behavior |
 |--------|------|----------|
-| GET | `https://casci.casapps.us/api/v1/server/swagger` | Generated OpenAPI JSON |
-| GET | `https://casci.casapps.us/api/swagger` | Unversioned OpenAPI JSON alias |
-| GET | `https://casci.casapps.us/server/docs/swagger` | Swagger UI |
-| GET, POST | `https://casci.casapps.us/api/v1/server/graphql` | Public read-only GraphQL API for health, public security overview/policy/thanks, and visibility-filtered user profiles. Writes and non-public reads use REST |
-| GET, POST | `https://casci.casapps.us/api/graphql` | Unversioned GraphQL alias |
-| GET | `https://casci.casapps.us/server/docs/graphql` | GraphQL playground |
-| GET, POST | `https://casci.casapps.us/api/json` | Authenticated Jenkins discovery response; full Jenkins REST compatibility is incomplete |
-| GET | `https://casci.casapps.us/crumbIssuer/api/json` | Authenticated Jenkins-shaped crumb response; full Jenkins CSRF compatibility is incomplete |
-| POST | `https://casci.casapps.us/api/v1/webhooks/{provider}` | Provider-signature verified webhook; path provider must match provider headers |
+| GET | `https://YOUR_SERVER/api/v1/server/swagger` | Generated OpenAPI JSON |
+| GET | `https://YOUR_SERVER/api/swagger` | Unversioned OpenAPI JSON alias |
+| GET | `https://YOUR_SERVER/server/docs/swagger` | Swagger UI |
+| GET, POST | `https://YOUR_SERVER/api/v1/server/graphql` | Public read-only GraphQL API for health, public security overview/policy/thanks, and visibility-filtered user profiles. Writes and non-public reads use REST |
+| GET, POST | `https://YOUR_SERVER/api/graphql` | Unversioned GraphQL alias |
+| GET | `https://YOUR_SERVER/server/docs/graphql` | GraphQL playground |
+| GET, POST | `https://YOUR_SERVER/api/json` | Authenticated Jenkins discovery response; full Jenkins REST compatibility is incomplete |
+| GET | `https://YOUR_SERVER/crumbIssuer/api/json` | Authenticated Jenkins-shaped crumb response; full Jenkins CSRF compatibility is incomplete |
+| POST | `https://YOUR_SERVER/api/v1/webhooks/{provider}` | Provider-signature verified webhook; path provider must match provider headers |
 
 The OpenAPI document is served as JSON; there is no YAML endpoint. Individual
 operations can declare other request media types, including multipart avatar

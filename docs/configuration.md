@@ -1,6 +1,6 @@
 # Configuration
 
-CASCI reads configuration from the directory selected by `--config`, then
+TachyonCI reads configuration from the directory selected by `--config`, then
 `CONFIG_DIR`, then the platform default.
 
 ## Files
@@ -271,16 +271,16 @@ server:
 cluster:
   enabled: false
   node_id: node-one
-  display_name: CASCI node
+  display_name: TachyonCI node
   public_url: https://node.example.com
 
 web:
   cors: "*"
   robots:
-    allow: ["/", "https://casci.casapps.us/api"]
-    deny: ["https://casci.casapps.us/server/administration"]
+    allow: ["/", "https://YOUR_SERVER/api"]
+    deny: ["https://YOUR_SERVER/server/administration"]
   security:
-    report_url: https://github.com/webappsgo/casci/security/advisories/new
+    report_url: https://github.com/webappsgo/tachyonci/security/advisories/new
     expires: ""
   reports:
     rate_limit_per_minute: 60
@@ -320,7 +320,7 @@ to the documented defaults.
 ## Listener ports and protocols
 
 `server.port`, the `--port` flag, and `PORT` accept either one port or two
-comma-separated ports. With one port, CASCI serves HTTP by default; port `443`
+comma-separated ports. With one port, TachyonCI serves HTTP by default; port `443`
 is HTTPS-only. Setting `server.ssl.enabled: true` enables HTTPS on a single
 configured port, including a non-standard port. With two ports, the first is
 the HTTP port and the second is the HTTPS port. Both listeners run at the same
@@ -416,8 +416,8 @@ database recovery attempts and defaults to `30s`; values shorter than one
 second are rejected. `max_attempts: 0` retries without a limit. A positive
 value limits failed retries, after which the server remains in maintenance
 mode until an operator restarts it. During database startup failures, the
-server keeps its listener available for `https://casci.casapps.us/server/healthz` and the configured
-`https://casci.casapps.us/server/{admin_path}` guidance page; other routes receive a canonical 503
+server keeps its listener available for `https://YOUR_SERVER/server/healthz` and the configured
+`https://YOUR_SERVER/server/{admin_path}` guidance page; other routes receive a canonical 503
 maintenance response. Health responses report the current retry state without
 exposing database connection details. A successful `database.New` retry has
 already pinged the database and applied startup migrations before the server
@@ -425,7 +425,7 @@ switches to its full handler.
 
 Disk cleanup runs only when the filesystem used by a cleanup target exceeds
 `disk_threshold`. It removes non-audit log files older than
-`log_retention_days`, stale regular files in CASCI-owned temporary paths after
+`log_retention_days`, stale regular files in TachyonCI-owned temporary paths after
 24 hours, and backups according to the configured `server.backup.retention`
 policy. Audit-ledger files and unrelated temporary paths are preserved.
 Maintenance entry and recovery are recorded in the append-only audit ledger
@@ -463,7 +463,7 @@ count in each sitemap file (default `50000`, maximum `50000`); sites that exceed
 the configured count receive a sitemap index at `/sitemap.xml` and numbered
 `/sitemap-{n}.xml` files. `include_images` defaults to `false`.
 `server.seo.feed.max_items` defaults to `50` and accepts `1` through `200`;
-`server.seo.feed.title` defaults to the application name. CASCI currently has no
+`server.seo.feed.title` defaults to the application name. TachyonCI currently has no
 anonymous public per-item resource, so both feeds are valid empty feeds. The
 empty Atom feed uses its generation time for `updated`; the empty RSS feed omits
 `lastBuildDate`.
@@ -624,7 +624,7 @@ sender address when a public FQDN is configured. At startup, the server tests
 configured SMTP or autodetects a local SMTP endpoint with an eight-second total
 bound. Email-dependent features remain disabled unless the connection check
 succeeds. Admins can update and test SMTP settings at
-`https://casci.casapps.us/server/{admin_path}/email`.
+`https://YOUR_SERVER/server/{admin_path}/email`.
 
 TLS mode `auto` uses implicit TLS on port 465 and otherwise starts in plain SMTP
 and upgrades with STARTTLS when the server offers it. `starttls` requires that
@@ -684,7 +684,7 @@ suffixes such as `GB`. CPU accepts `0.1` through `64`, process count accepts
 repository checkout, image pulling, container execution, and security scanning.
 
 The disk limit is enforced on the build container's writable layer. The host
-must use Docker Engine with `overlay2` on XFS mounted with `pquota`; CASCI
+must use Docker Engine with `overlay2` on XFS mounted with `pquota`; TachyonCI
 probes this at startup and refuses builds if writes are not limited. Checkout
 response bytes and the resulting workspace are each capped at the configured
 disk size. The executor still clones into a server workspace before copying
@@ -739,7 +739,7 @@ authoritative audit.log; database rows are its best-effort query mirror.
 
 Regular-user accounts are disabled by default. Set `server.users.enabled` to
 `true` to enable them. `server.users.registration.mode` accepts `open` or
-`private` and defaults to `open`. In open mode, `https://casci.casapps.us/server/auth/register` renders
+`private` and defaults to `open`. In open mode, `https://YOUR_SERVER/server/auth/register` renders
 the public registration form and creates a signed-in account after successful
 submission. In private mode, public self-registration is unavailable;
 the admin can invite a username or directly create a pending record from the
@@ -867,7 +867,7 @@ and strips the prefix before route matching; a trusted proxy may also strip the
 external prefix and forward the prefix header. Forwarded prefix headers from
 untrusted peers are ignored. Dynamic domain learning is not implemented.
 
-`https://casci.casapps.us/robots.txt`, `https://casci.casapps.us/sitemap.xml`, `https://casci.casapps.us/feed.xml`, and `https://casci.casapps.us/rss.xml` are always served; `https://casci.casapps.us/favicon.ico` serves the embedded site icon.
+`https://YOUR_SERVER/robots.txt`, `https://YOUR_SERVER/sitemap.xml`, `https://YOUR_SERVER/feed.xml`, and `https://YOUR_SERVER/rss.xml` are always served; `https://YOUR_SERVER/favicon.ico` serves the embedded site icon.
 Robots rules come from `web.robots.allow` and `web.robots.deny`; the defaults
 allow `/` and `/api` and disallow the configured admin path. Administrators can
 edit these lists and preview the generated document on the Web settings page. The sitemap lists
@@ -877,7 +877,7 @@ GET and HEAD, conditional requests, and five-minute public caching.
 
 ## Well-known files
 
-`https://casci.casapps.us/.well-known/security.txt` is generated from
+`https://YOUR_SERVER/.well-known/security.txt` is generated from
 `web.security.report_url`, `web.security.expires`, and the canonical
 `server.contact.security.email`. Administrators can edit the email and expiry
 date from the Security.txt page. The Well-known Endpoints page shows supported
@@ -890,16 +890,16 @@ the directory is mode `0700` and each regular file is mode `0600` and at most
 The matching authenticated API exposes read-only well-known metadata and
 previews, while its PATCH accepts only the canonical security.txt contacts and
 expiry. Generated report-form contacts are read-only.
-`https://casci.casapps.us/.well-known/llms.txt`
-and `https://casci.casapps.us/llms.txt` are also served. Other paths under `/.well-known/` return
+`https://YOUR_SERVER/.well-known/llms.txt`
+and `https://YOUR_SERVER/llms.txt` are also served. Other paths under `/.well-known/` return
 `404` unless implemented by a handler.
 
 ## CLI binary downloads
 
 The server publishes only CLI binaries found in `{data_dir}/cli` whose hashes
 match the colocated `sha256.txt` file. `version.txt` supplies the release
-version. `https://casci.casapps.us/api/autodiscover` includes the verified platform, version, and
-SHA-256 values; `https://casci.casapps.us/cli/binaries/{project}-cli-{os}-{arch}` streams a matching
+version. `https://YOUR_SERVER/api/autodiscover` includes the verified platform, version, and
+SHA-256 values; `https://YOUR_SERVER/cli/binaries/{project}-cli-{os}-{arch}` streams a matching
 binary. The server does not build or modify release files.
 
 These settings belong in `{config_dir}/server.d/maintenance.yml`:
@@ -952,7 +952,7 @@ moderation actions and [API reference](api.md) for their paired API routes.
 
 ## Admin settings
 
-The admin settings page is mounted at `https://casci.casapps.us/server/{admin_path}/settings` and is
+The admin settings page is mounted at `https://YOUR_SERVER/server/{admin_path}/settings` and is
 read-only. It displays only fields currently carried by the server config
 model; it is not a complete configuration editor.
 
@@ -970,7 +970,7 @@ response returns the settings under `settings.update`, and `GET` also reports
 the current version, active channel, staged version, and whether an update is
 pending.
 
-The admin Pages form is mounted at `https://casci.casapps.us/server/{admin_path}/pages/help`. It edits
+The admin Pages form is mounted at `https://YOUR_SERVER/server/{admin_path}/pages/help`. It edits
 `server.pages.help.mcp`, the Markdown project guidance shown on the public MCP
 help page and in its API response. The key belongs in
 `{config_dir}/server.d/pages.yml`:
