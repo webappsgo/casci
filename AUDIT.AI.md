@@ -2,7 +2,7 @@
 
 Started: 2026-12-01
 Last reviewed: 2026-12-04
-Spec version: AI.md, 72,509 lines, SHA-256 `2d418d140b86ee3202ec0117d8a9321370859f7434a725d94463d99000dcd4ef`
+Spec version: AI.md, 72,486 lines, SHA-256 `8a6e2feeb360d47cd2883f3973bedbfa63165ab9a137f4e62edbc30c193ba2fb`
 
 ## Issues Found
 
