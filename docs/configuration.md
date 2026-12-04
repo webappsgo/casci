@@ -753,6 +753,24 @@ The default download is public. Set `require_auth: true` to require an
 `{data_dir}`; the `{data_dir}` placeholder can also be used in an explicit
 path.
 
+## Built-in scheduler and retention
+
+The scheduler always runs while the server is running. Individual task
+schedules and enablement are configured under `server.scheduler.tasks`;
+`server.scheduler.timezone` sets the IANA time zone and defaults to
+`America/New_York`.
+
+Privacy request jobs run through `privacy_request_worker` every minute.
+`privacy_request_cleanup` runs daily at 03:45 to expire export files and old
+request records. It also permanently removes administrator soft-deleted user
+accounts after their 30-day retention period, including active sessions,
+user-owned API tokens, activity records, data-request records, and export
+files. Disabling an account blocks login and revokes its sessions immediately.
+
+Older configurations using `user_data_requests` are migrated to
+`privacy_request_worker` when loaded. See [Admin panel](admin.md) for the
+moderation actions and [API reference](api.md) for their paired API routes.
+
 ## Admin settings
 
 The admin settings page is mounted at `https://casci.casapps.us/server/{admin_path}/settings` and is

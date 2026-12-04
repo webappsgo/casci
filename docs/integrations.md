@@ -143,4 +143,11 @@ theme, language, and consent choices, so offline navigation uses the matching
 page variant. A private or otherwise ineligible response removes cached copies
 of that exact path and query across variants.
 
+The Help page provides static installation steps for supported browsers. The
+browser-native install action appears there only after a browser signals that
+it supports the prompt; the site does not show install promotion elsewhere.
+Installed apps receive a translated update prompt in the shared banner dock.
+Ordinary browser tabs activate a waiting worker without an install-app update
+prompt and reload only when the build-stamp safety check allows it.
+
 Tor and I2P addresses are included in autodiscovery only when the corresponding `server.tor.expose` or `server.i2p.expose` setting is enabled and that provider is running. Tor hosting is available when the Tor binary is found; I2P requires the feature to be enabled and a usable managed i2pd binary or external SAM bridge. Overlay requests use the overlay hostname and HTTP semantics. Unimplemented paths under `/.well-known/` return `404`. WebFinger and mobile app associations are not enabled. OIDC provider discovery is fetched from the configured identity provider and is not published by this server.

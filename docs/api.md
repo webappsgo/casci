@@ -294,6 +294,9 @@ rotation:
 | GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list or create user/admin invitations (the raw code is returned once) |
 | GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe metadata or revoke an invitation |
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view masked details, the latest 20 login results, and 30 days of daily API request counts |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/disable` | Administrator; disable login and revoke active sessions |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/enable` | Administrator; enable the account, leaving it `pending_verification` when email verification is required but incomplete |
+| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; body requires `confirm: true`, the exact username, and a 10–500 character reason; disables login, revokes sessions, and returns `202` with the 30-day `purge_after` time |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/sessions/revoke` | Administrator; revoke all active login sessions and return the number revoked |
 | PUT | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/role` | Administrator; assign an existing `user` or `moderator` role |
 | GET, PATCH | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email` | Administrator; read safe SMTP settings or partially update nested `smtp` and `from` settings (password is write-only) |

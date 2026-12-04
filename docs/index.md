@@ -21,8 +21,10 @@ pages, an admin dashboard and configuration sections, versioned API handlers,
 health and readiness endpoints, Swagger UI, GraphQL, MCP, webhooks, and
 Jenkins-shaped compatibility endpoints. It includes coordinated security
 report intake and review. The browser shell has an installable PWA with
-versioned static assets, offline fallback for eligible public pages, and a
-user-controlled service worker update prompt. Several subsystems are
+versioned static assets, offline fallback for eligible public pages, and an
+update prompt only in installed apps. Browser tabs activate worker updates
+without a prompt. Static installation instructions and the optional install
+button appear only in the Help page. Several subsystems are
 incomplete; consult the limitations below and the relevant reference pages
 before relying on them.
 
@@ -66,3 +68,13 @@ before relying on them.
 - [Translation guidance](translating.md)
 
 The official site is [https://casci.casapps.us](https://casci.casapps.us).
+
+## Links
+
+- [Repository](https://github.com/webappsgo/casci)
+- [Official site](https://casci.casapps.us)
+- Swagger UI route: `/server/docs/swagger`
+- GraphiQL route: `/server/docs/graphql`
+
+Runtime routes are shown as text because this documentation is hosted on
+Read the Docs; a root-relative link would open on the documentation host.

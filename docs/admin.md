@@ -32,7 +32,7 @@ that segment. Registered admin routes include:
 | Web settings | `https://casci.casapps.us/server/administration/web` and `/web/{robots,security,well-known}` below that root | Configure CORS, privacy-signal handling, and public report limits; robots and security.txt pages have CSRF-protected forms and generated previews with authenticated APIs; generated security-report form contacts and well-known entries are read-only |
 | Notifications | `https://casci.casapps.us/server/administration/notifications` | Configure backup, SSL, security, and update event notifications; SMTP status is available from the Email page |
 | Administrators | `https://casci.casapps.us/server/administration/admins` | Show the aggregate administrator count and link to invitations; no other-admin list or detail is exposed |
-| User moderation detail | `https://casci.casapps.us/server/administration/moderation/users/{id}` | Show masked account details, active sessions, the 20 most recent login results, and daily API request counts for 30 days; CSRF-protected forms change the role or revoke all sessions |
+| User moderation detail | `https://casci.casapps.us/server/administration/moderation/users/{id}` | Show masked account details, status, active sessions, the 20 most recent login results, and daily API request counts for 30 days; CSRF-protected forms disable or enable the account, request soft deletion with the exact username and an audit reason, change its role, or revoke all sessions |
 | Network overview | `https://casci.casapps.us/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |
 | Network features | `https://casci.casapps.us/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
 | Privacy settings | `https://casci.casapps.us/server/administration/privacy` | Configure report IP hashing, data storage/sharing disclosures, retention, cookie categories, third-party services, and consent settings with a CSRF-protected form |
@@ -46,7 +46,7 @@ that segment. Registered admin routes include:
 | Server info | `https://casci.casapps.us/server/administration/info` | Runtime, version, process, and database driver details |
 | Pages | `https://casci.casapps.us/server/administration/pages` | Edit the About, Privacy, Terms, Footer, Contact, and Help page settings |
 | Page editor | `https://casci.casapps.us/server/administration/pages/{about,privacy,terms,footer,contact,help}` | Edit public page overrides or contact form settings; the dedicated `/footer` editor also exposes sanitized and rendered previews; CAPTCHA secrets are encrypted and write-only; preview and reset supported content overrides |
-| Users | `https://casci.casapps.us/server/administration/users` | View accounts, update email or password, and create pending accounts with one-time activation links |
+| Users | `https://casci.casapps.us/server/administration/users` | View accounts with masked email addresses and create pending accounts with one-time activation links |
 | Agents | `https://casci.casapps.us/server/administration/agents`, `https://casci.casapps.us/server/administration/agents/add`, `https://casci.casapps.us/server/administration/agents/remove`, `https://casci.casapps.us/server/administration/agents/{name}` | Create scoped agent credentials, review reports and named-agent details, rotate credentials, and confirm removals |
 
 The admin path segment is configurable with `server.admin_path`. Guests are
@@ -177,7 +177,13 @@ the single-use activation URL is returned only when SMTP delivery is
 unavailable or fails. The Users page provides the same flow with a
 CSRF-protected form and shows the link only when it was not emailed. The
 pending account has no password hash until its owner redeems the link, which
-expires after seven days.
+expires after 24 hours.
+
+The moderation page shows only the user's masked email. When SMTP is available,
+an administrator can request a password reset through a confirmation page and
+must enter an audit reason. The reset link is emailed with a dedicated
+`admin_password_reset` template and is never shown to the administrator. The
+user chooses their own password from the one-time link.
 
 The API user-management routes are also scoped below the configured admin path.
 The public `https://casci.casapps.us/api/{api_version}/users` endpoint addresses only the authenticated

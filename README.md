@@ -22,11 +22,13 @@ CASCI aims to support.
 - Server-rendered home, health, account sign-in, preferences, help, legal, and
   security pages
 - Installable PWA shell with build-stamped assets, public-page offline fallback,
-  and user-controlled service worker updates
+  Help-page installation guidance, and update prompts for installed apps
 - SQLite, PostgreSQL, and MySQL database drivers
 - User registration and login, named per-user `usr_` API tokens with one-time
   display, rotation, and scoped revocation, project CRUD, and build lifecycle
   API handlers
+- Administrator user moderation includes disable/enable, role changes,
+  session revocation, and audited soft deletion with a 30-day purge period
 - First-run server administrator setup, separate administrator sessions and
   `adm_` tokens, administrator token management, TOTP, and WebAuthn passkeys
 - Server-managed Tor v3 hidden services when Tor is available, and optional
