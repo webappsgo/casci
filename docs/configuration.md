@@ -638,6 +638,8 @@ Current configuration-related environment variables:
 | `DATABASE_DRIVER` | Seeds the database driver on first run, when `DATABASE_URL` is unset; ignored after setup |
 | `DATABASE_URL` | Seeds the database connection on first run; ignored after setup |
 | `CACHE_URL` | Seeds the cache connection on first run; ignored after setup |
+| `CLUSTER_API_KEY` | Automation only: initialized into the shared database by the primary, or read until this node joins |
+| `CLUSTER_API_SERVER` | Optional primary base URL; read until this node joins |
 | `PID_FILE` | Sets the PID file path unless `--pid` is set |
 | `I2P_ENABLED` | First run only: seeds `server.i2p.enabled` in `server.yml`; `--i2p` remains an every-start flag |
 | `CASCI_BACKUP_PASSWORD` | Supplies the backup password to supported backup and restore operations; never log it |
