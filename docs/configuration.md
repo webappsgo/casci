@@ -6,7 +6,7 @@ credentials. On older installations, `yaml.d/` is renamed to `server.d/` when
 possible; if both directories exist, `server.d/` takes precedence. The current
 file-backed configuration holds server, web, database, TLS, branding, footer,
 security-contact, encrypted SMTP credentials, privacy/report sampling,
-password policy, encryption-key, webhook-secret, and log-output values.
+password policy, encryption-key, webhook-secret, and terminal output values.
 Database-backed cluster configuration sync is not implemented yet.
 
 Configuration precedence is built-in defaults, `server.yml`, ordered
@@ -175,6 +175,25 @@ web:
     honor_sec_gpc: true
     honor_dnt: false
 ```
+
+Terminal output preferences are configured at the root of each binary's own
+file: `output` in `server.yml`, `agent.yml`, or `cli.yml`. `color` accepts
+`auto` or any documented truthy/falsey value. `emoji` accepts a boolean and
+may be omitted for automatic behavior. For the server, these preferences
+apply to its own foreground terminal output; log lines remain plain text.
+
+```yaml
+output:
+  color: auto
+  # emoji: false
+```
+
+The same settings can be overridden at every start with
+`CASCI_OUTPUT_COLOR` and `CASCI_OUTPUT_EMOJI`. Output is enabled only when
+stdout is a TTY. A non-empty `NO_COLOR` disables all color and emojis. With
+`TERM=dumb`, configured color and emojis are disabled; on a TTY, only
+`--color=on` can enable ANSI color sequences. These terminal settings never
+enable cursor control, spinners, or a TUI.
 
 `server.notifications.webui.position` selects a toast corner. Success and info
 toasts use `duration`; warning toasts use `warning_duration`. A duration of `0`
@@ -644,6 +663,8 @@ Current configuration-related environment variables:
 | `I2P_ENABLED` | First run only: seeds `server.i2p.enabled` in `server.yml`; `--i2p` remains an every-start flag |
 | `CASCI_BACKUP_PASSWORD` | Supplies the backup password to supported backup and restore operations; never log it |
 | `CASCI_BACKUP_PASSWORD_NEW` | Supplies the new scheduled-backup password during non-interactive encrypted restore; never log it |
+| `CASCI_OUTPUT_COLOR` | Overrides `output.color` in the server, agent, or CLI configuration |
+| `CASCI_OUTPUT_EMOJI` | Overrides `output.emoji` in the server, agent, or CLI configuration |
 | `SMTP_HOST` | First run only: seeds the SMTP host in `server.yml` |
 | `SMTP_PORT` | First run only: seeds the SMTP port in `server.yml` (default `587`) |
 | `SMTP_USERNAME` | First run only: seeds the SMTP username in `server.yml` |

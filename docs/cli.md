@@ -18,7 +18,7 @@ casci-cli [flags] COMMAND
 | `--token TOKEN` | API token (highest token-source priority) |
 | `--token-file FILE` | Read an API token from a private file |
 | `--debug` | Log request method, path, and response status to standard error |
-| `--color auto\|yes\|no` | Select color output behavior (default `auto`); JSON responses remain plain |
+| `--color auto\|on\|off` | Select color output behavior (default `auto`; any documented truthy/falsey value is accepted); JSON responses remain plain |
 | `--lang CODE` | Set the `Accept-Language` header for server responses |
 | `--shell completions\|init [SHELL]` | Print shell completion scripts or an initialization command |
 | `--version`, `-v` | Print the invoked binary name, version, commit ID, and build timestamp |
@@ -36,6 +36,13 @@ The client resolves its server URL from `--server`, then
 deployment address. The language comes from `--lang`,
 `defaults.lang` in `cli.yml`, `LC_ALL`,
 then `LANG`; unsupported language codes fall back to English.
+
+The client's `cli.yml` may also set `output.color` and `output.emoji`.
+`CASCI_OUTPUT_COLOR` and `CASCI_OUTPUT_EMOJI` override those values. Color
+and emoji output requires stdout to be a TTY; a non-empty `NO_COLOR` disables
+both. `TERM=dumb` disables configured color and emoji, while an explicit
+`--color=on` can enable ANSI color on a TTY. JSON response output remains
+plain for piping and automation.
 
 ## Commands
 
