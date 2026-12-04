@@ -1,7 +1,8 @@
 # Project Audit
 
 Started: 2026-12-01
-Spec version: AI.md, 72,334 lines, SHA-256 `3fc6b847d3ceda5b379d45dd65ab7d7a8e20b44318ad79c511d740e1d63ba649`
+Last reviewed: 2026-12-04
+Spec version: AI.md, 72,509 lines, SHA-256 `2d418d140b86ee3202ec0117d8a9321370859f7434a725d94463d99000dcd4ef`
 
 ## Issues Found
 
@@ -38,8 +39,11 @@ Spec version: AI.md, 72,334 lines, SHA-256 `3fc6b847d3ceda5b379d45dd65ab7d7a8e20
   connected duration, tag/token/removal controls, and ordered `/report`
   sample ingestion.
 - [x] Agent install commands now use the validated request origin, honor the
-  configured or trusted request base path, and return no guessed origin when
-  resolution fails.
+  configured or trusted request base path, return no guessed origin when
+  resolution fails, and pipe the token to `--token-file -` rather than expose
+  it in process arguments. The agent rejects `--token`, reads a bounded token
+  line from stdin or a private owner-checked file, and saves enrollment tokens
+  in owner-only `agent.yml`.
 
 ## Sync Required
 
@@ -47,8 +51,13 @@ Spec version: AI.md, 72,334 lines, SHA-256 `3fc6b847d3ceda5b379d45dd65ab7d7a8e20
   paths, and an outdated coverage status.
 - [x] `README.md` documented a Makefile target forbidden by PART 26; it now
   lists only the supported build and test commands.
-- [x] `docs/configuration.md` misstated startup override behavior and omitted
-  implemented environment variables.
+- [ ] `docs/configuration.md` now has the required files, precedence,
+  invalid-value, save-location, environment, cluster, and upgrade sections;
+  it still lacks the complete key-by-key reference and accurately documents
+  incomplete source-aware writes and Cluster Mode synchronization.
+- [x] `docs/agents.md` and `docs/index.md` now document the current agent
+  setup/configuration and provide the required Quick Start and Features
+  sections.
 - [x] `docs/admin.md` described missing node pages after settings/detail routes
   were added; the page and API limitations are now documented.
 
@@ -60,18 +69,19 @@ Spec version: AI.md, 72,334 lines, SHA-256 `3fc6b847d3ceda5b379d45dd65ab7d7a8e20
   fixed coverage threshold.
 - `README.md` and `docs/development.md`: removed the unsupported `make dev`
   target and kept the published target lists aligned with PART 26.
-- `docs/configuration.md`: synchronized environment variable descriptions
-  with AI.md and implementation behavior.
+- `docs/configuration.md`: added the required configuration guide sections,
+  platform/container paths, precedence example, environment tables, terminal
+  output preferences, cluster key groups, and current implementation limits.
 - `src/config/config.go`: changed backup password override to the
   project-scoped environment variable specified by AI.md.
 - `src/config/config_test.go`: added a regression test for backup password
   override precedence.
-- `src/config/config.go`: branding updates now write to `yaml.d/branding.yml`,
+- `src/config/config.go`: branding updates now write to `server.d/branding.yml`,
   startup detects legacy branding in `server.yml`, and server config rewrites
   omit branding. SEO configuration now feeds shared page metadata, canonical
   links, social tags, fail-closed per-route robots metadata, noindex headers,
   and validated branding image assets. Legacy server SEO settings migrate to
-  `yaml.d/branding.yml`. Route directives also honor the
+  `server.d/branding.yml`. Route directives also honor the
   configured robots allow/deny rules, the head emits Twitter site attribution
   and JSON-LD WebSite data, and verified search-engine/service tags are
   validated before rendering. The verification editor, secure remote image
@@ -88,4 +98,6 @@ Spec version: AI.md, 72,334 lines, SHA-256 `3fc6b847d3ceda5b379d45dd65ab7d7a8e20
 - Singular package directories and `src/server/metrics/` now match AI.md's
   naming rules; import aliases preserve existing call-site identifiers.
 - `src/client/main.go`: made `--color` default to `auto` while preserving
-  environment and config fallback when the flag is not explicitly supplied.
+  environment and config fallback when the flag is not explicitly supplied;
+  client login success output now applies the configured TTY color and emoji
+  preferences while JSON responses stay plain.

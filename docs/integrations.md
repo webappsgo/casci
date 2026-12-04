@@ -143,7 +143,11 @@ successful public pages explicitly marked eligible for offline use; it does
 not cache API responses. Public-page cache entries are keyed by the rendered
 theme, language, and consent choices, so offline navigation uses the matching
 page variant. A private or otherwise ineligible response removes cached copies
-of that exact path and query across variants.
+of that exact path and query across variants. A failed or timed-out navigation
+is retried once before the worker serves a matching cached page or a synthesized
+503 page. The fallback distinguishes a browser-reported offline state from a
+site that did not respond, includes a translated link back to the requested
+page, and refreshes after ten seconds.
 
 The Help page provides static installation steps for supported browsers. The
 browser-native install action appears there only after a browser signals that
