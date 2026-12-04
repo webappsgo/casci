@@ -201,6 +201,12 @@ and the security event currently records `notified=false`.
 | POST | `https://YOUR_SERVER/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
 | POST | `https://YOUR_SERVER/api/v1/server/auth/recovery/use` | Partial administrator session | Complete login with a one-time recovery code |
 
+Health JSON always includes `features.cache.fallback` as a boolean and includes
+`features.database.fallback` only when the primary database is remote. These
+fields also appear in API text responses as dotted keys. `features.geoip` is
+always the literal `active`; GeoIP dataset availability is reported under
+`checks.geoip_*`.
+
 The HTML login page is `https://YOUR_SERVER/server/auth/login`; password-reset, direct-account-activation, and email-verification forms are served at `/server/auth/password/reset/{token}`, `/server/auth/activate/{token}`, and `/server/auth/verify/{token}`. Their GET requests validate tokens without consuming them; CSRF-protected POST requests consume each token atomically with the account change. The registration page is
 `https://YOUR_SERVER/server/auth/register` when regular-user accounts are enabled and public
 registration is open. Administrator accounts can use a passkey as a primary

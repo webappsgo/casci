@@ -469,7 +469,11 @@ validated page URL, application name, and description.
 The sitemap is always served. `server.seo.sitemap.max_urls` controls the URL
 count in each sitemap file (default `50000`, maximum `50000`); sites that exceed
 the configured count receive a sitemap index at `/sitemap.xml` and numbered
-`/sitemap-{n}.xml` files. `include_images` defaults to `false`.
+`/sitemap-{n}.xml` files. It includes active, non-admin user profiles only when
+each owner's profile visibility is public; private profiles are omitted. The
+same robots allow/deny rules apply to static pages and profile URLs. Absolute
+URLs use the request's validated host and scheme and include the configured
+base URL prefix when set. `include_images` defaults to `false`.
 `server.seo.feed.max_items` defaults to `50` and accepts `1` through `200`;
 `server.seo.feed.title` defaults to the application name. TachyonCI currently has no
 anonymous public per-item resource, so both feeds are valid empty feeds. The
@@ -875,11 +879,12 @@ and strips the prefix before route matching; a trusted proxy may also strip the
 external prefix and forward the prefix header. Forwarded prefix headers from
 untrusted peers are ignored. Dynamic domain learning is not implemented.
 
-`https://YOUR_SERVER/robots.txt`, `https://YOUR_SERVER/sitemap.xml`, `https://YOUR_SERVER/feed.xml`, and `https://YOUR_SERVER/rss.xml` are always served; `https://YOUR_SERVER/favicon.ico` serves the embedded site icon.
+`https://YOUR_SERVER/robots.txt`, `https://YOUR_SERVER/sitemap.xml`, `https://YOUR_SERVER/feed.xml`, and `https://YOUR_SERVER/rss.xml` are always served under the configured base URL prefix; `https://YOUR_SERVER/favicon.ico` serves the embedded site icon.
 Robots rules come from `web.robots.allow` and `web.robots.deny`; the defaults
 allow `/` and `/api` and disallow the configured admin path. Administrators can
 edit these lists and preview the generated document on the Web settings page. The sitemap lists
-public pages allowed by those rules, with the generation timestamp as `lastmod`. Atom and RSS feeds are valid empty feeds
+eligible public pages and active non-admin profiles with public visibility, subject to those rules;
+profile entries use weekly frequency and priority `0.6`, and entries use the generation timestamp as `lastmod`. Atom and RSS feeds are valid empty feeds
 while this application has no public per-item resource. All four routes support
 GET and HEAD, conditional requests, and five-minute public caching.
 

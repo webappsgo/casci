@@ -290,6 +290,7 @@ This software includes the following third-party libraries:
 | github.com/swaggo/files | v1.0.1 | MIT | See upstream copyright notices |
 | github.com/swaggo/http-swagger | v1.3.4 | MIT | See upstream copyright notices |
 | github.com/swaggo/swag | v1.16.6 | MIT | See upstream copyright notices |
+| github.com/tdewolff/parse/v2 | v2.8.13 | MIT | See upstream copyright notices |
 | github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common | v1.3.213 | Apache-2.0 | See upstream copyright notices |
 | github.com/tinylib/msgp | v1.6.4 | MIT | See upstream copyright notices |
 | github.com/tjfoc/gmsm | v1.4.1 | Apache-2.0 | See upstream copyright notices |

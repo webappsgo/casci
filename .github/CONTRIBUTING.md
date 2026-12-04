@@ -20,7 +20,7 @@ nothing is compiled on the host.
 
 ```bash
 git clone https://github.com/webappsgo/tachyonci.git
-cd casci
+cd tachyonci
 ```
 
 ## Build, Test, and Run

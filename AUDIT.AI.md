@@ -11,12 +11,12 @@ Spec version: AI.md, 72,486 lines, SHA-256 `8a6e2feeb360d47cd2883f3973bedbfa6316
   OpenAPI from the code-owned operation catalog.
 - [x] Build, test, and CI generator commands wrote API artifacts into the
   checkout; they now generate temporary candidates and compare snapshots.
-- [ ] MCP operations derive from OpenAPI and dispatch substitutes declared
-  path parameters. The generator supports OpenAPI 3 request schemas and
-  operation-specific media types, and the served document gets a request-
-  specific `servers[0].url`; request-body schema coverage remains partial:
-  19 of 205 body-bearing operations still have an explicit incomplete-schema
-  marker. The generated snapshot was refreshed after adding verified schemas.
+- [ ] MCP/OpenAPI request-body contracts remain incomplete. The committed
+  snapshot still contains 18 `x-schema-incomplete` markers, and
+  `src/swagger/generate.go` emits an unconstrained object whenever an operation
+  has no request schema. This leaves tools without the input contract required
+  by AI.md PART 11's MCP operation parity and PART 14's request/response schema
+  contract.
 - [x] MCP tool dispatch now re-enters the configured in-process request stack,
   preserving middleware before invoking the existing route handler.
 - [x] GraphQL omitted the public security overview, policy, and researcher
@@ -25,15 +25,30 @@ Spec version: AI.md, 72,486 lines, SHA-256 `8a6e2feeb360d47cd2883f3973bedbfa6316
 - [x] CLI, API, WebUI, and lifecycle restore flows consume the AI.md
   project-scoped backup password variables and carry the separately supplied
   scheduled password for encrypted restore.
-- [ ] Page conformance tests require registered pages to return HTTP 200 and
-  render the shared HTML landmarks. PageRegistry exists, but RouteRegistry
-  does not own route registration or shared discovery and text metadata; the
-  HTML action registry is also incomplete.
+- [ ] `RouteRegistry` is not the live route source. `NewRouteRegistry` is only
+  called by its unit tests; production routes in `src/server/server.go` and
+  other server files mount directly on `s.router`. This violates AI.md PART 14
+  lines 23849-23850 and 29888-29926, which require one registered route value
+  to drive mounting, OpenAPI, llms.txt, text serialization, and route drift.
+- [x] Dynamic public user profiles are included in sitemap output with weekly
+  frequency and priority 0.6. `ListPublicProfileUsernames` selects active,
+  non-admin accounts whose visibility is public; sitemap generation path-escapes
+  each username and applies the configured robots allow/deny rules.
 - [x] CORS limits Tor responses to the active onion origin and narrows wildcard
   policy using configured domains and trusted-proxy hosts. Learned origins now
   persist, expire daily, share the resolved list with CSP `connect-src`, and
   are capped at 1,000 rows. Cluster-version propagation remains incomplete.
-- [ ] Administrator node routes now exist. Settings persist identity and the remove page reports cluster state, but node list/detail still read the legacy worker-node schema, removal is not actionable, and cluster bootstrap, heartbeat data, and the AI.md cluster-node API lifecycle are incomplete.
+- [ ] Cluster node lifecycle is incomplete against the IDEA.md route contract
+  and AI.md PART 34 lines 67784 onward. The API inventory requires secure join,
+  bootstrap, heartbeat/capacity reporting, drain and leave. The current
+  `src/server/cluster_nodes.go` and `src/node/handlers.go` provide worker-node
+  registration and management, but there is no cluster join/bootstrap payload
+  handler or leave handler for the lifecycle documented in IDEA.md.
+- [ ] Configuration writes and cluster sync are documented as unfinished in
+  `docs/configuration.md`, although AI.md PART 5 lines 8685 and 8759 and PART
+  10 line 15856 require source-aware writes and database-backed shared-setting
+  synchronization. The docs also say admin/API writes target named drop-ins
+  without source selection, contrary to that contract.
 - [x] The admin `/agents/{name}` route now renders an owner-scoped detail
   page with persisted peer IP, heartbeat uptime, interval-based sample health,
   connected duration, tag/token/removal controls, and ordered `/report`
@@ -51,10 +66,12 @@ Spec version: AI.md, 72,486 lines, SHA-256 `8a6e2feeb360d47cd2883f3973bedbfa6316
   paths, and an outdated coverage status.
 - [x] `README.md` documented a Makefile target forbidden by PART 26; it now
   lists only the supported build and test commands.
-- [ ] `docs/configuration.md` now has the required files, precedence,
-  invalid-value, save-location, environment, cluster, and upgrade sections;
-  it still lacks the complete key-by-key reference and accurately documents
-  incomplete source-aware writes and Cluster Mode synchronization.
+- [ ] `docs/configuration.md` explicitly says its exhaustive key-by-key
+  reference is incomplete. AI.md PART 5 lines 8661-8685 and PART 30 line
+  54125 require every option, including type, default, restart behavior and
+  meaning, plus the documented source-aware write and cluster-sync behavior.
+  The current guide also describes those writes and synchronization as
+  implementation limits instead of documenting the required operator behavior.
 - [x] `docs/agents.md` and `docs/index.md` now document the current agent
   setup/configuration and provide the required Quick Start and Features
   sections.
