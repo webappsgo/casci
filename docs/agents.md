@@ -80,11 +80,89 @@ token. The server serves only published agent binaries with a matching
 SHA-256 entry in the release checksum file. The `https://casci.casapps.us/api/autodiscover` response
 advertises available platform versions and checksums.
 
+## Local configuration
+
+The agent reads `agent.yml` from the directory selected by `--config`. By
+default, it uses CASCI's resolved configuration directory. Enrollment writes
+`agent.yml` atomically with owner-only permissions and stores the agent
+credential in its `auth.token` setting. Keep this file private. The token is
+not accepted as a command-line value: `--token` is unsupported. To supply a
+token during enrollment, use `--token-file FILE`; relative paths resolve from
+the configuration directory, and `--token-file -` reads one line from
+standard input.
+
+The configuration supports the `server`, `identity`, `collection`, `logging`,
+`health`, `update`, and `output` groups, plus `lang`, `debug`, and `mode`. For
+example:
+
+```yaml
+lang: auto
+server:
+  primary: https://casci.example
+  api_version: v1
+  admin_path: administration
+  timeout: 30s
+  retry: 3
+  retry_delay: 5s
+  reconnect_delay: 10s
+auth:
+  token: ""
+identity:
+  hostname: build-01
+  display_name: Build node 01
+  tags: [ci]
+collection:
+  enabled: true
+  interval: 60s
+  batch_size: 100
+  buffer_size: 1000
+logging:
+  level: info
+  max_size: 10MB
+  max_files: 5
+health:
+  enabled: true
+  interval: 30s
+update:
+  auto: false
+  check_interval: 6h
+output:
+  color: auto
+  # emoji: false
+debug: false
+mode: production
+```
+
+The agent accepts `--config`, `--data`, `--log`, `--server`, `--token-file`,
+`--mode`, `--debug`, `--status`, `--color`, `--lang`, `--update`, `--service`,
+and `--shell`, alongside `--help` and `--version`. Its commands are `status`,
+`test`, and `register`; `test` checks the configured server connection, while
+`status` reports the last persisted health state. `--color` accepts `auto` or
+a documented truthy/falsey value. Color and emoji output requires TTY stdout;
+a non-empty `NO_COLOR` disables both, and `TERM=dumb` blocks configured color
+and emoji.
+
+These environment variables override the corresponding agent settings:
+
+| Variable | Setting |
+|----------|---------|
+| `CASCI_AGENT_SERVER_PRIMARY` | `server.primary` |
+| `CASCI_AGENT_SERVER` | Compatibility alias for the server URL |
+| `CASCI_SERVER` | Compatibility alias for the server URL |
+| `CASCI_AGENT_TOKEN` | Agent token |
+| `CASCI_TOKEN` | Compatibility alias for the agent token |
+| `CASCI_AGENT_HOSTNAME` | `identity.hostname` |
+| `CASCI_AGENT_COLLECTION_INTERVAL` | `collection.interval` |
+| `CASCI_AGENT_MODE` | `mode` |
+| `CASCI_DEBUG` | Debug logging |
+| `CASCI_OUTPUT_COLOR` | `output.color` |
+| `CASCI_OUTPUT_EMOJI` | `output.emoji` |
+
 ## Current limits
 
 Agent ownership currently supports administrator and individual user scopes.
 Organization-scoped agent APIs, real-time connection notifications, and
 cross-platform full-fidelity host metrics are not implemented. Agent
-configuration, service behavior, update behavior, and platform coverage are
-documented in the project specification; consult the implementation before
-deploying agents in production.
+configuration, service behavior, update behavior, and platform coverage still
+have gaps. Check this guide and the release notes for the deployed version
+before installing agents in production.

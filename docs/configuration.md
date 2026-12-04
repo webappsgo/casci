@@ -1,22 +1,130 @@
 # Configuration
 
-CASCI reads `server.yml` as its base configuration and applies regular `.yml`
-and `.yaml` files in `server.d/` in filename order. `secrets.yml` supplies
-credentials. On older installations, `yaml.d/` is renamed to `server.d/` when
-possible; if both directories exist, `server.d/` takes precedence. The current
-file-backed configuration holds server, web, database, TLS, branding, footer,
-security-contact, encrypted SMTP credentials, privacy/report sampling,
-password policy, encryption-key, webhook-secret, and terminal output values.
-Database-backed cluster configuration sync is not implemented yet.
+CASCI reads configuration from the directory selected by `--config`, then
+`CONFIG_DIR`, then the platform default.
 
-Configuration precedence is built-in defaults, `server.yml`, ordered
-`server.d/` drop-ins, `secrets.yml`, every-start environment variables, and
-command-line flags. Maps merge recursively; a scalar or list replaces the
-lower value. Empty and invalid-value behavior is setting-specific. The server
-currently persists several admin-managed groups in named `server.d/` files;
-full source-file-aware writes and comment preservation are still incomplete.
+## Files
 
-## Configuration file
+| File | Purpose |
+|------|---------|
+| `{config_dir}/server.yml` | Base configuration, created on first run |
+| `{config_dir}/server.d/*.yml` and `*.yaml` | Optional overrides, merged in byte-wise filename order |
+| `{config_dir}/secrets.yml` | Credentials, including database and SMTP secrets |
+
+The default `{config_dir}` is `/etc/casapps/casci` for privileged Linux and
+BSD services, `/usr/local/etc/casapps/casci` for privileged FreeBSD/OpenBSD/
+NetBSD services, `~/Library/Application Support/casapps/casci` for an
+unprivileged macOS process, `/Library/Application Support/casapps/casci` for
+a privileged macOS service, `%APPDATA%\casapps\casci` for an unprivileged
+Windows process, and `%PROGRAMDATA%\casapps\casci` for a privileged Windows
+service. Unprivileged Linux and BSD processes use
+`~/.config/casapps/casci`. The shipped container entrypoint sets
+`CONFIG_DIR=/config/casci`.
+
+Only regular `.yml` and `.yaml` files directly inside `server.d/` are loaded.
+Names are sorted byte-wise. Hidden files, subdirectories, and backup files
+such as `.bak`, `~`, and `.orig` are ignored. A symlinked drop-in is read
+through its link without being modified, and `server.d/` itself may be a
+symlink.
+`yaml.d/` is the legacy directory name; see [Upgrading](#upgrading).
+
+## Precedence (lowest to highest)
+
+Built-in defaults → `server.yml` → `server.d/` drop-ins in byte-wise filename
+order → `server.d/cluster.yml` in Cluster Mode → `secrets.yml` → every-start
+environment variables → command-line flags. Maps merge recursively; a scalar
+or list replaces the lower value. `server.d/cluster.yml` is specified as a
+generated final drop-in, but database-backed cluster configuration sync is
+not implemented yet.
+
+For example, if `server.yml` sets `server.port: 64580`, a later
+`server.d/ports.yml` sets `server.port: 64581`, and the process has
+`PORT=64582`, port `64582` wins. An explicit `--port 64583` wins over all
+three.
+
+## Missing, empty and invalid values
+
+The AI.md contract treats missing, `null`, and empty values as unset unless
+the setting defines an empty value with a specific meaning. Invalid values
+must log one warning naming the setting and fall through to the next lower
+layer. For example, `web.cors: ""` disables configured origins, while an
+empty list of security-key publication servers publishes nowhere. Validation
+and fallback behavior is still setting-specific in the current loader; the
+complete uniform fallback contract remains unfinished.
+
+## Where changes are saved
+
+The configuration contract requires a change to be written to the file that
+supplies the setting, preserving other values and comments; credentials go
+to `secrets.yml`, and Cluster Mode shared settings go to the database. A
+read-only source must reject the change instead of saving it elsewhere.
+Several current administrator/API settings still write to named
+`server.d/` files without identifying the supplying source or preserving
+comments. Source-aware writes remain unfinished. Setup writes first-run
+configuration to `server.yml` and credentials to `secrets.yml`.
+
+## Environment Variables
+
+Directory, listener, host, mode, timezone, and terminal variables apply on
+every start and are never persisted. Init-only variables seed first-run
+configuration and are ignored after setup. Cluster join variables remain
+available until the node joins. Command-scoped backup passwords are read only
+by the named maintenance command and are never logged.
+
+### Every-start variables
+
+| Variable | Effect |
+|----------|--------|
+| `CONFIG_DIR`, `DATA_DIR`, `CACHE_DIR`, `LOG_DIR`, `DATABASE_DIR`, `BACKUP_DIR` | Select directories; the corresponding supported flags take precedence |
+| `PORT` | Overrides the configured listener port unless `--port` is set |
+| `LISTEN` | Overrides the configured listener address unless `--address` is set |
+| `DOMAIN` | Supplies the public host name or comma-separated host allowlist |
+| `MODE`, `DEBUG` | Select the run mode and debug behavior; explicit flags take precedence |
+| `PID_FILE` | Selects the PID file unless `--pid` is set |
+| `TZ` | Selects the server timezone |
+| `NO_COLOR`, `TERM` | Control terminal color, emoji, and display behavior |
+| `CASCI_OUTPUT_COLOR`, `CASCI_OUTPUT_EMOJI` | Override each binary's `output.color` and `output.emoji` settings |
+
+### Init-only variables
+
+| Variable | Seeds on first run |
+|----------|--------------------|
+| `APPLICATION_NAME`, `APPLICATION_TAGLINE` | Server branding |
+| `DATABASE_DRIVER`, `DATABASE_URL`, `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_TOKEN` | Database connection; credentials are stored in `secrets.yml` |
+| `CACHE_URL`, `CACHE_TYPE`, `CACHE_HOST`, `CACHE_PORT`, `CACHE_DB`, `CACHE_USER`, `CACHE_PASSWORD` | Cache connection; credentials are stored in `secrets.yml` |
+| `I2P_ENABLED` | `server.i2p.enabled` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_TLS`, `SMTP_FROM_NAME`, `SMTP_FROM_EMAIL` | SMTP settings in `server.yml` |
+| `SMTP_PASSWORD` | SMTP credential in `secrets.yml` |
+| `CLUSTER_API_KEY`, `CLUSTER_API_SERVER` | Automation-only cluster initialization/join values; read until the node joins |
+
+`CASCI_BACKUP_PASSWORD` and `CASCI_BACKUP_PASSWORD_NEW` are command-scoped,
+not configuration values. `CASCI_AGENT_*` and the CLI client's own variables
+are documented in [Agent management](agents.md) and [CLI reference](cli.md).
+
+## Cluster Mode
+
+Cluster Mode is not implemented as a complete configuration system. The
+contract defines node-local settings in local files and shared settings in
+the database, projected to each node through generated
+`server.d/cluster.yml`. A local edit of a shared key must not override the
+database value. Do not rely on cross-node configuration synchronization yet.
+
+## Upgrading
+
+Older installations may have `{config_dir}/yaml.d/`. On startup, it is renamed
+to `server.d/` when that directory does not already exist; if both exist,
+`server.d/` takes precedence. If the config directory is read-only, the old
+directory remains readable as a fallback. Legacy key renames are applied
+in-place in their original file and retain a `.bak` copy. The full legacy-key
+reference and migration behavior are still being brought into alignment.
+
+## Reference
+
+The schema example and topic sections below describe supported settings.
+The exhaustive key-by-key reference (type, default, restart behavior, and
+meaning) is still incomplete.
+
+### Configuration file
 
 The main blocks are `server`, `cluster`, and `web`. A first-run file has
 defaults filled in by the config loader. This is a partial example of the

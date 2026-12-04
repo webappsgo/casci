@@ -13,6 +13,41 @@ routes and components from planned product capabilities.
 - Read the [security notes](security.md) before running pipelines from
   untrusted repositories.
 
+## Quick Start
+
+Download the production Compose file, start CASCI, and check its health route:
+
+```bash
+curl -q -LSsf -o docker-compose.yml \
+  https://raw.githubusercontent.com/webappsgo/casci/main/docker/docker-compose.yml
+docker compose -f docker-compose.yml up -d
+curl -q -LSsf http://172.17.0.1:64580/server/healthz
+```
+
+The Compose file binds the service to the Docker bridge and stores its
+configuration and data in `./volumes/` beside the Compose file. See the
+[installation guide](installation.md) for binary, All-in-One, and service
+installation options.
+
+## Features
+
+- Server-rendered public, user, and administrator pages with account security,
+  preferences, and browser-based setup
+- User-owned projects, builds, credentials, artifacts, and infrastructure
+  connection metadata
+- A container-based build executor with public HTTPS repository checkout and
+  configured security scans
+- Versioned REST APIs, generated OpenAPI, limited read-only GraphQL, and
+  authenticated MCP tooling
+- Companion client and build-node agent, plus administrator-controlled
+  service, backup, update, security, and operational features
+- Public discovery, webhooks, optional Tor/I2P endpoints, and an installable
+  progressive web application
+
+Parser coverage, provider provisioning, multi-user isolation, and several
+security and operations workflows remain incomplete. See
+[Current limitations](#current-limitations) for deployment constraints.
+
 ## Current application surface
 
 The server exposes a public web shell, local and configured external sign-in,
