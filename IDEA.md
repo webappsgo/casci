@@ -251,14 +251,19 @@ These are CASCI product pages and their HTML form actions beyond the common temp
 | `/builds/{build_id}` | POST | Cancel an owned active build. | `POST /api/{api_version}/builds/{build_id}/cancel` |
 | `/users/{username}` | GET | Show the public profile allowed by the owner's visibility settings. | N/A |
 | `/users/security` | GET | Show account security status. | N/A |
-| `/users/security` | POST | Change the account password or perform a security-page action. | `POST /api/{api_version}/users/security/password`; `POST /api/{api_version}/users/security/2fa/start`; `POST /api/{api_version}/users/security/2fa/verify`; `POST /api/{api_version}/users/security/2fa/disable`; `POST /api/{api_version}/users/security/recovery-keys/ack` |
+| `/users/security` | POST | Change the account password through a CSRF-protected HTML form. | `POST /api/{api_version}/users/security/password` |
+| `/users/security/2fa/start` | POST | Start authenticator setup from the signed-in user's CSRF-protected form and render the pending QR code and secret. | `POST /api/{api_version}/users/security/2fa/start` |
+| `/users/security/2fa/verify` | POST | Verify the pending authenticator code from the signed-in user's CSRF-protected form and render one-time recovery keys. | `POST /api/{api_version}/users/security/2fa/verify` |
+| `/users/security/2fa/disable` | POST | Disable authenticator setup with the current password and exactly one authenticator code or recovery key from a CSRF-protected form. | `POST /api/{api_version}/users/security/2fa/disable` |
 | `/users/security/recovery` | GET | Show recovery-key status. | N/A |
 | `/users/security/recovery/regenerate` | POST | Regenerate recovery keys and display them once. | `POST /api/{api_version}/users/security/recovery/regenerate` |
 | `/users/security/recovery-keys/ack` | POST | Acknowledge saving pending recovery keys. | `POST /api/{api_version}/users/security/recovery-keys/ack` |
 | `/users/security/sessions` | GET | List the signed-in user's active sessions. | N/A |
 | `/users/security/sessions` | POST | Revoke an eligible session. | `DELETE /api/{api_version}/users/security/sessions/{session_id}` |
 | `/users/security/passkeys` | GET | List passkeys and show registration controls. | N/A |
-| `/users/security/passkeys` | POST | Register, rename, or revoke a passkey. | `POST /api/{api_version}/users/security/passkeys/registration/start`; `POST /api/{api_version}/users/security/passkeys/registration/complete`; `DELETE /api/{api_version}/users/security/passkeys/{passkey_id}` |
+| `/users/security/passkeys` | POST | Revoke a passkey through a CSRF-protected HTML form. | `DELETE /api/{api_version}/users/security/passkeys/{passkey_id}` |
+| `/users/security/passkeys/registration/start` | POST | Start the browser's WebAuthn registration ceremony through the session-authenticated, CSRF-protected web route. | `POST /api/{api_version}/users/security/passkeys/registration/start` |
+| `/users/security/passkeys/registration/complete` | POST | Complete the browser's WebAuthn registration ceremony through the session-authenticated, CSRF-protected web route. | `POST /api/{api_version}/users/security/passkeys/registration/complete` |
 | `/users/settings` | GET | Show account and preference settings. | N/A |
 | `/users/settings` | POST | Save account and preference settings. | `PATCH /api/{api_version}/users/settings` |
 | `/users/settings/email` | GET | Show account and notification email settings. | N/A |
@@ -288,3 +293,10 @@ These are CASCI product pages and their HTML form actions beyond the common temp
 | `/users/agents` | POST | Add or remove an owned agent. | `POST /api/{api_version}/users/agents/register` |
 
 Compatibility interfaces are additional to these native routes: Jenkins REST and Blue Ocean resources, Jenkins crumb and CLI operations; GitHub Actions, GitLab CI, Travis CI, CircleCI, Azure Pipelines, Bitbucket Pipelines, Drone, Buildkite, Tekton, Woodpecker, and CodeFresh pipeline formats; and the provider-specific webhook event routes required to trigger those pipelines. Each protocol must preserve the compatibility level stated above while enforcing the same user ownership, build isolation, and secret boundaries.
+
+### UI components
+
+| Name | Block and elements | Variants and states |
+|---|---|---|
+| Help installation guide | `.install-card`, `.install-steps` | Static browser-family steps; the card is hidden in standalone display mode; its install action starts hidden and appears only after `beforeinstallprompt`. |
+| Cookie preference dialog | `.cookie-preferences-dialog`, `.manage-preferences` | Native dialog opened by the consent banner when JavaScript is available; the privacy page renders the same preference form for no-JavaScript use. |

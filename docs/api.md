@@ -242,7 +242,7 @@ rotation:
 | GET | `https://casci.casapps.us/api/v1/users/security/2fa` | Authenticated user; read TOTP, passkey, and recovery-code status |
 | POST | `https://casci.casapps.us/api/v1/users/security/2fa/start` | Authenticated user; begin TOTP enrollment |
 | POST | `https://casci.casapps.us/api/v1/users/security/2fa/verify` | Authenticated user; verify the pending TOTP code and return one-time recovery keys plus an acknowledgment ID |
-| POST | `https://casci.casapps.us/api/v1/users/security/2fa/disable` | Authenticated user; disable TOTP after verifying a current TOTP or recovery code |
+| POST | `https://casci.casapps.us/api/v1/users/security/2fa/disable` | Authenticated user; provide `current_password` and exactly one of `totp_code` or `recovery_key` to disable TOTP; both proofs are checked before the recovery key is consumed |
 | POST | `https://casci.casapps.us/api/v1/users/security/recovery-keys/ack` | Authenticated user; submit `{ "acknowledgement_id": "…", "acknowledged": true }` once to activate the exact pending TOTP or passkey credential |
 | GET | `https://casci.casapps.us/api/v1/users/security/recovery` | Authenticated user; read remaining recovery-code status |
 | POST | `https://casci.casapps.us/api/v1/users/security/recovery/regenerate` | Authenticated user; replace recovery codes and return them once |

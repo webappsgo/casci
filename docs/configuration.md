@@ -563,9 +563,10 @@ and audit changed key names without recording configured text. Saves apply to
 the running server immediately. Direct file edits do not have an automatic
 reload watcher yet.
 
-The example omits generated key material. Protect `server.yml` because it can
-contain the encryption and webhook secrets. Do not commit real configuration
-or credentials.
+The example omits generated key material. Protect the config directory and
+keep `secrets.yml` private; encryption keys, operator credentials, webhook
+secrets, and service credentials belong there rather than in `server.yml`.
+Do not commit real configuration or credentials.
 
 ## Logging
 
@@ -646,13 +647,24 @@ accepts `/` or lowercase path segments made from letters, digits, `_`, and
 
 ## Database drivers
 
-The current config loader accepts SQLite, PostgreSQL, and MySQL driver names
-(including their documented aliases). SQLite is the default. Connection
-pooling and replica fields are part of the config model, but cluster mode and
-database-backed configuration are not implemented as a complete system.
+The config loader accepts SQLite, remote libSQL/Turso, PostgreSQL, and MySQL
+drivers (including their documented aliases). SQLite is the default. A libSQL
+connection requires a remote `libsql://`, `https://`, or private-network-only
+`http://` URL. Put its token in `server.database.token`; URL query credentials
+are moved to `secrets.yml` during configuration loading, and the driver rejects
+token and `tls` query parameters. Plain HTTP is accepted only for loopback or
+private-network hosts, and hostnames must resolve exclusively to those
+addresses. `libsql://` and `https://` use normal certificate verification.
+Private CA certificates must be installed in the host's system trust store;
+`server.database.ssl_ca` is ignored for libSQL and produces one warning.
+
+The libSQL driver is remote-only. The AI.md-required local SQLite cache and
+remote restore seeding are not implemented yet. Connection pooling and replica
+fields are part of the config model; cluster mode and database-backed
+configuration are also not implemented as a complete system.
 
 Use a credential-safe DSN format for your selected driver. Do not place real
-passwords in source-controlled YAML or documentation examples.
+passwords or tokens in source-controlled YAML or documentation examples.
 
 ## CORS
 

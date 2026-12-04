@@ -195,10 +195,15 @@ from an overlay session; public clearnet URLs can leave that network.
 ## Encryption and secrets
 
 Credential values use AES-256-GCM with a PBKDF2-HMAC-SHA256 derived key. The
-master key is held in `server.security.encryption_key` in `server.yml`. Protect
-that file and keep a secure backup; losing the key makes encrypted credentials
-unreadable. The current key rotation and per-user key model do not meet all
-requirements in IDEA.md.
+master key and operator token are stored in `secrets.yml`, with the config
+directory restricted to the owner and the file mode set to `0600`. Keep a
+secure backup; losing the master key makes encrypted credentials unreadable.
+An invalid operator token is preserved, authentication fails closed, and
+health reports `server_token_invalid`; remove that token from `secrets.yml` to
+generate a replacement on restart. If `secrets.yml` cannot be parsed, CASCI
+starts with credentials unavailable, does not replace or rewrite the file, and
+reports `secrets_unreadable` until the file is repaired. The current key
+rotation and per-user key model do not meet all requirements in IDEA.md.
 
 Infrastructure connection credentials are encrypted with the configured
 credential encryptor and scoped to the owning user's key context. API and HTML
