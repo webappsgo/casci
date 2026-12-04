@@ -301,6 +301,23 @@ These are TachyonCI product pages and their HTML form actions beyond the common 
 
 Compatibility interfaces are additional to these native routes: Jenkins REST and Blue Ocean resources, Jenkins crumb and CLI operations; GitHub Actions, GitLab CI, Travis CI, CircleCI, Azure Pipelines, Bitbucket Pipelines, Drone, Buildkite, Tekton, Woodpecker, and CodeFresh pipeline formats; and the provider-specific webhook event routes required to trigger those pipelines. Each protocol must preserve the compatibility level stated above while enforcing the same user ownership, build isolation, and secret boundaries.
 
+### Homepage
+
+- title: TachyonCI
+- description: CI/CD Application Server for Continuous Integration
+- sections:
+  - id: explore
+    title: Explore TachyonCI
+    items:
+      - id: about
+        label: About TachyonCI
+        description: Learn about TachyonCI and the CI/CD workflows it supports.
+        url: /server/about
+      - id: help
+        label: Help and documentation
+        description: Find setup guidance, API documentation, and operator help.
+        url: /server/help
+
 ### UI components
 
 | Name | Block and elements | Variants and states |

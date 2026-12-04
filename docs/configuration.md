@@ -285,8 +285,8 @@ cluster:
 web:
   cors: "*"
   robots:
-    allow: ["/", "https://YOUR_SERVER/api"]
-    deny: ["https://YOUR_SERVER/server/administration"]
+    allow: ["/", "/api"]
+    deny: ["/server/administration"]
   security:
     report_url: https://github.com/webappsgo/tachyonci/security/advisories/new
     expires: ""
@@ -879,7 +879,7 @@ and strips the prefix before route matching; a trusted proxy may also strip the
 external prefix and forward the prefix header. Forwarded prefix headers from
 untrusted peers are ignored. Dynamic domain learning is not implemented.
 
-`https://YOUR_SERVER/robots.txt`, `https://YOUR_SERVER/sitemap.xml`, `https://YOUR_SERVER/feed.xml`, and `https://YOUR_SERVER/rss.xml` are always served under the configured base URL prefix; `https://YOUR_SERVER/favicon.ico` serves the embedded site icon.
+`https://YOUR_SERVER/robots.txt`, `https://YOUR_SERVER/sitemap.xml`, `https://YOUR_SERVER/feed.xml`, and `https://YOUR_SERVER/rss.xml` are always served under the configured base URL prefix; `https://YOUR_SERVER/favicon.ico` serves the embedded site icon. Robots allow and deny values are application paths without a host. When a base URL prefix is configured, the generated `Allow` and `Disallow` paths and the sitemap URLs include that prefix.
 Robots rules come from `web.robots.allow` and `web.robots.deny`; the defaults
 allow `/` and `/api` and disallow the configured admin path. Administrators can
 edit these lists and preview the generated document on the Web settings page. The sitemap lists

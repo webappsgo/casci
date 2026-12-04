@@ -12,7 +12,7 @@ Spec version: AI.md, 72,486 lines, SHA-256 `8a6e2feeb360d47cd2883f3973bedbfa6316
 - [x] Build, test, and CI generator commands wrote API artifacts into the
   checkout; they now generate temporary candidates and compare snapshots.
 - [ ] MCP/OpenAPI request-body contracts remain incomplete. The committed
-  snapshot still contains 18 `x-schema-incomplete` markers, and
+  snapshot still contains 17 `x-schema-incomplete` markers, and
   `src/swagger/generate.go` emits an unconstrained object whenever an operation
   has no request schema. This leaves tools without the input contract required
   by AI.md PART 11's MCP operation parity and PART 14's request/response schema
