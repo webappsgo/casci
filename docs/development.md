@@ -53,13 +53,15 @@ container and commit the snapshots with the implementation.
 
 ## Dependency licenses
 
-Run `scripts/verify-licenses.sh` inside `casjaysdev/go:latest`. It checks for
-GPL-family dependencies and unreviewed license identifiers, then prints the
-scanner report. Reports and saved license files are created under a private
-project-scoped temporary directory and removed when the script exits. The
-current `modernc.org/mathutil` license is verified against its BSD-style terms
-because the scanner does not identify that license automatically; review the
-source license again if that dependency changes.
+Run `scripts/verify-licenses.sh` inside `casjaysdev/go:latest`. It rejects
+GPL-family dependencies and compares every scanned module/version/license ID
+with the third-party attribution table in `LICENSE.md`. Scanner-unknown licenses
+require an exact-version review entry: the current Alibaba Cloud modules were
+reviewed against their published notices, and `modernc.org/mathutil` is checked
+against its BSD-style license terms. A dependency version change requires a new
+review before the gate passes. The scanner report and saved license files are
+created under a private project-scoped temporary directory and removed when the
+script exits.
 
 ## Source layout
 
@@ -76,9 +78,15 @@ Go unit tests are kept beside the package source as `*_test.go` files.
 ## Test runners
 
 `tests/run_tests.sh` runs the basic Docker suite in `tests/docker.sh` and exits
-with status 69 when Docker is unavailable. It accepts no arguments. Run
-`tests/incus.sh` and `tests/e2e.sh` explicitly for their separate integration
-and browser suites; `tests/api.sh` targets an already-running server. The
+with status 69 when Docker is unavailable. It accepts no arguments.
+`tests/incus.sh [systemd|openrc|all]` builds host-platform debug binaries in
+Docker, then tests Debian trixie/systemd followed by Alpine 3.25/OpenRC by
+default, in disposable, resource-limited Incus containers. It verifies service
+installation, start, restart, stop, recovery after a container restart, public
+health, and the Tor and I2P health fields. The test runner requires Incus and
+Docker and retains its owner-only log under the project-scoped temporary
+directory. Run `tests/e2e.sh` separately
+for browser integration; `tests/api.sh` targets an already-running server. The
 primary Go unit suite runs through `make test`.
 
 The browser suite builds the production image, starts the application and a

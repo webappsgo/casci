@@ -86,6 +86,17 @@ hash and prints the replacement once. It requires root or Administrator
 privileges plus an interactive stdin and stdout, and refuses after initial
 setup completes. The plaintext token is never written to logs or files.
 
+`casci --update check` checks the configured release channel. `casci --update
+branch stable|beta|devel` changes that channel, and `casci --update yes` downloads,
+verifies, installs, and restarts when a newer release is available. Installation
+requires the privilege and ownership conditions documented in the update
+settings. A Windows service account does not install updates because it cannot
+write to the protected installation directory. An elevated manual update can
+stage a replacement, preserve the executable ACLs, and coordinate the service
+stop and restart. Automatic recovery after an unhealthy Windows service start
+still requires an elevated recovery component; until that is available, do not
+rely on automatic Windows rollback.
+
 The client currently provides command-line API access and shell completions.
 Its interactive TUI/GUI setup wizard, full command tree, localized local
 messages, and automatic version compatibility check are not implemented.

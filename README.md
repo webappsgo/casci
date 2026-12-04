@@ -161,8 +161,13 @@ make test
 `make test` runs `go test ./...` with coverage enforcement and currently
 requires at least 60% total statement coverage. See
 [Development](docs/development.md) for toolchain, test, and contribution notes.
-Run `scripts/verify-licenses.sh` inside `casjaysdev/go:latest` to scan dependency
-licenses and print the temporary report.
+
+For full init-system checks, run `tests/incus.sh [systemd|openrc|all]`. It
+builds host-platform debug binaries in Docker, then tests Debian trixie/systemd
+and Alpine 3.25/OpenRC sequentially by default in disposable Incus containers;
+Incus and Docker are required. The run log stays under the project-scoped
+temporary directory.
+Run `scripts/verify-licenses.sh` inside `casjaysdev/go:latest` to reject GPL-family licenses and compare every scanned Go module and license ID with `LICENSE.md`. Scanner-unknown licenses require an exact-version review entry.
 
 ## Disclaimer
 

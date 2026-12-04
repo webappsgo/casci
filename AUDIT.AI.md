@@ -1,7 +1,7 @@
 # Project Audit
 
 Started: 2026-12-01
-Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf156f46bcf70606bc84e992723c2aa`
+Spec version: AI.md, 72,334 lines, SHA-256 `3fc6b847d3ceda5b379d45dd65ab7d7a8e20b44318ad79c511d740e1d63ba649`
 
 ## Issues Found
 
@@ -14,7 +14,7 @@ Spec version: AI.md, 71,368 lines, SHA-256 `bfa68965ccf13a5ad0ea3243eb72b444ebf1
   path parameters. The generator supports OpenAPI 3 request schemas and
   operation-specific media types, and the served document gets a request-
   specific `servers[0].url`; request-body schema coverage remains partial:
-  28 of 204 body-bearing operations still have an explicit incomplete-schema
+  19 of 205 body-bearing operations still have an explicit incomplete-schema
   marker. The generated snapshot was refreshed after adding verified schemas.
 - [x] MCP tool dispatch now re-enters the configured in-process request stack,
   preserving middleware before invoking the existing route handler.
