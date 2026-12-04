@@ -809,7 +809,7 @@ accepts `/` or lowercase path segments made from letters, digits, `_`, and
 `CACHE_URL`, `I2P_ENABLED`, and `SMTP_*` are init-only: they seed the named
 configuration files on first run and are ignored after setup. `CLUSTER_API_KEY`
 and `CLUSTER_API_SERVER` are read until the node joins a cluster, then ignored.
-`CASCI_BACKUP_PASSWORD` and `CASCI_BACKUP_PASSWORD_NEW` are command-scoped.
+`TACHYONCI_BACKUP_PASSWORD` and `TACHYONCI_BACKUP_PASSWORD_NEW` are command-scoped.
 
 ## Database drivers
 

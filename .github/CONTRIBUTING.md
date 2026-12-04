@@ -52,6 +52,11 @@ These are manual, developer-initiated suites. They are not part of the commit ga
 | `./tests/run_tests.sh api` | HTTP API suite (`tests/api.sh`) against an already running server |
 | `./tests/e2e.sh` | Browser E2E suite — all three tiers, Docker-wrapped headless Chromium |
 
+Set `TACHYONCI_TEST_NETWORK` to choose the Docker suite's network;
+`CASCI_TEST_NETWORK` is accepted as a fallback alias, followed by the generic
+`TEST_NETWORK`. Set `TACHYONCI_INCUS_BOOT_WAIT` to change the Incus boot wait;
+`CASCI_INCUS_BOOT_WAIT` is its legacy fallback alias.
+
 Run `./tests/run_tests.sh` before opening a pull request that changes runtime
 behavior, and `./tests/e2e.sh` for changes to the web frontend.
 

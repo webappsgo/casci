@@ -89,6 +89,12 @@ directory. Run `tests/e2e.sh` separately
 for browser integration; `tests/api.sh` targets an already-running server. The
 primary Go unit suite runs through `make test`.
 
+The Docker runner accepts `TACHYONCI_TEST_NETWORK` to select its network, with
+`CASCI_TEST_NETWORK` and then `TEST_NETWORK` as fallback aliases. The Incus
+runner accepts `TACHYONCI_INCUS_BOOT_WAIT` to set the boot wait; the legacy
+`CASCI_INCUS_BOOT_WAIT` variable is used only when the canonical variable is
+unset.
+
 The browser suite builds the production image, starts the application and a
 pinned headless Chromium container on an isolated Docker network, and checks
 server-rendered pages, a JavaScript-disabled preferences submission, and the
