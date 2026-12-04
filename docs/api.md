@@ -187,13 +187,15 @@ and the security event currently records `notified=false`.
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports` | Server administrator bearer token | List filtered, paginated report metadata without report bodies; accepts `status`, `limit`, and `offset` |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Read one decrypted report; access is audited |
 | PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/security/reports/{tracking_id}` | Server administrator bearer token | Update report status, severity, researcher comment, or disclosure date |
-| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, and public report limits |
-| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings while preserving omitted fields |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Read CORS, privacy-signal, CSP sampling, public report limits, the root health alias, and read-only well-known metadata |
+| PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web` | Server administrator bearer token | Update supplied web settings, including `healthz.root.enabled`, while preserving omitted fields |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/privacy` | Server administrator bearer token | Read or partially update supported privacy and consent settings while preserving omitted fields; updates are validated, persisted to `yaml.d/privacy.yml`, and audited by changed key |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots` | Server administrator bearer token | Read or update crawler allow/deny paths and generated preview |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/robots/preview` | Server administrator bearer token | Read the generated robots.txt document |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security` | Server administrator bearer token | Read or update security.txt contact projection and expiry |
 | GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/security/preview` | Server administrator bearer token | Read the generated security.txt document |
+| GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/web/well-known` | Server administrator bearer token | Read implemented well-known entry metadata, including operator-file source for the supported security.txt and llms.txt overrides, or update canonical security.txt contact and expiry inputs |
+| GET | `https://casci.casapps.us/api/v1/server/{admin_path}/web/well-known/preview/{name}` | Server administrator bearer token | Preview the exact served body for an implemented `security.txt`, `llms.txt`, or available `pgp-key.asc` entry; unknown names return `404` |
 | POST | `https://casci.casapps.us/api/v1/server/auth/passkey/challenge` | Public | Request a primary-login or partial-session passkey challenge |
 | POST | `https://casci.casapps.us/api/v1/server/auth/passkey/verify` | Public | Verify a passkey and issue an administrator session |
 | POST | `https://casci.casapps.us/api/v1/server/auth/2fa` | Partial administrator session | Complete login with a TOTP code |
@@ -291,8 +293,11 @@ rotation:
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; lists accounts |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users` | Administrator; creates a pending user record, emails or returns its single-use activation URL, and lets the user set their password (multi-user mode) |
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/{id}` | Administrator; manages one account |
-| GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list or create user/admin invitations (the raw code is returned once) |
-| GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe metadata or revoke an invitation |
+| GET, POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites` | Administrator; list user-registration invites or create a username-bound, single-use invite (the raw code is returned once) |
+| GET, DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/users/invites/{id}` | Administrator; inspect safe user-invite metadata or revoke a user invite |
+| POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/admins/invite` | Administrator; create an anonymous server-admin invite and return its one-time URL |
+| GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/admins/invites` | Administrator; list only the caller's own admin invites, without URLs or hashes |
+| DELETE | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/admins/invites/{id}` | Administrator; revoke only the caller's own admin invite (`404` for another admin's invite) |
 | GET | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}` | Administrator; view masked details, the latest 20 login results, and 30 days of daily API request counts |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/disable` | Administrator; disable login and revoke active sessions |
 | POST | `https://casci.casapps.us/api/{api_version}/server/{admin_path}/moderation/users/{id}/enable` | Administrator; enable the account, leaving it `pending_verification` when email verification is required but incomplete |
@@ -331,8 +336,9 @@ The `https://casci.casapps.us/users/security` page supports password changes, TO
 passkey management, and recovery-code acknowledgment. `https://casci.casapps.us/users/security/sessions`
 lists API-token sessions and provides CSRF-protected revoke forms. Both pages
 use no-store/noindex headers.
-`https://casci.casapps.us/users/consents` accepts a CSRF-protected POST form and shows account consent history. The PATCH JSON action appends account updates; the import endpoint records an explicitly imported browser snapshot without treating it as proof of when the choice was made. Data export, deletion, and cancellation APIs require a fresh session-bound reauthentication proof, consumed by one action. The administrator invitation page is
-`https://casci.casapps.us/server/{admin_path}/users/invites`; SMTP settings and template editing are
+`https://casci.casapps.us/users/consents` accepts a CSRF-protected POST form and shows account consent history. The PATCH JSON action appends account updates; the import endpoint records an explicitly imported browser snapshot without treating it as proof of when the choice was made. Data export, deletion, and cancellation APIs require a fresh session-bound reauthentication proof, consumed by one action. The user invitation page is
+`https://casci.casapps.us/server/{admin_path}/users/invites`; its create and revoke forms work without JavaScript, redirect with `303`, and reveal a new code once through a short-lived, owner-bound view cookie. Server administrators create anonymous administrator invites at
+`https://casci.casapps.us/server/{admin_path}/admins/invite`; that page lists and revokes only the signed-in administrator's invites. SMTP settings and template editing are
 available at `https://casci.casapps.us/server/{admin_path}/email` and
 `https://casci.casapps.us/server/{admin_path}/email/templates` with CSRF-protected forms.
 The user notification center is `https://casci.casapps.us/users/notifications`; its read and clear

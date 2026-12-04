@@ -29,14 +29,14 @@ that segment. Registered admin routes include:
 | Security acknowledgments | `https://casci.casapps.us/server/administration/security/thanks` | Edit researcher credit and handle, control public visibility, and sort by disclosure date or severity; changes use CSRF-protected forms |
 | Compliance | `https://casci.casapps.us/server/administration/compliance` and `/compliance/breaches` | Enable or disable supported standards, review the control catalog, generate a compliance snapshot, submit a breach report, and review the breach history |
 | Tracking | `https://casci.casapps.us/server/administration/tracking` | Configure and preview the consent-gated analytics provider; test self-hosted HTTPS connectivity with private-address and redirect protections |
-| Web settings | `https://casci.casapps.us/server/administration/web` and `/web/{robots,security,well-known}` below that root | Configure CORS, privacy-signal handling, and public report limits; robots and security.txt pages have CSRF-protected forms and generated previews with authenticated APIs; generated security-report form contacts and well-known entries are read-only |
+| Web settings | `https://casci.casapps.us/server/administration/web` and `/web/{robots,security,well-known}` below that root | Configure CORS, privacy signals, public report limits, and the optional `/healthz` alias; robots and security.txt pages have CSRF-protected forms, while the well-known page lists implemented entries and rendered previews |
 | Notifications | `https://casci.casapps.us/server/administration/notifications` | Configure backup, SSL, security, and update event notifications; SMTP status is available from the Email page |
 | Administrators | `https://casci.casapps.us/server/administration/admins` | Show the aggregate administrator count and link to invitations; no other-admin list or detail is exposed |
 | User moderation detail | `https://casci.casapps.us/server/administration/moderation/users/{id}` | Show masked account details, status, active sessions, the 20 most recent login results, and daily API request counts for 30 days; CSRF-protected forms disable or enable the account, request soft deletion with the exact username and an audit reason, change its role, or revoke all sessions |
 | Network overview | `https://casci.casapps.us/server/administration/network` | Review listener address, TLS state, and Tor/I2P runtime status |
 | Network features | `https://casci.casapps.us/server/administration/network/{tor,i2p,geoip,blocklists}` | GeoIP country policy and freshness, external blocklist settings and source management, update controls, and IP checks |
 | Privacy settings | `https://casci.casapps.us/server/administration/privacy` | Configure report IP hashing, data storage/sharing disclosures, retention, cookie categories, third-party services, and consent settings with a CSRF-protected form |
-| User operations | `https://casci.casapps.us/server/administration/moderation/users`, `https://casci.casapps.us/server/administration/users/invites` | Review moderation status and create/revoke expiring user or server-admin invitations |
+| User operations | `https://casci.casapps.us/server/administration/moderation/users`, `https://casci.casapps.us/server/administration/users/invites` | Review moderation status and create/revoke username-bound user-registration invitations |
 | Scheduler | `https://casci.casapps.us/server/administration/scheduler` | View, edit, and trigger scheduled tasks |
 | Backup | `https://casci.casapps.us/server/administration/backup` | Configure daily and hourly schedules, retention and restore-import limits; set or remove the encrypted backup password after administrator reauthentication; create, list, download, and verify archives; restore after entering `RESTORE`, with the archive password and a separate new scheduled-backup password for encrypted archives; the server restarts through its supervisor |
 | Maintenance | `https://casci.casapps.us/server/administration/maintenance` | Current status and guidance for critical errors; startup database failures keep health and maintenance guidance available while configured retries run; manual mode controls remain incomplete |
@@ -166,9 +166,9 @@ an administrator bearer token.
 
 SMTP settings are available at `https://casci.casapps.us/server/{admin_path}/email` and the matching
 `https://casci.casapps.us/api/{api_version}/server/{admin_path}/email` routes. Passwords are encrypted
-in `secrets.yml` and never returned. Invitation management is available at
-`https://casci.casapps.us/server/{admin_path}/users/invites` and its API routes; each raw invite code is
-shown only at creation.
+in `secrets.yml` and never returned. User-registration invitations are managed at
+`https://casci.casapps.us/server/{admin_path}/users/invites`; create and revoke forms work without JavaScript, redirect with `303`, and show a new code only once through a short-lived, owner-bound view cookie. Anonymous server-admin invitations are managed separately at
+`https://casci.casapps.us/server/{admin_path}/admins/invite`; each administrator sees and revokes only invites they created. Their API list never includes the URL or its hash.
 
 With multi-user mode enabled, `POST https://casci.casapps.us/api/{api_version}/server/{admin_path}/users`
 creates a pending user record from a username, required email, and optional
@@ -197,6 +197,7 @@ router:
 - `https://casci.casapps.us/api/v1/server/{admin_path}/users/**`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/email` and `https://casci.casapps.us/api/v1/server/{admin_path}/email/test`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/users/invites/**`
+- `https://casci.casapps.us/api/v1/server/{admin_path}/admins/invite` and `/admins/invites/**`
 - `https://casci.casapps.us/api/v1/server/{admin_path}/nodes` and node CRUD/drain routes
 - `POST https://casci.casapps.us/api/v1/server/{admin_path}/nodes/tokens`
 - `GET` and `PATCH https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` (persist local node identity; public URL saves verify the health endpoint)

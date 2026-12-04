@@ -722,7 +722,16 @@ GET and HEAD, conditional requests, and five-minute public caching.
 `https://casci.casapps.us/.well-known/security.txt` is generated from
 `web.security.report_url`, `web.security.expires`, and the canonical
 `server.contact.security.email`. Administrators can edit the email and expiry
-date from the Web settings page; generated report-form contacts are read-only.
+date from the Security.txt page. The Well-known Endpoints page shows supported
+entries, their source and status, and previews the served security.txt and
+llms.txt documents; an available public PGP key is also previewed. Operator
+files at `{data_dir}/web/.well-known/security.txt` and
+`{data_dir}/web/.well-known/llms.txt` override those two generated bodies when
+the directory is mode `0700` and each regular file is mode `0600` and at most
+1 MiB. Symlinks are ignored.
+The matching authenticated API exposes read-only well-known metadata and
+previews, while its PATCH accepts only the canonical security.txt contacts and
+expiry. Generated report-form contacts are read-only.
 `https://casci.casapps.us/.well-known/llms.txt`
 and `https://casci.casapps.us/llms.txt` are also served. Other paths under `/.well-known/` return
 `404` unless implemented by a handler.

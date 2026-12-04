@@ -128,7 +128,9 @@ REST, Blue Ocean, CLI, or plugin API. Users can manage encrypted cloud, private-
 ## Discovery
 
 The server generates `https://casci.casapps.us/.well-known/security.txt` and serves
-`https://casci.casapps.us/.well-known/llms.txt` plus `https://casci.casapps.us/llms.txt`. It also exposes `GET
+`https://casci.casapps.us/.well-known/llms.txt` plus `https://casci.casapps.us/llms.txt`.
+Operator files under `{data_dir}/web/.well-known/` can replace the generated
+`security.txt` and `llms.txt` bodies. It also exposes `GET
 https://casci.casapps.us/api/autodiscover`, which reports the API version, public origins, and
 published CLI/agent binary versions and checksums. Private and loopback hosts
 are omitted from autodiscovery. Binary download authorization depends on the
