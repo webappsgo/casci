@@ -44,13 +44,14 @@ three.
 
 ## Missing, empty and invalid values
 
-The AI.md contract treats missing, `null`, and empty values as unset unless
+Missing, `null`, and empty values use a lower layer or built-in default unless
 the setting defines an empty value with a specific meaning. Invalid values
-must log one warning naming the setting and fall through to the next lower
-layer. For example, `web.cors: ""` disables configured origins, while an
-empty list of security-key publication servers publishes nowhere. Validation
-and fallback behavior is still setting-specific in the current loader; the
-complete uniform fallback contract remains unfinished.
+should log one warning naming the setting and use the next lower layer. For
+example, `web.cors: ""` disables configured origins, an empty security-key
+publication list publishes nowhere, an empty Let's Encrypt domain list uses
+the resolved host names, and an empty CLI or agent minimum version disables
+that minimum. Validation and fallback behavior is still setting-specific in
+the current loader; consistent fallback for every key remains unfinished.
 
 ## Where changes are saved
 
@@ -104,10 +105,17 @@ are documented in [Agent management](agents.md) and [CLI reference](cli.md).
 ## Cluster Mode
 
 Cluster Mode is not implemented as a complete configuration system. The
-contract defines node-local settings in local files and shared settings in
-the database, projected to each node through generated
-`server.d/cluster.yml`. A local edit of a shared key must not override the
-database value. Do not rely on cross-node configuration synchronization yet.
+specified node-local keys are `server.port`, `server.address`, `server.fqdn`,
+`server.mode`, `server.api_version`, `server.baseurl`, `server.pidfile`,
+`server.daemonize`, `server.debug.*`, `server.database`, `server.cache`,
+`server.ssl`, and `server.trusted_proxies`. Every other setting, including
+project-specific settings and `server.cluster.prune_after`, is shared.
+Credentials are shared separately through encrypted secret synchronization;
+`server.security.encryption_key` stays node-local and is delivered through
+the cluster join and key-rotation flows. Shared configuration is specified
+to come from the database through generated `server.d/cluster.yml`, so a
+local edit of a shared key must not take effect. These synchronization flows
+are not implemented; do not rely on cross-node configuration yet.
 
 ## Upgrading
 
