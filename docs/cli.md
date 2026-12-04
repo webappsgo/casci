@@ -13,7 +13,7 @@ tachyonci-cli [flags] COMMAND
 
 | Flag | Description |
 |------|-------------|
-| `--server URL` | TachyonCI server URL; defaults to `CASCI_SERVER_PRIMARY` or `server.primary` in `cli.yml` |
+| `--server URL` | TachyonCI server URL; defaults to `server.primary` in `cli.yml` |
 | `--api-version VERSION` | Versioned API path; defaults to `v1` |
 | `--token TOKEN` | API token (highest token-source priority) |
 | `--token-file FILE` | Read an API token from a private file |
@@ -24,22 +24,23 @@ tachyonci-cli [flags] COMMAND
 | `--version`, `-v` | Print the invoked binary name, version, commit ID, and build timestamp |
 | `--help`, `-h` | Print usage |
 
-The token source order is `--token`, `--token-file`, `CASCI_TOKEN`, the
+The token source order is `--token`, `--token-file`, `TACHYONCI_TOKEN`, the
 `auth.token` value in `cli.yml`, then the standalone `token` file. The default
 files are under the current user's configuration directory at
 `casapps/tachyonci/`. Credential files with group or world permissions are
-rejected; use `chmod 0600` to secure them.
+rejected; use `chmod 0600` to secure them. `CASCI_TOKEN` remains a fallback
+alias during upgrades when `TACHYONCI_TOKEN` is unset.
 
-The client resolves its server URL from `--server`, then
-`CASCI_SERVER_PRIMARY`, then `server.primary` in
+The client resolves its server URL from `--server`, then `server.primary` in
 `cli.yml`. It never treats the public project website as a
 deployment address. The language comes from `--lang`,
 `defaults.lang` in `cli.yml`, `LC_ALL`,
 then `LANG`; unsupported language codes fall back to English.
 
 The client's `cli.yml` may also set `output.color` and `output.emoji`.
-`CASCI_OUTPUT_COLOR` and `CASCI_OUTPUT_EMOJI` override those values. Color
-and emoji output requires stdout to be a TTY; a non-empty `NO_COLOR` disables
+`TACHYONCI_OUTPUT_COLOR` and `TACHYONCI_OUTPUT_EMOJI` override those values.
+Their previous `CASCI_OUTPUT_COLOR` and `CASCI_OUTPUT_EMOJI` names remain
+fallback aliases during upgrades. Color and emoji output requires stdout to be a TTY; a non-empty `NO_COLOR` disables
 both. `TERM=dumb` disables configured color and emoji, while an explicit
 `--color=on` can enable ANSI color on a TTY. JSON response output remains
 plain for piping and automation.
@@ -65,9 +66,9 @@ data as one JSON argument.
 tachyonci-cli --server https://tachyonci.example --version
 tachyonci-cli --server https://tachyonci.example status
 tachyonci-cli --server https://tachyonci.example --token-file "$HOME/.config/casapps/tachyonci/token" projects list
-tachyonci-cli --server https://tachyonci.example --token "$CASCI_TOKEN" projects create demo https://git.example/team/demo.git main
-printf '%s\n' "$CASCI_PASSWORD" | tachyonci-cli --server https://tachyonci.example login alice
-tachyonci-cli --server https://tachyonci.example --token "$CASCI_TOKEN" api GET /projects
+tachyonci-cli --server https://tachyonci.example --token "$TACHYONCI_TOKEN" projects create demo https://git.example/team/demo.git main
+printf '%s\n' "$TACHYONCI_PASSWORD" | tachyonci-cli --server https://tachyonci.example login alice
+tachyonci-cli --server https://tachyonci.example --token "$TACHYONCI_TOKEN" api GET /projects
 tachyonci-cli --lang es --server https://tachyonci.example status
 tachyonci-cli --shell completions bash
 ```

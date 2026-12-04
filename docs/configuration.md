@@ -84,7 +84,7 @@ by the named maintenance command and are never logged.
 | `PID_FILE` | Selects the PID file unless `--pid` is set |
 | `TZ` | Selects the server timezone |
 | `NO_COLOR`, `TERM` | Control terminal color, emoji, and display behavior |
-| `CASCI_OUTPUT_COLOR`, `CASCI_OUTPUT_EMOJI` | Override each binary's `output.color` and `output.emoji` settings |
+| `TACHYONCI_OUTPUT_COLOR`, `TACHYONCI_OUTPUT_EMOJI` | Override each binary's `output.color` and `output.emoji` settings |
 
 ### Init-only variables
 
@@ -98,9 +98,11 @@ by the named maintenance command and are never logged.
 | `SMTP_PASSWORD` | SMTP credential in `secrets.yml` |
 | `CLUSTER_API_KEY`, `CLUSTER_API_SERVER` | Automation-only cluster initialization/join values; read until the node joins |
 
-`CASCI_BACKUP_PASSWORD` and `CASCI_BACKUP_PASSWORD_NEW` are command-scoped,
-not configuration values. `CASCI_AGENT_*` and the CLI client's own variables
-are documented in [Agent management](agents.md) and [CLI reference](cli.md).
+`TACHYONCI_BACKUP_PASSWORD` and `TACHYONCI_BACKUP_PASSWORD_NEW` are
+command-scoped, not configuration values. The previous `CASCI_*` names remain
+fallback aliases for project-prefixed token, output, and backup-password
+variables during upgrades. Agent and CLI settings are documented in
+[Agent management](agents.md) and [CLI reference](cli.md).
 
 ## Cluster Mode
 
@@ -311,7 +313,7 @@ output:
 ```
 
 The same settings can be overridden at every start with
-`CASCI_OUTPUT_COLOR` and `CASCI_OUTPUT_EMOJI`. Output is enabled only when
+`TACHYONCI_OUTPUT_COLOR` and `TACHYONCI_OUTPUT_EMOJI`. Output is enabled only when
 stdout is a TTY. A non-empty `NO_COLOR` disables all color and emojis. With
 `TERM=dumb`, configured color and emojis are disabled; on a TTY, only
 `--color=on` can enable ANSI color sequences. These terminal settings never
@@ -783,10 +785,10 @@ Current configuration-related environment variables:
 | `CLUSTER_API_SERVER` | Optional primary base URL; read until this node joins |
 | `PID_FILE` | Sets the PID file path unless `--pid` is set |
 | `I2P_ENABLED` | First run only: seeds `server.i2p.enabled` in `server.yml`; `--i2p` remains an every-start flag |
-| `CASCI_BACKUP_PASSWORD` | Supplies the backup password to supported backup and restore operations; never log it |
-| `CASCI_BACKUP_PASSWORD_NEW` | Supplies the new scheduled-backup password during non-interactive encrypted restore; never log it |
-| `CASCI_OUTPUT_COLOR` | Overrides `output.color` in the server, agent, or CLI configuration |
-| `CASCI_OUTPUT_EMOJI` | Overrides `output.emoji` in the server, agent, or CLI configuration |
+| `TACHYONCI_BACKUP_PASSWORD` | Supplies the backup password to supported backup and restore operations; never log it |
+| `TACHYONCI_BACKUP_PASSWORD_NEW` | Supplies the new scheduled-backup password during non-interactive encrypted restore; never log it |
+| `TACHYONCI_OUTPUT_COLOR` | Overrides `output.color` in the server, agent, or CLI configuration |
+| `TACHYONCI_OUTPUT_EMOJI` | Overrides `output.emoji` in the server, agent, or CLI configuration |
 | `SMTP_HOST` | First run only: seeds the SMTP host in `server.yml` |
 | `SMTP_PORT` | First run only: seeds the SMTP port in `server.yml` (default `587`) |
 | `SMTP_USERNAME` | First run only: seeds the SMTP username in `server.yml` |

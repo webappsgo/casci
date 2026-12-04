@@ -142,21 +142,18 @@ a documented truthy/falsey value. Color and emoji output requires TTY stdout;
 a non-empty `NO_COLOR` disables both, and `TERM=dumb` blocks configured color
 and emoji.
 
-These environment variables override the corresponding agent settings:
+Connection, identity, collection, mode, and token settings come from
+`agent.yml` or the documented command-line flags. Terminal output preferences
+can use these project environment variables:
 
 | Variable | Setting |
 |----------|---------|
-| `CASCI_AGENT_SERVER_PRIMARY` | `server.primary` |
-| `CASCI_AGENT_SERVER` | Compatibility alias for the server URL |
-| `CASCI_SERVER` | Compatibility alias for the server URL |
-| `CASCI_AGENT_TOKEN` | Agent token |
-| `CASCI_TOKEN` | Compatibility alias for the agent token |
-| `CASCI_AGENT_HOSTNAME` | `identity.hostname` |
-| `CASCI_AGENT_COLLECTION_INTERVAL` | `collection.interval` |
-| `CASCI_AGENT_MODE` | `mode` |
-| `CASCI_DEBUG` | Debug logging |
-| `CASCI_OUTPUT_COLOR` | `output.color` |
-| `CASCI_OUTPUT_EMOJI` | `output.emoji` |
+| `TACHYONCI_OUTPUT_COLOR` | `output.color` |
+| `TACHYONCI_OUTPUT_EMOJI` | `output.emoji` |
+
+During upgrades, the previous `CASCI_OUTPUT_COLOR` and
+`CASCI_OUTPUT_EMOJI` names remain fallback aliases. A set canonical variable
+takes precedence.
 
 ## Current limits
 
