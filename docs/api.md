@@ -8,7 +8,7 @@ authorization and handler-specific behavior are summarized here.
 
 The API version segment comes from `server.api_version` (default `v1`).
 When `server.baseurl` is configured, prepend that prefix to API routes (for
-example, `/casci/api/v1/projects`). Trusted reverse-proxy prefix headers use the
+example, `/tachyonci/api/v1/projects`). Trusted reverse-proxy prefix headers use the
 same precedence and trust rules described in
 [Public URL resolution](configuration.md#public-url-resolution).
 `GET https://YOUR_SERVER/api/{api_version}` returns the discovery envelope. The slash form

@@ -101,7 +101,7 @@ registration never grants server-administrator access. On first startup, the
 server displays the one-time setup token only on an interactive operator TTY.
 It never writes the plaintext token to a log, file, journal, service-manager
 output, or non-interactive stdout. If no secure TTY is available, only its
-hash remains pending; root can rotate it with `casci --maintenance setup-token`
+hash remains pending; root can rotate it with `tachyonci --maintenance setup-token`
 from an interactive TTY. The setup page is
 `https://YOUR_SERVER/server/{admin_path}/setup` and stores only the token
 hash in `{config_dir}/setup_token.txt`. Its no-JavaScript forms are
@@ -113,7 +113,7 @@ completion in order. The default administrator username is `steward`;
 `administrator` is reserved. The initial `adm_` API token appears once and the
 database stores only its hash.
 
-For an installed server, root can run `casci --maintenance setup` to begin
+For an installed server, root can run `tachyonci --maintenance setup` to begin
 primary-administrator recovery. The command requires an interactive operator
 TTY, then requires selection of `credentials` or `mfa` and a separate exact
 confirmation for the chosen action. Credential recovery clears the primary

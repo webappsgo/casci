@@ -20,7 +20,7 @@ for roughly $83/year.
 project_name:  tachyonci
 project_org:   webappsgo
 # FROZEN — never edit after first run
-internal_name: casci
+internal_name: tachyonci
 # FROZEN — never edit after first run
 internal_org:  casapps
 app_name:      TachyonCI

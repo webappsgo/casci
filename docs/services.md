@@ -1,19 +1,19 @@
 # Service management
 
-The `casci` server binary installs and controls native service managers. Use
-`casci --service --help` to inspect the detected manager and current state.
+The `tachyonci` server binary installs and controls native service managers. Use
+`tachyonci --service --help` to inspect the detected manager and current state.
 
 ## Commands
 
 | Command | Behavior |
 |---------|----------|
-| `casci --service --install` | Install, enable, and start the service |
-| `casci --service start` | Start an installed service |
-| `casci --service stop` | Stop the service |
-| `casci --service restart` | Restart the service |
-| `casci --service reload` | Ask the service manager to reload or reconfigure |
-| `casci --service --disable` | Stop and disable automatic start while keeping application data |
-| `casci --service --uninstall` | Remove the service and application data after confirmation; keeps the binary |
+| `tachyonci --service --install` | Install, enable, and start the service |
+| `tachyonci --service start` | Start an installed service |
+| `tachyonci --service stop` | Stop the service |
+| `tachyonci --service restart` | Restart the service |
+| `tachyonci --service reload` | Ask the service manager to reload or reconfigure |
+| `tachyonci --service --disable` | Stop and disable automatic start while keeping application data |
+| `tachyonci --service --uninstall` | Remove the service and application data after confirmation; keeps the binary |
 
 Run user-level systemd or launchd operations without elevation when that manager
 is available. System-level installation and management may prompt for elevated
@@ -25,7 +25,7 @@ launchd, FreeBSD uses rc.d, and Windows uses the Service Control Manager.
 System installation prepares the service account and application directories.
 The server binds its listener before dropping privileges to that account.
 Windows service paths are under `%PROGRAMDATA%/{org}/{internal_name}`. On Unix,
-paths follow the configured project path resolver; inspect `casci --help` and
+paths follow the configured project path resolver; inspect `tachyonci --help` and
 the [configuration reference](configuration.md) for overrides.
 
 Uninstall is destructive: it deletes the service's config, data, cache, logs,

@@ -98,7 +98,7 @@ example:
 ```yaml
 lang: auto
 server:
-  primary: https://casci.example
+  primary: https://tachyonci.example
   api_version: v1
   admin_path: administration
   timeout: 30s

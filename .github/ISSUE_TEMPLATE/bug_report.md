@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report incorrect or unexpected behavior in casci
+about: Report incorrect or unexpected behavior in TachyonCI
 title: "[bug] "
 labels: ["bug"]
 assignees: []
@@ -20,7 +20,7 @@ privilege escalation, remote code execution, data leak)?
 
 ## Version
 
-Output of `casci --version`, or the commit SHA / image tag you are running:
+Output of `tachyonci --version`, or the commit SHA / image tag you are running:
 
 ```text
 
@@ -32,15 +32,15 @@ Output of `casci --version`, or the commit SHA / image tag you are running:
 - Deployment mode (single binary, systemd service, Docker standard, Docker all-in-one):
 - Container image tag, if applicable:
 - Database backend (SQLite, PostgreSQL, ...):
-- Reverse proxy in front of casci (none, nginx, Caddy, Traefik, ...):
+- Reverse proxy in front of TachyonCI (none, nginx, Caddy, Traefik, ...):
 
 ## Expected Behavior
 
-What you expected casci to do.
+What you expected TachyonCI to do.
 
 ## Actual Behavior
 
-What casci actually did.
+What TachyonCI actually did.
 
 ## Steps to Reproduce
 

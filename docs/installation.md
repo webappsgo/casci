@@ -1,7 +1,7 @@
 # Installation
 
 TachyonCI can be run from the provided container image or built as static Go
-binaries. `make build` produces the server and companion `casci-cli` client.
+binaries. `make build` produces the server and companion `tachyonci-cli` client.
 The server binary also supports native service installation and lifecycle
 commands on the documented service managers. See [Service management](services.md)
 for supported operations and platform details; installer scripts remain
@@ -15,12 +15,12 @@ and `./volumes/data` from the directory where Compose runs.
 
 ```bash
 curl -q -LSsf -o docker-compose.yml \
-  https://raw.githubusercontent.com/webappsgo/casci/main/docker/docker-compose.yml
+  https://raw.githubusercontent.com/webappsgo/tachyonci/main/docker/docker-compose.yml
 docker compose -f docker-compose.yml up -d
 ```
 
 The container listens on port `80`. The included health check runs
-`casci --status`. Status checks read the configured listener without rewriting
+`tachyonci --status`. Status checks read the configured listener without rewriting
 configuration files. The Compose file does not configure an external SQL
 database; SQLite is the current default.
 
@@ -68,7 +68,7 @@ curl -q -LSsf https://YOUR_SERVER/server/healthz
 ```
 
 The JSON API health endpoint is
-`https://YOUR_SERVER/api/v1/server/healthz`. `casci --status` checks the
+`https://YOUR_SERVER/api/v1/server/healthz`. `tachyonci --status` checks the
 configured local server address and port; it exits `0` when the health check
 succeeds and non-zero when it fails. It reads configuration without applying
 startup migrations or changing file ownership and permissions.
@@ -76,27 +76,38 @@ startup migrations or changing file ownership and permissions.
 ## Linux systemd
 
 The repository provides `scripts/install-systemd.sh` and
-`scripts/casci.service`. Build or obtain the `casci` binary first, then place it
+`scripts/tachyonci.service`. Build or obtain the `tachyonci` binary first, then place it
 in the installer’s expected working directory and review the script before
 running it as root:
 
 ```bash
 sudo ./scripts/install-systemd.sh
-sudo systemctl enable --now casci
+sudo systemctl enable --now tachyonci
 ```
 
-The installer creates a service account, copies the binary to
-`/usr/local/bin/casci`, installs the unit, and creates data/log paths. The
-installer's hard-coded paths may differ from the application path resolver;
-review the unit and configuration before using it on an existing host.
+The installer creates or renames the `tachyonci` service account, copies the
+binary to `/usr/local/bin/tachyonci`, installs the unit, and creates the
+configuration, data, log, and cache paths. When upgrading an existing `casci`
+installation, it stops and disables the old unit and moves the old config,
+data, log, cache, and backup directories when the matching new paths do not
+exist. It also renames the old service account and removes the old unit file.
+The installer stops with an error if an old path is a symlink or both old and
+new directories exist; reconcile those paths before rerunning it. Review the
+installer and unit before using them on an existing host.
 
 ## macOS launchd and Windows services
 
 The repository includes `scripts/install-launchd.sh`,
 `scripts/install-windows.ps1`, service definitions, and an uninstall helper.
 Review each script and its target paths before running it with administrative
-privileges. These scripts have not been validated as a complete cross-platform
-service lifecycle.
+privileges. The macOS installer removes the legacy `com.casapps.casci`
+launchd plist and moves its prior data, config, log, cache, and backup paths
+when their TachyonCI destinations are absent. The Windows installer stops the
+legacy `casci` service and moves `%PROGRAMDATA%\casapps\casci` when the new
+directory is absent; it also stores database and path settings in the new
+service environment. Conflicting paths stop installation instead of merging
+data. The scripts have not been validated as a complete cross-platform service
+lifecycle.
 
 ## Next steps
 

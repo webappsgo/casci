@@ -3,7 +3,7 @@
 ## Supported Versions
 
 Security fixes land on the latest release only. The `latest` GitHub release and the
-`ghcr.io/webappsgo/casci:latest` container image are the supported artifacts.
+`ghcr.io/webappsgo/tachyonci:latest` container image are the supported artifacts.
 Older tags, `beta`, `daily`, and `devel` builds receive no backported fixes — upgrade
 to the newest release before reporting an issue.
 
@@ -29,7 +29,7 @@ You can also reach it from the repository's **Security** tab → **Report a vuln
 If you are looking at a mirror of this repository rather than
 <https://github.com/webappsgo/tachyonci>, report on the GitHub origin repository first.
 
-A running casci instance also publishes its own contact paths:
+A running TachyonCI instance also publishes its own contact paths:
 
 - `/.well-known/security.txt` — machine-readable contact and policy pointers
 - `/server/security` — the instance's security page
@@ -41,7 +41,7 @@ reporting on GitHub.
 
 ## What to Include
 
-- Affected version or commit (`casci --version`)
+- Affected version or commit (`tachyonci --version`)
 - Platform and deployment mode (binary, systemd, Docker standard, Docker all-in-one)
 - A description of the impact and the attack preconditions
 - Reproduction steps or a proof of concept

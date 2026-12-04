@@ -19,7 +19,7 @@ Download the production Compose file, start TachyonCI, and check its health rout
 
 ```bash
 curl -q -LSsf -o docker-compose.yml \
-  https://raw.githubusercontent.com/webappsgo/casci/main/docker/docker-compose.yml
+  https://raw.githubusercontent.com/webappsgo/tachyonci/main/docker/docker-compose.yml
 docker compose -f docker-compose.yml up -d
 curl -q -LSsf http://172.17.0.1:64580/server/healthz
 ```
@@ -104,12 +104,12 @@ before relying on them.
 - [Development](development.md)
 - [Translation guidance](translating.md)
 
-The official site is [https://YOUR_SERVER](https://YOUR_SERVER).
+The official site is [https://tachyonci.cc](https://tachyonci.cc).
 
 ## Links
 
 - [Repository](https://github.com/webappsgo/tachyonci)
-- [Official site](https://YOUR_SERVER)
+- [Official site](https://tachyonci.cc)
 - Swagger UI route: `/server/docs/swagger`
 - GraphiQL route: `/server/docs/graphql`
 

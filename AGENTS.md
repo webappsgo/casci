@@ -1,6 +1,6 @@
 # Project SPEC
 
-Project: casci
+Project: tachyonci
 Role: Efficient loader for AI.md
 
 ⚠️ **THIS FILE IS AUTO-LOADED EVERY CONVERSATION. FOLLOW IT EXACTLY.** ⚠️
@@ -52,9 +52,9 @@ On every new conversation or after a context-compacted message:
 
 ## Binary Terminology
 
-- Server: `casci`, the main service binary.
-- Client: `casci-cli`, the required companion client.
-- Agent: `casci-agent`, the build-node agent.
+- Server: `tachyonci`, the main service binary.
+- Client: `tachyonci-cli`, the required companion client.
+- Agent: `tachyonci-agent`, the build-node agent.
 - Server Admin: application administrator, not an operating-system administrator.
 - Regular User: owner-scoped account enabled by PART 34.
 

@@ -11,15 +11,15 @@ TachyonCI reads configuration from the directory selected by `--config`, then
 | `{config_dir}/server.d/*.yml` and `*.yaml` | Optional overrides, merged in byte-wise filename order |
 | `{config_dir}/secrets.yml` | Credentials, including database and SMTP secrets |
 
-The default `{config_dir}` is `/etc/casapps/casci` for privileged Linux and
-BSD services, `/usr/local/etc/casapps/casci` for privileged FreeBSD/OpenBSD/
-NetBSD services, `~/Library/Application Support/casapps/casci` for an
-unprivileged macOS process, `/Library/Application Support/casapps/casci` for
-a privileged macOS service, `%APPDATA%\casapps\casci` for an unprivileged
-Windows process, and `%PROGRAMDATA%\casapps\casci` for a privileged Windows
+The default `{config_dir}` is `/etc/casapps/tachyonci` for privileged Linux and
+BSD services, `/usr/local/etc/casapps/tachyonci` for privileged FreeBSD/OpenBSD/
+NetBSD services, `~/Library/Application Support/casapps/tachyonci` for an
+unprivileged macOS process, `/Library/Application Support/casapps/tachyonci` for
+a privileged macOS service, `%APPDATA%\casapps\tachyonci` for an unprivileged
+Windows process, and `%PROGRAMDATA%\casapps\tachyonci` for a privileged Windows
 service. Unprivileged Linux and BSD processes use
-`~/.config/casapps/casci`. The shipped container entrypoint sets
-`CONFIG_DIR=/config/casci`.
+`~/.config/casapps/tachyonci`. The shipped container entrypoint sets
+`CONFIG_DIR=/config/tachyonci`.
 
 Only regular `.yml` and `.yaml` files directly inside `server.d/` are loaded.
 Names are sorted byte-wise. Hidden files, subdirectories, and backup files
@@ -123,8 +123,14 @@ Older installations may have `{config_dir}/yaml.d/`. On startup, it is renamed
 to `server.d/` when that directory does not already exist; if both exist,
 `server.d/` takes precedence. If the config directory is read-only, the old
 directory remains readable as a fallback. Legacy key renames are applied
-in-place in their original file and retain a `.bak` copy. The full legacy-key
-reference and migration behavior are still being brought into alignment.
+in-place in their original file and retain a `.bak` copy. After the explicit
+repository rename from `casci` to `tachyonci`, startup also moves each default
+`casapps/casci` config, data, cache, log, or backup directory to its matching
+`casapps/tachyonci` path before loading configuration. It refuses to merge when
+both old and new directories exist or when the old path is a symlink. An
+explicit path environment override disables migration for that path. Resolve
+any reported conflict by backing up and reconciling the directories before
+starting the server again.
 
 ## Reference
 
@@ -207,7 +213,7 @@ server:
     admin:
       email: ""
     security:
-      email: "security@casci.example.test"
+      email: "security@tachyonci.example.test"
     abuse:
       email: ""
     dpo:
@@ -266,7 +272,7 @@ server:
         username: ""
         tls: auto
       from:
-        name: casci
+        name: TachyonCI
         email: ""
 cluster:
   enabled: false

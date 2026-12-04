@@ -10,7 +10,7 @@ than installing a separate host Go toolchain.
 - A working directory with enough space for the Go module and build caches
 
 The Makefile uses `casjaysdev/go:latest` and keeps build outputs and Go caches
-under `${TMPDIR:-$HOME/.local/tmp}/webappsgo/casci/`. Override
+under `${TMPDIR:-$HOME/.local/tmp}/webappsgo/tachyonci/`. Override
 `PROJECT_TMP_DIR` to select another project-scoped temporary directory.
 
 ## Build and test

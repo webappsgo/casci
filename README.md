@@ -1,8 +1,8 @@
 # TachyonCI
 
 [![CI](https://github.com/webappsgo/tachyonci/actions/workflows/ci.yml/badge.svg)](https://github.com/webappsgo/tachyonci/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/webappsgo/casci)](https://github.com/webappsgo/tachyonci/releases)
-[![License](https://img.shields.io/github/license/webappsgo/casci)](LICENSE.md)
+[![Release](https://img.shields.io/github/v/release/webappsgo/tachyonci)](https://github.com/webappsgo/tachyonci/releases)
+[![License](https://img.shields.io/github/license/webappsgo/tachyonci)](LICENSE.md)
 
 ## About
 
@@ -15,7 +15,7 @@ TachyonCI aims to support.
 
 ## Official Site
 
-[https://YOUR_SERVER](https://YOUR_SERVER)
+[https://tachyonci.cc](https://tachyonci.cc)
 
 ## Features
 
@@ -44,7 +44,7 @@ TachyonCI aims to support.
   handlers, audit logging, compliance configuration, and metrics packages
 - Versioned REST endpoints, Swagger UI, a generated OpenAPI endpoint, GraphQL
   endpoint, and authenticated Streamable HTTP MCP endpoint
-- Companion `casci-cli` for health checks, owner-scoped project list/create,
+- Companion `tachyonci-cli` for health checks, owner-scoped project list/create,
   login, and authenticated versioned API requests
 - Docker image and Compose configurations, plus service installer scripts
 
@@ -58,7 +58,7 @@ reachable outside the host.
 
 ```bash
 curl -q -LSsf -o docker-compose.yml \
-  https://raw.githubusercontent.com/webappsgo/casci/main/docker/docker-compose.yml
+  https://raw.githubusercontent.com/webappsgo/tachyonci/main/docker/docker-compose.yml
 docker compose -f docker-compose.yml up -d
 ```
 
@@ -95,11 +95,11 @@ system-level actions; uninstall removes application data after confirmation.
 
 ## Client
 
-The companion `casci-cli` supports health checks, owner-scoped project listing
+The companion `tachyonci-cli` supports health checks, owner-scoped project listing
 and creation, user login, and authenticated versioned API requests. Build it
 with `make build` for debug binaries or `make release` for production targets.
-For example, `casci-cli --server https://YOUR_SERVER status` checks the
-official server. See the [CLI reference](docs/cli.md) for authentication,
+For example, `tachyonci-cli --server https://YOUR_SERVER status` checks a
+configured server. See the [CLI reference](docs/cli.md) for authentication,
 configuration, and command details.
 
 ## Configuration
@@ -120,7 +120,7 @@ variables, and supported settings.
 
 ## API
 
-The default API prefix is `https://YOUR_SERVER/api/v1`. The version segment
+The default API prefix is `/api/v1`. The version segment
 is configurable. Current route groups include authentication and external
 identity, users, projects, builds, nodes, credentials, notifications,
 infrastructure connections and budgets, security reports, audit, compliance,

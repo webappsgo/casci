@@ -2,7 +2,7 @@
 
 ## Our Pledge
 
-We as contributors and maintainers of casci pledge to make participation in this
+We as contributors and maintainers of TachyonCI pledge to make participation in this
 project a harassment-free experience for everyone, regardless of age, body size,
 visible or invisible disability, ethnicity, sex characteristics, gender identity and
 expression, level of experience, education, socio-economic status, nationality,

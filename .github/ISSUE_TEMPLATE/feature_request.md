@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propose a new capability or an improvement to casci
+about: Propose a new capability or an improvement to TachyonCI
 title: "[feature] "
 labels: ["enhancement"]
 assignees: []
@@ -14,13 +14,13 @@ What problem are you hitting today? Describe the situation, not the solution.
 
 ## Desired Behavior
 
-What should casci do instead? Be concrete about the user-visible behavior — routes,
+What should TachyonCI do instead? Be concrete about the user-visible behavior — routes,
 flags, configuration keys, UI, or CLI output.
 
 ## Use Case and Target User
 
 Who needs this and in what workflow? For example: a self-hosted operator running
-casci for a single team, an administrator managing many projects, a CI consumer
+TachyonCI for a single team, an administrator managing many projects, a CI consumer
 calling the API, or an agent running builds on a remote node.
 
 ## Constraints and Non-Goals
@@ -31,7 +31,7 @@ first run, must work offline, and so on).
 
 ## Compatibility Expectations
 
-casci aims for **feature parity** with the systems it replaces. Route and API parity
+TachyonCI aims for **feature parity** with the systems it replaces. Route and API parity
 is only pursued when explicitly requested.
 
 - [ ] Feature parity is enough — behavior should be equivalent, paths may differ

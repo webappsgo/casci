@@ -1,11 +1,11 @@
-# Contributing to casci
+# Contributing to TachyonCI
 
-Thanks for helping improve casci. This document describes how to build, test, and
+Thanks for helping improve TachyonCI. This document describes how to build, test, and
 submit changes.
 
 ## Before You Start
 
-- Read `IDEA.md` for what casci is meant to do and `AI.md` for how it must be built.
+- Read `IDEA.md` for what TachyonCI is meant to do and `AI.md` for how it must be built.
   Both are the source of truth — a change that contradicts them will be rejected
   even if it works.
 - Search existing issues before opening a new one.
@@ -88,6 +88,6 @@ automated rolling prerelease and is never branched from.
 
 ## Reporting Bugs
 
-Use the bug report template and include the version (`casci --version`), platform,
+Use the bug report template and include the version (`tachyonci --version`), platform,
 deployment mode, reproduction steps, and redacted logs. If the bug might have
 security impact, stop and follow [SECURITY.md](SECURITY.md) instead.

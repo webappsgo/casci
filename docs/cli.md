@@ -1,12 +1,12 @@
 # CLI reference
 
-TachyonCI ships a server executable (`casci`), an API client (`casci-cli`), and a
-build-node agent (`casci-agent`). All three binaries use the same release
+TachyonCI ships a server executable (`tachyonci`), an API client (`tachyonci-cli`), and a
+build-node agent (`tachyonci-agent`). All three binaries use the same release
 version, commit ID, and UTC build timestamp. The client and agent are built by
 `make build` for the eight supported OS and architecture combinations.
 
 ```text
-casci-cli [flags] COMMAND
+tachyonci-cli [flags] COMMAND
 ```
 
 ## Global flags
@@ -27,7 +27,7 @@ casci-cli [flags] COMMAND
 The token source order is `--token`, `--token-file`, `CASCI_TOKEN`, the
 `auth.token` value in `cli.yml`, then the standalone `token` file. The default
 files are under the current user's configuration directory at
-`casapps/casci/`. Credential files with group or world permissions are
+`casapps/tachyonci/`. Credential files with group or world permissions are
 rejected; use `chmod 0600` to secure them.
 
 The client resolves its server URL from `--server`, then
@@ -62,39 +62,39 @@ data as one JSON argument.
 ## Examples
 
 ```bash
-casci-cli --server https://casci.example --version
-casci-cli --server https://casci.example status
-casci-cli --server https://casci.example --token-file "$HOME/.config/casapps/casci/token" projects list
-casci-cli --server https://casci.example --token "$CASCI_TOKEN" projects create demo https://git.example/team/demo.git main
-printf '%s\n' "$CASCI_PASSWORD" | casci-cli --server https://casci.example login alice
-casci-cli --server https://casci.example --token "$CASCI_TOKEN" api GET /projects
-casci-cli --lang es --server https://casci.example status
-casci-cli --shell completions bash
+tachyonci-cli --server https://tachyonci.example --version
+tachyonci-cli --server https://tachyonci.example status
+tachyonci-cli --server https://tachyonci.example --token-file "$HOME/.config/casapps/tachyonci/token" projects list
+tachyonci-cli --server https://tachyonci.example --token "$CASCI_TOKEN" projects create demo https://git.example/team/demo.git main
+printf '%s\n' "$CASCI_PASSWORD" | tachyonci-cli --server https://tachyonci.example login alice
+tachyonci-cli --server https://tachyonci.example --token "$CASCI_TOKEN" api GET /projects
+tachyonci-cli --lang es --server https://tachyonci.example status
+tachyonci-cli --shell completions bash
 ```
 
 The client requires a configured server URL when none of its three supported
 sources resolves. It sends tokens only in the `Authorization: Bearer` header,
 sets `Accept-Language` from the selected language, and uses the
-`casci-cli/{version}` User-Agent. HTTPS is required for non-local server
+`tachyonci-cli/{version}` User-Agent. HTTPS is required for non-local server
 URLs; plain HTTP is accepted only for loopback development instances. Login
 for a server administrator returns a browser session rather than a user API
 token; the CLI login flow therefore requires regular-user login to be enabled.
 
 ## Server executable
 
-The `casci` binary starts the server. Its flags include `--help`, `--version`,
+The `tachyonci` binary starts the server. Its flags include `--help`, `--version`,
 `--status`, `--mode`, `--config`, `--data`, `--cache`, `--log`, `--backup`,
 `--address`, `--port`, `--baseurl`, `--daemon`, `--debug`, `--color`, `--lang`,
 `--service`, `--maintenance`, `--update`, and `--shell`. See
 [Configuration](configuration.md) for runtime paths and precedence.
 
-`casci --maintenance setup-token` replaces a pending first-run setup-token
+`tachyonci --maintenance setup-token` replaces a pending first-run setup-token
 hash and prints the replacement once. It requires root or Administrator
 privileges plus an interactive stdin and stdout, and refuses after initial
 setup completes. The plaintext token is never written to logs or files.
 
-`casci --update check` checks the configured release channel. `casci --update
-branch stable|beta|devel` changes that channel, and `casci --update yes` downloads,
+`tachyonci --update check` checks the configured release channel. `tachyonci --update
+branch stable|beta|devel` changes that channel, and `tachyonci --update yes` downloads,
 verifies, installs, and restarts when a newer release is available. Installation
 requires the privilege and ownership conditions documented in the update
 settings. A Windows service account does not install updates because it cannot
