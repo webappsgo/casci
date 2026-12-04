@@ -429,6 +429,8 @@ The corresponding no-JavaScript pages are `https://casci.casapps.us/users/infras
 | GET, PUT, PATCH, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}` | Server administrator; legacy worker-node records |
 | POST | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/{node_id}/drain` | Server administrator |
 | GET, PATCH | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/settings` | Server administrator; reads or updates local cluster identity settings |
+| PUT, DELETE | `https://casci.casapps.us/api/v1/server/{admin_path}/nodes/api-key` | Server administrator; set/replace or remove the shared cluster API key; the secret is never returned |
+| GET | `https://casci.casapps.us/api/v1/server/cluster/identity` | Cluster API key; returns this node's identity for automated join |
 | POST | `https://casci.casapps.us/api/v1/nodes/register` | Worker registration token |
 | POST | `https://casci.casapps.us/api/v1/nodes/{node_id}/heartbeat` | Registered worker node |
 
@@ -440,6 +442,14 @@ endpoint is for cluster joining; it is distinct
 from the legacy worker registration route. The `/nodes/join` bootstrap and
 `/nodes/leave` operations, encrypted configuration and secret transfer, and
 cluster heartbeat telemetry are not implemented yet.
+
+The cluster API key is a 64–512 character printable ASCII bearer credential.
+Only its SHA-256 hash is stored in the shared database. It grants Server Admin
+authority and is accepted by admin middleware after catalogued administrator
+tokens; treat it as a full administrative secret. `PUT` accepts `{"key":"…"}`
+and returns only `{"configured":true}`. `DELETE` returns
+`{"configured":false}`. The identity endpoint returns node and cluster
+identity, role, primary URL, and join URL; it never returns the key.
 
 ## Agents
 

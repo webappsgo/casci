@@ -630,8 +630,8 @@ Current configuration-related environment variables:
 |----------|--------|
 | `LISTEN` | Overrides the configured listen address at every startup, unless `--address` is set |
 | `PORT` | Overrides the configured listen port at every startup, unless `--port` is set |
-| `APPLICATION_NAME` | Seeds `server.branding.title` in `server.d/branding.yml` on first run |
-| `APPLICATION_TAGLINE` | Seeds `server.branding.tagline` in `server.d/branding.yml` on first run |
+| `APPLICATION_NAME` | First run only: seeds `server.branding.title` in `server.yml` |
+| `APPLICATION_TAGLINE` | First run only: seeds `server.branding.tagline` in `server.yml` |
 | `MODE` | Overrides the configured mode at startup |
 | `DEBUG` | Truthy values enable debug profiling and detailed logging; `DEBUG=false` overrides the `debug` mode default |
 | `DOMAIN` | Overrides the configured public FQDN at startup |
@@ -639,16 +639,16 @@ Current configuration-related environment variables:
 | `DATABASE_URL` | Seeds the database connection on first run; ignored after setup |
 | `CACHE_URL` | Seeds the cache connection on first run; ignored after setup |
 | `PID_FILE` | Sets the PID file path unless `--pid` is set |
-| `I2P_ENABLED` | Sets the I2P eepsite state unless `--i2p` or the saved setting takes precedence |
+| `I2P_ENABLED` | First run only: seeds `server.i2p.enabled` in `server.yml`; `--i2p` remains an every-start flag |
 | `CASCI_BACKUP_PASSWORD` | Supplies the backup password to supported backup and restore operations; never log it |
 | `CASCI_BACKUP_PASSWORD_NEW` | Supplies the new scheduled-backup password during non-interactive encrypted restore; never log it |
-| `SMTP_HOST` | Overrides `server.notifications.email.smtp.host` |
-| `SMTP_PORT` | Overrides the SMTP port (default `587`) |
-| `SMTP_USERNAME` | Overrides the SMTP username |
-| `SMTP_PASSWORD` | Overrides the SMTP password without persisting it |
-| `SMTP_TLS` | Overrides TLS mode (`auto`, `starttls`, `tls`, or `none`) |
-| `SMTP_FROM_NAME` | Overrides the sender display name |
-| `SMTP_FROM_EMAIL` | Overrides the sender address |
+| `SMTP_HOST` | First run only: seeds the SMTP host in `server.yml` |
+| `SMTP_PORT` | First run only: seeds the SMTP port in `server.yml` (default `587`) |
+| `SMTP_USERNAME` | First run only: seeds the SMTP username in `server.yml` |
+| `SMTP_PASSWORD` | First run only: seeds the SMTP password in `secrets.yml` |
+| `SMTP_TLS` | First run only: seeds TLS mode (`auto`, `starttls`, `tls`, or `none`) in `server.yml` |
+| `SMTP_FROM_NAME` | First run only: seeds the sender display name in `server.yml` |
+| `SMTP_FROM_EMAIL` | First run only: seeds the sender address in `server.yml` |
 | `NO_COLOR` | Disables color and emoji output when non-empty |
 | `TERM` | `dumb` disables ANSI and emoji output |
 
@@ -657,6 +657,12 @@ and `--color`. `--baseurl` overrides `server.baseurl` for that process and
 accepts `/` or lowercase path segments made from letters, digits, `_`, and
 `-`. See [CLI Reference](cli.md). The explicit `--debug` flag overrides
 `DEBUG`; a `DEBUG` value overrides the debug default selected by `MODE=debug`.
+
+`APPLICATION_NAME`, `APPLICATION_TAGLINE`, database connection variables,
+`CACHE_URL`, `I2P_ENABLED`, and `SMTP_*` are init-only: they seed the named
+configuration files on first run and are ignored after setup. `CLUSTER_API_KEY`
+and `CLUSTER_API_SERVER` are read until the node joins a cluster, then ignored.
+`CASCI_BACKUP_PASSWORD` and `CASCI_BACKUP_PASSWORD_NEW` are command-scoped.
 
 ## Database drivers
 
