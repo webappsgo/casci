@@ -361,15 +361,17 @@ stylesheet. Visitor theme preferences override the configured default only
 when the visitor has granted preferences consent.
 
 The `favicon`, `logo`, and `og_image` values accept an HTTPS URL, an image
-data URI up to 256 KiB (`image/png`, `image/jpeg`, `image/webp`,
+data URI up to 256 KiB decoded (`image/png`, `image/jpeg`, `image/webp`,
 `image/x-icon`, or `image/svg+xml`), or an image filename in
-`{config_dir}/assets/`. Remote images are fetched with DNS/IP checks, redirect
-validation, a 30-second timeout, and a 10 MiB limit; SVG is not accepted from
+`{data_dir}/assets/`. Remote images are fetched with DNS/IP checks, redirect
+validation, a 30-second timeout, and a 256 KiB limit; SVG is not accepted from
 remote hosts. The fetched copy is cached privately and refreshed after 24
 hours. Supported local asset extensions are ICO, JPG, PNG, SVG, and WebP; each
-file is limited to 2 MiB. The assets directory must have mode `0700` and image
-files mode `0600`. Files are served from `/assets/{filename}` with a
-restrictive content security policy.
+file is limited to 256 KiB. The assets directory must have mode `0700` and
+image files mode `0600`. Files are served from `/assets/{filename}` with a
+restrictive content security policy. Existing `{config_dir}/assets/` files
+are moved to the data directory at startup; same-name destination files are
+kept and the legacy copy is left in place with a warning.
 
 The server rendered Pages editor stores About, Privacy, Terms, and Footer
 content under `server.branding.content` in `yaml.d/branding.yml`. Help content

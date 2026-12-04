@@ -187,6 +187,8 @@ These are CASCI product routes beyond the common server routes defined by AI.md.
 | GET | `/api/{api_version}/security/reports` | Owning user | List security scan reports for the caller's builds. | - (Authenticated) |
 | GET | `/api/{api_version}/security/reports/{report_id}` | Owning user | Read one scan report belonging to the caller's build. | - (Authenticated) |
 | POST | `/api/{api_version}/webhooks/{provider}` | Provider signature | Accept a provider-signed event and enqueue the associated user's build without exposing credentials. | - |
+| GET, PATCH | `/api/{api_version}/users/settings/privacy` | User | Read or partially update the caller's flat privacy settings: profile visibility and the email-on-public-profile opt-in. | - (Authenticated) |
+| GET, PATCH | `/api/{api_version}/users/settings/appearance` | User | Read or partially update the caller's flat appearance settings. | - (Authenticated) |
 | GET, PATCH | `/api/{api_version}/server/{admin_path}/web` | Server administrator | Read or update CORS, privacy-signal handling, and public report rate limits. | - (Authenticated) |
 | GET, PATCH | `/api/{api_version}/server/{admin_path}/web/robots` | Server administrator | Read or update crawler allow and deny paths; include the generated robots.txt preview. | - (Authenticated) |
 | GET | `/api/{api_version}/server/{admin_path}/web/robots/preview` | Server administrator | Read the generated robots.txt document. | - (Authenticated) |
@@ -264,8 +266,12 @@ These are CASCI product pages and their HTML form actions beyond the common temp
 | `/users/security/passkeys` | POST | Revoke a passkey through a CSRF-protected HTML form. | `DELETE /api/{api_version}/users/security/passkeys/{passkey_id}` |
 | `/users/security/passkeys/registration/start` | POST | Start the browser's WebAuthn registration ceremony through the session-authenticated, CSRF-protected web route. | `POST /api/{api_version}/users/security/passkeys/registration/start` |
 | `/users/security/passkeys/registration/complete` | POST | Complete the browser's WebAuthn registration ceremony through the session-authenticated, CSRF-protected web route. | `POST /api/{api_version}/users/security/passkeys/registration/complete` |
-| `/users/settings` | GET | Show account and preference settings. | N/A |
-| `/users/settings` | POST | Save account and preference settings. | `PATCH /api/{api_version}/users/settings` |
+| `/users/settings` | GET | Show the caller's account settings. | N/A |
+| `/users/settings` | POST | Save the caller's account settings. | `PATCH /api/{api_version}/users/settings` |
+| `/users/settings/privacy` | GET | Show the caller's privacy settings. | N/A |
+| `/users/settings/privacy` | POST | Save profile visibility and the email-on-profile opt-in with CSRF protection. | `PATCH /api/{api_version}/users/settings/privacy` |
+| `/users/settings/appearance` | GET | Show the caller's appearance settings. | N/A |
+| `/users/settings/appearance` | POST | Save appearance settings with CSRF protection. | `PATCH /api/{api_version}/users/settings/appearance` |
 | `/users/settings/email` | GET | Show account and notification email settings. | N/A |
 | `/users/settings/email/account` | POST | Change the account email after password verification. | N/A |
 | `/users/settings/email/notification` | POST | Add or update the notification email. | `PATCH /api/{api_version}/users/settings` |

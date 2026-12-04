@@ -235,6 +235,9 @@ rotation:
 | Method | Path | Access |
 |--------|------|--------|
 | GET, PATCH | `https://casci.casapps.us/api/v1/users` | Authenticated user; reads or updates the caller's own profile |
+| GET, PATCH | `https://casci.casapps.us/api/v1/users/settings` | Authenticated user; read or partially update the flat account resource (`display_name`, `bio`, `location`, `website`, `timezone`) |
+| GET, PATCH | `https://casci.casapps.us/api/v1/users/settings/privacy` | Authenticated user; read or partially update profile visibility and the email-on-public-profile opt-in |
+| GET, PATCH | `https://casci.casapps.us/api/v1/users/settings/appearance` | Authenticated user; read or partially update theme, font size, date/time formats, and reduced motion |
 | GET, POST | `https://casci.casapps.us/api/v1/users/tokens` | Authenticated user; list token metadata or create a named `usr_` token (the value is returned once) |
 | GET, DELETE | `https://casci.casapps.us/api/v1/users/tokens/{token_id}` | Authenticated owner; inspect metadata or immediately revoke a token |
 | POST | `https://casci.casapps.us/api/v1/users/tokens/{token_id}/rotate` | Authenticated owner; replace the token value while preserving its ID, name, scope, and expiry; the new value is returned once and the old value stops working |
@@ -252,6 +255,9 @@ rotation:
 | POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/start` | Authenticated user; verify the password and receive WebAuthn creation options plus a five-minute `challenge_id` |
 | POST | `https://casci.casapps.us/api/v1/users/security/passkeys/registration/complete` | Authenticated user; submit `{ "challenge_id", "credential": {…}, "name" }`; receive one-time recovery keys and an acknowledgment ID while the passkey remains pending |
 | DELETE | `https://casci.casapps.us/api/v1/users/security/passkeys/{passkey_id}` | Authenticated owner; revoke one passkey |
+| GET, POST | `https://casci.casapps.us/users/settings` | User session; account settings form; POST is CSRF-protected and redirects with 303 |
+| GET, POST | `https://casci.casapps.us/users/settings/privacy` | User session; profile privacy form; POST is CSRF-protected and redirects with 303 |
+| GET, POST | `https://casci.casapps.us/users/settings/appearance` | User session; appearance form; POST is CSRF-protected and redirects with 303 |
 | GET | `https://casci.casapps.us/users/settings/email` | User session; view account and notification email verification status and preferences |
 | POST | `https://casci.casapps.us/users/settings/email/account` | User session; verify the current password and enrolled second factor (TOTP or passkey), then send a 48-hour verification link; the current address remains active until the new one is verified |
 | POST | `https://casci.casapps.us/users/settings/email/notification` | User session; send a 48-hour verification link for a notification address |
