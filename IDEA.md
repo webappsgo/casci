@@ -324,3 +324,5 @@ Compatibility interfaces are additional to these native routes: Jenkins REST and
 |---|---|---|
 | Help installation guide | `.install-card`, `.install-steps` | Static browser-family steps; the card is hidden in standalone display mode; its install action starts hidden and appears only after `beforeinstallprompt`. |
 | Cookie preference dialog | `.cookie-preferences-dialog`, `.manage-preferences` | Native dialog opened by the consent banner when JavaScript is available; the privacy page renders the same preference form for no-JavaScript use. |
+| Brand mark | `.logo-img` | The configured site logo displayed within the shared brand link. |
+| Admin header action | `.admin-header-action-form` | The signed-in administrator's CSRF-protected sign-out form, aligned as the trailing header action. |
