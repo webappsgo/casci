@@ -326,3 +326,11 @@ Compatibility interfaces are additional to these native routes: Jenkins REST and
 | Cookie preference dialog | `.cookie-preferences-dialog`, `.manage-preferences` | Native dialog opened by the consent banner when JavaScript is available; the privacy page renders the same preference form for no-JavaScript use. |
 | Brand mark | `.logo-img` | The configured site logo displayed within the shared brand link. |
 | Admin header action | `.admin-header-action-form` | The signed-in administrator's CSRF-protected sign-out form, aligned as the trailing header action. |
+| Email template editor | `.email-template-editor`, `.email-template-highlight`, `.email-template-token`, `.email-template-suggestions`, `.email-template-variable`, `.email-template-preview` | The source textarea overlays an accessible highlighted preview; variable suggestions are keyboard-operable and the live sample preview remains available without JavaScript. |
+| Notification center | `.notification-list`, `.notification-item`, `.unread` | Presents owned notifications as a responsive list and marks unread entries with a visible state. |
+| Security credential lists | `.passkey-list`, `.recovery-codes`, `.session-list`, `.totp-qr` | Presents passkeys, one-time recovery codes, active sessions, and authenticator enrollment QR codes. |
+| External identity providers | `.provider-list` | Lists enabled external sign-in providers as keyboard-accessible actions. |
+| Help project details | `.markdown-content` | Presents the sanitized project documentation returned by the help page. |
+| Admin logs | `.log-entries`, `.pagination` | Shows recent log records and native link-based pagination. |
+| Profile dropdown | `.profile-dropdown-heading` | Identifies the signed-in account above profile navigation and account actions. |
+| CAPTCHA provider widgets | `.g-recaptcha`, `.h-captcha` | Vendor-owned challenge widgets are constrained to the available form width; provider scripts render their own controls. |
