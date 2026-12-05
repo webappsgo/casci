@@ -101,9 +101,10 @@ The `tachyonci` binary starts the server. Its flags include `--help`, `--version
 The server prints one responsive startup banner after its listeners are ready.
 The same lines are used at every width; narrow terminals get a compact line,
 and the rounded box appears only when it fits. Piped or plain-output modes omit
-icons and box drawing. The first-run setup URL follows the banner in the same
-write. Setup and operator tokens are disclosed separately, once, only on an
-interactive operator TTY.
+icons and box drawing. On the first start that creates `server.token`, the raw
+operator token follows the banner in the same console write. Later starts print
+no operator-token line. The setup URL follows the banner during first-run
+setup. The separate setup token is shown only on an interactive operator TTY.
 
 `tachyonci --maintenance setup-token` replaces a pending first-run setup-token
 hash and prints the replacement once. It requires root or Administrator

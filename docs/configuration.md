@@ -80,11 +80,17 @@ by the named maintenance command and are never logged.
 | `PORT` | Overrides the configured listener port unless `--port` is set |
 | `LISTEN` | Overrides the configured listener address unless `--address` is set |
 | `DOMAIN` | Supplies the public host name or comma-separated host allowlist |
+| `HOSTNAME` | Operating-system/container hostname fallback for startup URLs; never saved |
 | `MODE`, `DEBUG` | Select the run mode and debug behavior; explicit flags take precedence |
 | `PID_FILE` | Selects the PID file unless `--pid` is set |
 | `TZ` | Selects the server timezone |
 | `NO_COLOR`, `TERM` | Control terminal color, emoji, and display behavior |
 | `TACHYONCI_OUTPUT_COLOR`, `TACHYONCI_OUTPUT_EMOJI` | Override each binary's `output.color` and `output.emoji` settings |
+
+`server.fqdn` records the hostname detected during first run for operator
+reference; it is not a public URL origin. `DOMAIN` is the explicit public host
+allowlist and its first valid entry is primary. If `DOMAIN` is unset, request
+URLs may use a valid request host. Invalid `DOMAIN` entries are skipped.
 
 ### Init-only variables
 
@@ -93,7 +99,7 @@ by the named maintenance command and are never logged.
 | `APPLICATION_NAME`, `APPLICATION_TAGLINE` | Server branding |
 | `DATABASE_DRIVER`, `DATABASE_URL`, `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_TOKEN` | Database connection; credentials are stored in `secrets.yml` |
 | `CACHE_URL`, `CACHE_TYPE`, `CACHE_HOST`, `CACHE_PORT`, `CACHE_DB`, `CACHE_USER`, `CACHE_PASSWORD` | Cache connection; credentials are stored in `secrets.yml` |
-| `I2P_ENABLED` | `server.i2p.enabled` |
+| `I2P_ENABLED` | Seeds `server.i2p.enabled` on first run; `--i2p` remains an every-start flag |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_TLS`, `SMTP_FROM_NAME`, `SMTP_FROM_EMAIL` | SMTP settings in `server.yml` |
 | `SMTP_PASSWORD` | SMTP credential in `secrets.yml` |
 | `CLUSTER_API_KEY`, `CLUSTER_API_SERVER` | Automation-only cluster initialization/join values; read until the node joins |
@@ -621,7 +627,13 @@ base DN, user filter, and explicit TLS settings. SAML needs IdP metadata and
 SP entity/ACS settings. With `auto_generate_cert: true`, the server generates
 the SP certificate and private key and stores the private key encrypted. With
 `auto_generate_cert: false`, configure `sp_cert_path` and `sp_key_path` for the
-operator-managed PEM files; their private key is not copied into `secrets.yml`.
+operator-managed PEM files. Relative paths resolve under `{config_dir}/ssl`; an
+absolute path is used as given. Symlinks and non-regular files are rejected.
+The private-key file is repaired to mode `0600` and owned by the service user
+at startup. Its key material is not copied into `secrets.yml`. If either file is
+missing or unreadable, or the certificate does not match the key, only that
+provider is disabled; the server and other sign-in methods continue, and the
+admin identity-provider page shows the path-specific warning.
 Admin group and role mappings are provider settings and should be configured
 explicitly before granting external users administrator access. The admin
 panel has provider-specific list, edit, test, and delete forms; its
