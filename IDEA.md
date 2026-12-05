@@ -334,3 +334,12 @@ Compatibility interfaces are additional to these native routes: Jenkins REST and
 | Admin logs | `.log-entries`, `.pagination` | Shows recent log records and native link-based pagination. |
 | Profile dropdown | `.profile-dropdown-heading` | Identifies the signed-in account above profile navigation and account actions. |
 | CAPTCHA provider widgets | `.g-recaptcha`, `.h-captcha` | Vendor-owned challenge widgets are constrained to the available form width; provider scripts render their own controls. |
+| Admin shell | `.admin-layout`, `.admin-content`, `.admin-sidebar`, `.admin-nav`, `.admin-nav-item`, `.admin-nav-checkbox`, `.admin-nav-toggle-label`, `.admin-nav-scrim`, `.admin-brand` | Responsive administrator navigation with an accessible checkbox-controlled mobile drawer and current-page state. |
+| Contact review | `.contact-review-overlay`, `.contact-review-card`, `.contact-review-email` | Shows the submitted contact message for explicit review before delivery; content remains bounded and long addresses wrap. |
+| Copy feedback | `.copy-status` | Announces the result of copying a sensitive generated value without exposing it in the status message. |
+| Footer content groups | `.footer-links`, `.footer-branding`, `.footer-meta` | Organizes public navigation, site attribution, and server/build metadata within the shared footer. |
+| Input group | `.input-group` | Keeps a related field and its action together, wrapping on narrow screens. |
+| Modal dialog | `.modal`, `.modal-overlay`, `.modal-container`, `.modal-header`, `.modal-title`, `.modal-close`, `.modal-body`, `.modal-footer` | JavaScript-created confirmation dialog with delegated actions, focus management, backdrop dismissal, and responsive sizing. |
+| Reset popover | `.reset-popover` | Native popover containing a confirmed reset or token-rotation form, with a visible backdrop and bounded mobile width. |
+| Selectable value | `.selectable-value` | Allows a user to select the complete displayed value for copying. |
+| Toast content | `.toast-content`, `.toast-title`, `.toast-message` | Groups a toast's optional title and message while preserving its status announcement semantics. |
