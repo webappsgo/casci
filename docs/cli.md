@@ -13,7 +13,7 @@ tachyonci-cli [flags] COMMAND
 
 | Flag | Description |
 |------|-------------|
-| `--server URL` | TachyonCI server URL; defaults to `server.primary` in `cli.yml` |
+| `--server URL` | TachyonCI server URL; help shows the embedded `OfficialSite` default when set |
 | `--api-version VERSION` | Versioned API path; defaults to `v1` |
 | `--token TOKEN` | API token (highest token-source priority) |
 | `--token-file FILE` | Read an API token from a private file |
@@ -31,11 +31,15 @@ files are under the current user's configuration directory at
 rejected; use `chmod 0600` to secure them. `CASCI_TOKEN` remains a fallback
 alias during upgrades when `TACHYONCI_TOKEN` is unset.
 
-The client resolves its server URL from `--server`, then `server.primary` in
-`cli.yml`. It never treats the public project website as a
-deployment address. The language comes from `--lang`,
+The client resolves its server URL from `--server`, `TACHYONCI_SERVER_PRIMARY`,
+`DOMAIN` (with optional `PORT`), `server.primary`, `server.cluster`, then the
+embedded `OfficialSite`. Each candidate must pass `GET /api/autodiscover` and
+identify this project before use. A repository page or unrelated public site is
+skipped. The language comes from `--lang`,
 `defaults.lang` in `cli.yml`, `LC_ALL`,
 then `LANG`; unsupported language codes fall back to English.
+`CASCI_SERVER_PRIMARY` remains a fallback alias for the prefixed server
+variable during upgrades.
 
 The client's `cli.yml` may also set `output.color` and `output.emoji`.
 `TACHYONCI_OUTPUT_COLOR` and `TACHYONCI_OUTPUT_EMOJI` override those values.
@@ -44,6 +48,11 @@ fallback aliases during upgrades. Color and emoji output requires stdout to be a
 both. `TERM=dumb` disables configured color and emoji, while an explicit
 `--color=on` can enable ANSI color on a TTY. JSON response output remains
 plain for piping and automation.
+
+The client currently provides one-shot commands and has no TUI or GUI; these
+commands print only their results. The server and agent use the shared
+width-aware startup-banner renderer. Piped output and `NO_COLOR`, `TERM=dumb`,
+or `output.emoji: false` select plain lines without a box or icons.
 
 ## Commands
 
@@ -73,8 +82,8 @@ tachyonci-cli --lang es --server https://tachyonci.example status
 tachyonci-cli --shell completions bash
 ```
 
-The client requires a configured server URL when none of its three supported
-sources resolves. It sends tokens only in the `Authorization: Bearer` header,
+The client requires a configured server URL when none of its candidates passes
+autodiscovery. It sends tokens only in the `Authorization: Bearer` header,
 sets `Accept-Language` from the selected language, and uses the
 `tachyonci-cli/{version}` User-Agent. HTTPS is required for non-local server
 URLs; plain HTTP is accepted only for loopback development instances. Login
@@ -88,6 +97,13 @@ The `tachyonci` binary starts the server. Its flags include `--help`, `--version
 `--address`, `--port`, `--baseurl`, `--daemon`, `--debug`, `--color`, `--lang`,
 `--service`, `--maintenance`, `--update`, and `--shell`. See
 [Configuration](configuration.md) for runtime paths and precedence.
+
+The server prints one responsive startup banner after its listeners are ready.
+The same lines are used at every width; narrow terminals get a compact line,
+and the rounded box appears only when it fits. Piped or plain-output modes omit
+icons and box drawing. The first-run setup URL follows the banner in the same
+write. Setup and operator tokens are disclosed separately, once, only on an
+interactive operator TTY.
 
 `tachyonci --maintenance setup-token` replaces a pending first-run setup-token
 hash and prints the replacement once. It requires root or Administrator

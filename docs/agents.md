@@ -142,18 +142,34 @@ a documented truthy/falsey value. Color and emoji output requires TTY stdout;
 a non-empty `NO_COLOR` disables both, and `TERM=dumb` blocks configured color
 and emoji.
 
+The agent startup banner uses the same responsive renderer as the server and
+client. It shows the executable name, version, mode, resolved server, hostname,
+configured tags, current connection state, and startup time. A narrow terminal
+gets one compact line; non-TTY and plain-output modes omit icons and box
+drawing. Server resolution checks the configured primary and cluster nodes,
+then the documented environment and embedded `OfficialSite` candidates against
+`/api/autodiscover`.
+
 Connection, identity, collection, mode, and token settings come from
 `agent.yml` or the documented command-line flags. Terminal output preferences
 can use these project environment variables:
 
 | Variable | Setting |
 |----------|---------|
+| `TACHYONCI_AGENT_SERVER_PRIMARY` | `server.primary` |
+| `DOMAIN`, `PORT` | Server host and optional port when the agent-specific server variable is unset |
+| `TACHYONCI_AGENT_TOKEN` | `auth.token` |
+| `TOKEN` | `auth.token` when the agent-specific token variable is unset |
+| `TACHYONCI_AGENT_HOSTNAME` | `identity.hostname` |
+| `TACHYONCI_AGENT_COLLECTION_INTERVAL` | `collection.interval` |
 | `TACHYONCI_OUTPUT_COLOR` | `output.color` |
 | `TACHYONCI_OUTPUT_EMOJI` | `output.emoji` |
 
 During upgrades, the previous `CASCI_OUTPUT_COLOR` and
 `CASCI_OUTPUT_EMOJI` names remain fallback aliases. A set canonical variable
-takes precedence.
+takes precedence. The agent checks its configured primary and cluster nodes,
+then the embedded `OfficialSite` when needed. Each candidate must pass
+`/api/autodiscover` and identify TachyonCI before the agent registers.
 
 ## Current limits
 
